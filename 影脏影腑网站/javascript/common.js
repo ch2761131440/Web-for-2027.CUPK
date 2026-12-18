@@ -1,0 +1,787 @@
+/* ==========================================================================
+   common.js —— 全站公共脚本
+   负责：本地演示数据、目录筛选、收藏、评论与引用、个人中心三个列表。
+   页面只调用 init，不在页面里重复写逻辑。
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  var D = window.YZ || { topics: [], sections: [], comments: {}, article: {} };
+  var NICK = D.nick || "cupk游客";
+
+  var K = {
+    cmts:   "yz5_comments",
+    topics: "yz5_topics",
+    favs:   "yz5_favs",
+    seeded: "yz5_seeded",
+    delc:   "yz5_deleted_comments",
+    delt:   "yz5_deleted_topics"
+  };
+
+  /* ---------- 基础工具 ---------- */
+  function read(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  function uid(prefix) {
+    return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function nowStr() {
+    var d = new Date();
+    function p(n) { return n < 10 ? "0" + n : "" + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+           " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.appendChild(document.createTextNode(text));
+    return node;
+  }
+  function cut(s, n) {
+    s = s || "";
+    return s.length > n ? s.slice(0, n) + "…" : s;
+  }
+  function sectionName(name) {
+    var list = D.sections || [];
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i].name;
+    return name || "";
+  }
+
+  /* ---------- 删除：只记在浏览器里，不改 data.js ---------- */
+  function deletedComments() { return read(K.delc, []); }
+  function deletedTopics() { return read(K.delt, []); }
+  function isDeletedComment(id) { return deletedComments().indexOf(id) >= 0; }
+  function isDeletedTopic(id) { return deletedTopics().indexOf(id) >= 0; }
+  function deleteComment(id) {
+    var list = deletedComments();
+    if (list.indexOf(id) >= 0) return;
+    list.push(id);
+    write(K.delc, list);
+    var favs = favList().filter(function (f) { return f.key !== "comment:" + id; });
+    write(K.favs, favs);
+  }
+  function deleteTopic(id) {
+    var list = deletedTopics();
+    if (list.indexOf(id) >= 0) return;
+    list.push(id);
+    write(K.delt, list);
+    var local = read(K.topics, []).filter(function (t) { return t.id !== id; });
+    write(K.topics, local);
+    var favs = favList().filter(function (f) { return f.key !== "topic:" + id; });
+    write(K.favs, favs);
+  }
+
+  /* ---------- 首次写入演示数据 ---------- */
+  function seed() {
+    if (read(K.seeded, false)) return;
+    /* 本人的“发表”用公开影评短引，文本里保留出处，避免伪造原创评论 */
+    var mine = [
+      { id: "c_local_1", pageId: "t02", user: NICK, source: "豆瓣", time: "2026-12-11 21:05",
+        text: "“假霸王，真虞姬。”——豆瓣影评标题", quote: null },
+      { id: "c_local_2", pageId: "t01", user: NICK, source: "豆瓣", time: "2026-12-11 21:12",
+        text: "“盛代元音落幕，虞姬也倒在了冷月清辉之下。”——豆瓣影评《元音意气尽，蝶衣何聊生》", quote: null },
+      { id: "c_local_3", pageId: "t03", user: NICK, source: "抖音百科", time: "2026-12-11 21:18",
+        text: "“京胡主题音乐共出现了九次，从《启幕》到《落幕》。”——抖音百科", quote: null },
+      { id: "c_local_4", pageId: "t05", user: NICK, source: "影片", time: "2026-12-11 21:25",
+        text: "“不疯魔不成活。”——影片台词", quote: null }
+    ];
+    var mytopics = [
+      { id: "u1", section: "台词", title: "他太过纯粹，纯粹到世界里只有戏剧和小楼", author: NICK,
+        time: "2026-12-11 19:20",
+        body: ["“他太过纯粹，纯粹到他的世界里就只有戏剧和小楼。”——豆瓣影评《颜色不一样的烟火》"],
+        sources: ["豆瓣影评《颜色不一样的烟火》"] }
+    ];
+    var favs = [
+      { key: "comment:c_t01_2", type: "comment", title: "他入了戏，痴了情……",
+        source: "话题：从“我本是男儿郎”到“我本是女娇娥”", url: "pages/discuss/topic.html?id=t01#c_t01_2",
+        time: "2026-12-12 09:00", text: "“他入了戏，痴了情，最后又在小楼口中一句‘错了，又错了’……”" },
+      { key: "topic:u1", type: "topic", title: "他太过纯粹，纯粹到世界里只有戏剧和小楼",
+        source: "影片：霸王别姬", url: "pages/discuss/topic.html?id=u1#topicbox", time: "2026-12-12 09:10" },
+    ];
+    if (!read(K.cmts, []).length) write(K.cmts, mine);
+    if (!read(K.topics, []).length) write(K.topics, mytopics);
+    if (!read(K.favs, []).length) write(K.favs, favs);
+    write(K.seeded, true);
+  }
+
+  /* ---------- 话题 ---------- */
+  function allTopics() {
+    var list = (D.topics || []).concat(read(K.topics, [])).filter(function (t) {
+      return !isDeletedTopic(t.id);
+    });
+    list.sort(function (a, b) { return a.time < b.time ? 1 : -1; });
+    return list;
+  }
+  function topicById(id) {
+    var list = allTopics();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function topicTitle(id) {
+    var t = topicById(id);
+    return t ? t.title : (D.article && D.article.id === id ? D.article.title : "话题");
+  }
+
+  /* ---------- 收藏 ---------- */
+  function favList() { return read(K.favs, []); }
+  function isFav(key) {
+    var list = favList();
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return true;
+    return false;
+  }
+  function toggleFav(rec) {
+    var list = favList();
+    var hit = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].key === rec.key) { hit = i; break; }
+    if (hit >= 0) list.splice(hit, 1);
+    else { rec.time = nowStr(); list.unshift(rec); }
+    write(K.favs, list);
+    paintFav();
+  }
+  function paintFav() {
+    var buttons = document.querySelectorAll("[data-fav-key]");
+    Array.prototype.forEach.call(buttons, function (btn) {
+      var on = isFav(btn.getAttribute("data-fav-key"));
+      btn.textContent = on ? "已收藏" : "收藏";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  /* 所有“收藏”按钮统一在这里处理，页面不再各写一套 */
+  function bindFavClicks() {
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-fav-key]");
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var rec = {
+        key: btn.getAttribute("data-fav-key"),
+        type: btn.getAttribute("data-fav-type") || "",
+        title: btn.getAttribute("data-fav-title") || "",
+        source: btn.getAttribute("data-fav-source") || "",
+        url: btn.getAttribute("data-fav-url") || ""
+      };
+      var text = btn.getAttribute("data-fav-text");
+      if (text) rec.text = text;
+      toggleFav(rec);
+    });
+  }
+
+  /* ---------- 评论 ---------- */
+  function commentsOf(pageId) {
+    var fixed = (D.comments && D.comments[pageId]) ? D.comments[pageId].slice() : [];
+    var mine = read(K.cmts, []).filter(function (c) {
+      return c.pageId === pageId && !isDeletedComment(c.id);
+    }).map(function (c) {
+      var copy = {};
+      for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) copy[k] = c[k];
+      copy.isMine = true;
+      return copy;
+    });
+    return fixed.filter(function (c) { return !isDeletedComment(c.id); }).concat(mine);
+  }
+  function commentById(pageId, id) {
+    var list = commentsOf(pageId);
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function sortedComments(pageId) {
+    var list = commentsOf(pageId);
+    var counts = {};
+    list.forEach(function (c) {
+      if (c.quote && c.quote.id) counts[c.quote.id] = (counts[c.quote.id] || 0) + 1;
+    });
+    list.sort(function (a, b) {
+      var ca = counts[a.id] || 0, cb = counts[b.id] || 0;
+      if (ca !== cb) return cb - ca;
+      return a.time < b.time ? 1 : -1;
+    });
+    return { list: list, counts: counts };
+  }
+
+  function renderComments(pageId, box) {
+    var list = document.getElementById("clist");
+    if (!list) return;
+    list.textContent = "";
+    var data = sortedComments(pageId);
+
+    if (!data.list.length) {
+      list.appendChild(el("p", "empty", "还没有评论。"));
+      return;
+    }
+
+    data.list.forEach(function (c) {
+      var li = el("li", "comment");
+      li.id = c.id;
+
+      var who = el("div", "who");
+      var initial = c.user === NICK ? "游" : (c.user || "游").slice(-1);
+      who.appendChild(el("span", "avatar", initial));
+      who.appendChild(el("span", "name", c.user || NICK));
+      who.appendChild(el("span", "time", c.time || ""));
+      if (c.source) who.appendChild(el("span", "src", "来源：" + c.source));
+
+      var qbtn = el("button", "quote-mark", "“");
+      qbtn.type = "button";
+      qbtn.setAttribute("data-quote", c.id);
+      qbtn.setAttribute("aria-label", "引用这条评论");
+      who.appendChild(qbtn);
+      li.appendChild(who);
+
+      if (c.quote) {
+        var q = el("div", "q");
+        q.appendChild(el("span", "qmark", "“"));
+        q.appendChild(el("span", "qwho", "引用 @" + (c.quote.user || "") + "："));
+        q.appendChild(el("span", "qtext", cut(c.quote.text, 90)));
+        li.appendChild(q);
+      }
+
+      li.appendChild(el("div", "body", c.text));
+
+      var ops = el("div", "ops");
+      var count = el("span", "count");
+      count.appendChild(document.createTextNode("被引用 "));
+      count.appendChild(el("b", null, String(data.counts[c.id] || 0)));
+      ops.appendChild(count);
+
+      var fbtn = el("button", "linkbtn");
+      fbtn.type = "button";
+      fbtn.setAttribute("data-fav-key", "comment:" + c.id);
+      fbtn.setAttribute("data-fav-type", "comment");
+      fbtn.setAttribute("data-fav-title", "评论：" + cut(c.text, 30));
+      fbtn.setAttribute("data-fav-source", box.getAttribute("data-source") || "话题");
+      fbtn.setAttribute("data-fav-url", (box.getAttribute("data-url") || "") + "#" + c.id);
+      fbtn.setAttribute("data-fav-text", c.text);
+      ops.appendChild(fbtn);
+
+      if (c.isMine) {
+        var dbtn = el("button", "linkbtn del", "删除");
+        dbtn.type = "button";
+        dbtn.setAttribute("data-del-comment", c.id);
+        ops.appendChild(dbtn);
+      }
+
+      li.appendChild(ops);
+      list.appendChild(li);
+    });
+    paintFav();
+  }
+
+  function initComments() {
+    var box = document.getElementById("comments");
+    if (!box) return;
+    var pageId = box.getAttribute("data-page");
+    var form = document.getElementById("cform");
+    var input = document.getElementById("cinput");
+    var preview = document.getElementById("quotePreview");
+    var hint = document.getElementById("chint");
+    if (!pageId || !form || !input || !preview) return;
+
+    /* 话题页的评论框是从右下角按钮展开的浮层；文章页仍是页内表单 */
+    var composer = document.getElementById("composer");
+    var trigger = document.getElementById("commentTrigger");
+    var closeBtn = document.getElementById("composerClose");
+
+    function openComposer() {
+      if (!composer) return;
+      composer.classList.add("on");
+      composer.setAttribute("aria-hidden", "false");
+      if (trigger) trigger.setAttribute("aria-expanded", "true");
+    }
+    function closeComposer() {
+      if (!composer) return;
+      composer.classList.remove("on");
+      composer.setAttribute("aria-hidden", "true");
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
+    }
+
+    var pendingQuote = null;
+    renderComments(pageId, box);
+
+    function showPreview() {
+      preview.textContent = "";
+      if (!pendingQuote) { preview.className = "quote-preview"; return; }
+      preview.className = "quote-preview on";
+      preview.appendChild(document.createTextNode(
+        "“ 引用 @" + pendingQuote.user + "：" + cut(pendingQuote.text, 80)
+      ));
+      var cancel = el("button", "linkbtn cancel", "取消");
+      cancel.type = "button";
+      cancel.addEventListener("click", function () {
+        pendingQuote = null;
+        showPreview();
+        if (hint) hint.textContent = "";
+      });
+      preview.appendChild(cancel);
+    }
+
+    box.addEventListener("click", function (e) {
+      var dbtn = e.target.closest("[data-del-comment]");
+      if (dbtn) {
+        if (!confirm("删除这条评论？")) return;
+        deleteComment(dbtn.getAttribute("data-del-comment"));
+        renderComments(pageId, box);
+        return;
+      }
+      var qbtn = e.target.closest("[data-quote]");
+      if (!qbtn) return;
+      var target = commentById(pageId, qbtn.getAttribute("data-quote"));
+      if (!target) return;
+      pendingQuote = { id: target.id, user: target.user, text: target.text };
+      showPreview();
+      openComposer();
+      input.focus();
+      if (hint) hint.textContent = "";
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      if (!text) { input.focus(); return; }
+
+      var rec = {
+        id: uid("c_"),
+        pageId: pageId,
+        user: NICK,
+        time: nowStr(),
+        text: text,
+        quote: pendingQuote ? { id: pendingQuote.id, user: pendingQuote.user, text: pendingQuote.text } : null
+      };
+      var mine = read(K.cmts, []);
+      mine.unshift(rec);
+      write(K.cmts, mine);
+
+      input.value = "";
+      pendingQuote = null;
+      showPreview();
+      if (hint) hint.textContent = "";
+      renderComments(pageId, box);
+      closeComposer();
+
+      var li = document.getElementById(rec.id);
+      if (li) {
+        li.classList.add("flash");
+        li.scrollIntoView({ block: "center" });
+        setTimeout(function () { li.classList.remove("flash"); }, 1600);
+      }
+    });
+
+    if (trigger) {
+      trigger.addEventListener("click", function () {
+        if (composer && composer.classList.contains("on")) { closeComposer(); }
+        else { openComposer(); input.focus(); }
+      });
+    }
+    if (closeBtn) closeBtn.addEventListener("click", closeComposer);
+
+    paintFav();
+    flashFromHash();
+  }
+
+  /* ---------- 跳转后轻微闪烁 ---------- */
+  function flashFromHash() {
+    var id = "";
+    try { id = decodeURIComponent(location.hash.replace(/^#/, "")); } catch (e) { id = ""; }
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    setTimeout(function () {
+      target.classList.add("flash");
+      target.scrollIntoView({ block: "center" });
+      setTimeout(function () { target.classList.remove("flash"); }, 1600);
+    }, 120);
+  }
+
+  /* ---------- 首页：搜索框只匹配影片名 ---------- */
+  function initHome() {
+    var form = document.getElementById("filmSearch");
+    if (!form) return;
+    var input = document.getElementById("filmQuery");
+    var msg = document.getElementById("searchMsg");
+    if (!input) return;
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = (input.value || "").trim();
+      if (!q) { input.focus(); return; }
+      if (msg) msg.textContent = "";
+      /* 当前只收录一部影片；片名从 data.js 取，换片时不用改这里 */
+      var filmName = (D.film && D.film.title) || "霸王别姬";
+      if (q.replace(/\s+/g, "").indexOf(filmName) >= 0) {
+        location.href = "catalog.html";
+        return;
+      }
+      if (msg) msg.textContent = "暂未收录这部影片。";
+      input.focus();
+    });
+
+    input.addEventListener("input", function () {
+      if (msg) msg.textContent = "";
+    });
+  }
+
+  /* ---------- 目录页 ---------- */
+  function initCatalog() {
+    var board = document.getElementById("board");
+    if (!board) return;
+
+    /* 目录页只放当前影片的话题榜；搜索影片名的判断在首页完成 */
+    var film = D.film || {};
+    var fh = document.getElementById("filmtitle");
+    var fm = document.getElementById("filmmeta");
+    if (fh) fh.textContent = film.title || "霸王别姬";
+    if (fm) fm.textContent = film.meta || "";
+
+    function render() {
+      board.textContent = "";
+      var list = allTopics();
+
+      if (!list.length) {
+        board.appendChild(el("p", "empty", "还没有话题。"));
+        return;
+      }
+
+      list.forEach(function (t) {
+        var bar = el("div", "bar");
+        var link = el("a", "hit");
+        link.href = "pages/discuss/topic.html?id=" + encodeURIComponent(t.id);
+        link.appendChild(el("span", "tt", t.title));
+        bar.appendChild(link);
+
+        var fav = el("button", "linkbtn fav");
+        fav.type = "button";
+        fav.setAttribute("data-fav-key", "topic:" + t.id);
+        fav.setAttribute("data-fav-type", "topic");
+        fav.setAttribute("data-fav-title", t.title);
+        fav.setAttribute("data-fav-source", "影片：" + (D.film && D.film.title ? D.film.title : "霸王别姬"));
+        fav.setAttribute("data-fav-url", "pages/discuss/topic.html?id=" + encodeURIComponent(t.id));
+        bar.appendChild(fav);
+        board.appendChild(bar);
+      });
+      paintFav();
+    }
+
+    render();
+  }
+
+  /* ---------- 个人中心 ---------- */
+  function initPersonal() { /* 三个入口是静态链接，不需要脚本 */ }
+
+  /* ---------- 我的发表 ---------- */
+  function pageSource(pageId) {
+    if (pageId === "article") return (D.article ? D.article.title : "文章标题待组员填写");
+    return topicTitle(pageId);
+  }
+  function pageUrl(pageId) {
+    if (pageId === "article") return "pages/columns/article.html";
+    return "pages/discuss/topic.html?id=" + encodeURIComponent(pageId);
+  }
+
+  function mineItems() {
+    var items = [];
+    read(K.cmts, []).filter(function (c) { return !isDeletedComment(c.id); }).forEach(function (c) {
+      items.push({
+        kind: "comment", id: c.id, time: c.time, text: c.text,
+        quote: c.quote, pageId: c.pageId,
+        cat: "评论",
+        source: pageSource(c.pageId),
+        url: pageUrl(c.pageId) + "#" + c.id
+      });
+    });
+    read(K.topics, []).filter(function (t) { return !isDeletedTopic(t.id); }).forEach(function (t) {
+      items.push({
+        kind: "topic", id: t.id, time: t.time, text: t.title,
+        quote: null, pageId: t.id,
+        cat: "话题",
+        source: "影片：" + ((D.film && D.film.title) || "霸王别姬"),
+        url: pageUrl(t.id) + "#topicbox"
+      });
+    });
+    items.sort(function (a, b) { return a.time < b.time ? 1 : -1; });
+    return items;
+  }
+
+  function wrapOf(opts) { return opts.wrap || document.getElementById("postList"); }
+
+  function cardFor(item, opts) {
+    var card = el("article", "card");
+    card.appendChild(el("div", "content", item.text));
+
+    var detail = el("div", "detail");
+    var cat = el("span", "cat");
+    cat.appendChild(el("b", null, item.cat));
+    if (item.quote) cat.appendChild(document.createTextNode(" · 引用 @" + item.quote.user + "："));
+    if (item.quote) cat.appendChild(document.createTextNode(cut(item.quote.text, 40)));
+    cat.appendChild(document.createTextNode(" · " + item.source));
+    detail.appendChild(cat);
+
+    var ops = el("div", "ops");
+    if (opts.allowDelete) {
+      var del = el("button", "mini del", "删除");
+      del.type = "button";
+      del.setAttribute("aria-label", "删除这条" + (item.kind === "topic" ? "话题" : "评论"));
+      del.addEventListener("click", function () {
+        if (!confirm("删除这条" + (item.kind === "topic" ? "话题" : "评论") + "？")) return;
+        if (item.kind === "topic") deleteTopic(item.id);
+        else deleteComment(item.id);
+        card.remove();
+        var left = wrapOf(opts).querySelector(".card");
+        if (!left) {
+          var box = wrapOf(opts);
+          box.textContent = "";
+          box.appendChild(el("p", "empty", "还没有发表。"));
+        }
+      });
+      ops.appendChild(del);
+    }
+    var go = el("a", "mini", opts.jumpText);
+    go.href = item.url;
+    ops.appendChild(go);
+    detail.appendChild(ops);
+
+    card.appendChild(detail);
+    return card;
+  }
+
+  function initMyPosts() {
+    var wrap = document.getElementById("postList");
+    if (!wrap) return;
+    var items = mineItems();
+    if (!items.length) { wrap.appendChild(el("p", "empty", "还没有发表。")); return; }
+    items.forEach(function (it) {
+      wrap.appendChild(cardFor(it, { allowDelete: true, jumpText: "转到", wrap: wrap }));
+    });
+  }
+
+  /* ---------- 回复我的 ---------- */
+  function initReplies() {
+    var wrap = document.getElementById("replyList");
+    if (!wrap) return;
+
+    var mineIds = {};
+    read(K.cmts, []).filter(function (c) { return !isDeletedComment(c.id); }).forEach(function (c) { mineIds[c.id] = true; });
+
+    var rows = [];
+    allTopics().forEach(function (t) {
+      commentsOf(t.id).forEach(function (c) {
+        if (c.quote && mineIds[c.quote.id] && c.user !== NICK) {
+          rows.push({
+            kind: "comment", id: c.id, time: c.time, text: c.text,
+            cat: "评论", source: t.title,
+            url: pageUrl(t.id) + "#" + c.id
+          });
+        }
+      });
+    });
+    commentsOf("article").forEach(function (c) {
+      if (c.quote && mineIds[c.quote.id] && c.user !== NICK) {
+        rows.push({
+          kind: "comment", id: c.id, time: c.time, text: c.text,
+          cat: "评论", source: (D.article ? D.article.title : "文章标题待组员填写"),
+          url: "pages/columns/article.html#" + c.id
+        });
+      }
+    });
+
+    rows.sort(function (a, b) { return a.time < b.time ? 1 : -1; });
+    if (!rows.length) { wrap.appendChild(el("p", "empty", "还没有回复。")); return; }
+
+    rows.forEach(function (it) {
+      wrap.appendChild(cardFor(it, { allowDelete: false, jumpText: "跳回原文" }));
+    });
+  }
+
+  /* ---------- 我的收藏 ---------- */
+  function initFavorites() {
+    var wrap = document.getElementById("favList");
+    var btn = document.getElementById("favFilterBtn");
+    var menu = document.getElementById("favMenu");
+    if (!wrap || !btn || !menu) return;
+
+    var current = "all";
+    var labels = { all: "全部收藏", comment: "评论", topic: "话题", article: "文章" };
+
+    function render() {
+      wrap.textContent = "";
+      var list = favList();
+      if (current !== "all") list = list.filter(function (f) { return f.type === current; });
+      list.sort(function (a, b) { return a.time < b.time ? 1 : -1; });
+
+      if (!list.length) { wrap.appendChild(el("p", "empty", "没有收藏。")); return; }
+
+      list.forEach(function (f) {
+        if (f.type === "comment" || f.type === "topic") {
+          var card = el("article", "card");
+          card.appendChild(el("div", "content", f.type === "comment" ? (f.text || f.title) : f.title));
+          var detail = el("div", "detail");
+          detail.appendChild(el("span", "cat", (f.type === "comment" ? "评论" : "话题") + " · " + (f.source || "影片")));
+          var ops = el("div", "ops");
+          var go = el("a", "mini", "跳转");
+          go.href = f.url || "#";
+          ops.appendChild(go);
+          var off = el("button", "mini del", "取消收藏");
+          off.type = "button";
+          off.addEventListener("click", function () { toggleFav(f); render(); });
+          ops.appendChild(off);
+          detail.appendChild(ops);
+          card.appendChild(detail);
+          wrap.appendChild(card);
+        } else {
+          var link = el("a", "plainfav", "文章：" + f.title);
+          link.href = f.url || "#";
+          wrap.appendChild(link);
+        }
+      });
+    }
+
+    Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () {
+        current = b.getAttribute("data-type");
+        btn.textContent = labels[current] + " ▾";
+        Array.prototype.forEach.call(menu.querySelectorAll("button"), function (x) {
+          x.classList.toggle("is-on", x === b);
+        });
+        menu.classList.remove("on");
+        menu.style.display = "none";
+        render();
+      });
+    });
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = menu.style.display === "block";
+      menu.style.display = open ? "none" : "block";
+    });
+    document.addEventListener("click", function () { menu.style.display = "none"; });
+
+    render();
+  }
+
+  /* ---------- 话题页 ---------- */
+  function initTopic() {
+    var id = "";
+    try { id = new URLSearchParams(location.search).get("id") || ""; } catch (e) { id = ""; }
+    var topic = topicById(id);
+    if (!topic) {
+      var main = document.querySelector(".topicmain");
+      if (main) main.innerHTML = '<p class="empty">没有找到这个话题。</p>';
+      return;
+    }
+
+    /* 顶栏返回键右侧显示话题标题 */
+    var pname = document.getElementById("pagename");
+    if (pname) pname.textContent = topic.title;
+    document.title = topic.title + " · 影脏影腑";
+
+    /* 居中的话题说明框：第一段稍大，其余是详细说明 */
+    var body = document.getElementById("body");
+    if (body) {
+      body.textContent = "";
+      (topic.body || []).forEach(function (p, i) {
+        body.appendChild(el("p", i === 0 ? "topiclead" : "", p));
+      });
+    }
+
+    /* 话题说明下方标注资料出处 */
+    var srcBox = document.getElementById("topicSources");
+    if (srcBox) {
+      srcBox.textContent = "";
+      if (topic.sources && topic.sources.length) {
+        srcBox.appendChild(document.createTextNode("资料：" + topic.sources.join(" / ")));
+      }
+    }
+
+    /* 话题收藏 */
+    var acts = document.getElementById("topicActs");
+    if (acts) {
+      acts.textContent = "";
+      var tfav = el("button", "linkbtn");
+      tfav.type = "button";
+      tfav.setAttribute("data-fav-key", "topic:" + topic.id);
+      tfav.setAttribute("data-fav-type", "topic");
+      tfav.setAttribute("data-fav-title", topic.title);
+      tfav.setAttribute("data-fav-source", "影片：" + (D.film && D.film.title ? D.film.title : "霸王别姬"));
+      tfav.setAttribute("data-fav-url", "pages/discuss/topic.html?id=" + encodeURIComponent(topic.id));
+      acts.appendChild(tfav);
+      paintFav();
+    }
+
+    /* 评论按“被引用次数”优先，再按时间 */
+    var box = document.getElementById("comments");
+    if (box) {
+      box.setAttribute("data-page", topic.id);
+      box.setAttribute("data-source", "话题：" + topic.title);
+      box.setAttribute("data-url", "pages/discuss/topic.html?id=" + encodeURIComponent(topic.id));
+    }
+  }
+
+  /* ---------- 文章页 ---------- */
+  function initArticle() {
+    var box = document.getElementById("comments");
+    if (box) {
+      box.setAttribute("data-page", "article");
+      box.setAttribute("data-source", "文章：" + (D.article ? D.article.title : "文章标题待组员填写"));
+      box.setAttribute("data-url", "pages/columns/article.html");
+    }
+  }
+
+  /* ---------- 话题发起 ---------- */
+  function initNewTopic() {
+    var form = document.getElementById("newTopicForm");
+    if (!form) return;
+    var nowFilm = document.getElementById("currentFilm");
+    if (nowFilm && D.film) nowFilm.textContent = D.film.title;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var title = document.getElementById("tTitle");
+      var body = document.getElementById("tBody");
+      var t = (title.value || "").trim();
+      if (!t) { title.focus(); return; }
+
+      var topic = {
+        id: uid("u_"),
+        title: t,
+        author: NICK,
+        time: nowStr(),
+        body: (body.value || "").split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean)
+      };
+      var mine = read(K.topics, []);
+      mine.unshift(topic);
+      write(K.topics, mine);
+      location.href = "pages/discuss/topic.html?id=" + encodeURIComponent(topic.id);
+    });
+  }
+
+  /* ---------- 启动 ---------- */
+  function init() {
+    seed();
+    var page = document.body.getAttribute("data-page") || "";
+
+    if (page === "home") initHome();
+    if (page === "catalog") initCatalog();
+    if (page === "personal") initPersonal();
+    if (page === "myposts") initMyPosts();
+    if (page === "replies") initReplies();
+    if (page === "favorites") initFavorites();
+    if (page === "newtopic") initNewTopic();
+    if (page === "topic") initTopic();
+    if (page === "article") initArticle();
+
+    bindFavClicks();
+    if (document.getElementById("comments")) initComments();
+    paintFav();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

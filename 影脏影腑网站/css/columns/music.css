@@ -1,0 +1,21 @@
+@charset "utf-8";
+/* 专栏页（配乐）：只保留栏头，正文文章由组员分工后填写 */
+
+.columnmain{
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 64px 28px 100px;
+}
+.columnmain h1{
+  margin: 0;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 54px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+@media (max-width: 720px){
+  .columnmain{ padding: 40px 18px 80px; }
+  .columnmain h1{ font-size: 36px; }
+}

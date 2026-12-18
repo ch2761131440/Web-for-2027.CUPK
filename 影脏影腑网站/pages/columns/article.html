@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<link rel="icon" href="images/logo.png">
+<title>文章标题待组员填写 · 影脏影腑</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/comments.css">
+<link rel="stylesheet" href="css/columns/article.css">
+</head>
+<body data-page="article">
+<!-- 统一顶栏：左上返回，右侧显示当前页面名称 -->
+<header class="topbar">
+  <a class="back" href="catalog.html">← 返回</a>
+  <span class="pagename">文章</span>
+  <nav class="topnav" aria-label="全站导航">
+    <a href="index.html">首页</a>
+    <a href="pages/account/personal.html">个人</a>
+  </nav>
+</header>
+
+<!-- 文章正文与评论 -->
+<main class="dmain">
+  <div class="kicker">文章</div>
+  <h1 class="dtitle">文章标题待组员填写</h1>
+  <div class="dmeta">作者：待定 · 2026-12-12</div>
+  <div class="pageacts">
+    <button class="mini" type="button" data-fav-key="article:article" data-fav-type="article" data-fav-title="文章标题待组员填写" data-fav-source="文章" data-fav-url="pages/columns/article.html">收藏</button>
+  </div>
+
+  <div class="prose">
+    <p>本文内容由组员在分工后填写。</p>
+    <figure class="figure"><img src="images/bts.jpg" alt="《霸王别姬》剧照"></figure>
+  </div>
+
+  <section class="comments" id="comments" data-page="article" data-source="文章" data-url="pages/columns/article.html">
+    <div class="chead"><h2>评论</h2></div>
+    <form class="cform" id="cform">
+      <div class="quote-preview" id="quotePreview"></div>
+      <textarea id="cinput" placeholder="写下你的看法，或引用别人的评论"></textarea>
+      <div class="bar">
+        <span id="chint"></span>
+        <button class="btn" type="submit">发表</button>
+      </div>
+    </form>
+    <ul class="clist" id="clist"></ul>
+  </section>
+</main>
+
+<script src="javascript/data.js"></script>
+<script src="javascript/common.js"></script>
+</body>
+</html>

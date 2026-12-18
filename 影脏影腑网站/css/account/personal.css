@@ -1,0 +1,50 @@
+@charset "utf-8";
+/* 个人中心：头像、昵称、三个入口 */
+
+.pmain{
+  min-height: calc(100vh - 66px);
+  padding: 64px 24px 80px;
+}
+.profile{
+  width: min(520px, 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+}
+.profile .avatar{
+  width: 112px;
+  height: 112px;
+  flex: 0 0 112px;
+  object-fit: cover;
+  display: block;
+}
+.profile .nick{
+  flex: 1;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.plinks{
+  width: min(520px, 100%);
+  margin: 40px auto 0;
+}
+.plinks a{
+  display: flex;
+  align-items: center;
+  height: 58px;
+  padding: 0 10px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 17px;
+}
+.plinks a:last-child{ border-bottom: 1px solid var(--line-soft); }
+.plinks a:hover{ background: rgba(255,255,255,.45); text-decoration: none; }
+
+@media (max-width: 720px){
+  .pmain{ padding-top: 44px; }
+  .profile .avatar{ width: 88px; height: 88px; flex-basis: 88px; }
+  .profile .nick{ height: 88px; font-size: 22px; }
+}

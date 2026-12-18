@@ -1,0 +1,25 @@
+@charset "utf-8";
+/* 制作成员页：只保留姓名与任务两列 */
+
+.members-page{ width: min(760px, 100%); margin: 0 auto; padding: 52px 24px 90px; }
+.members-table{
+  width: 620px;
+  max-width: 100%;
+  margin: 0 auto;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.members-table th,
+.members-table td{
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.members-table th{
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.members-table td:first-child{ width: 38%; }
+.members-table tbody tr:first-child td{ border-top: 1px solid var(--line); }

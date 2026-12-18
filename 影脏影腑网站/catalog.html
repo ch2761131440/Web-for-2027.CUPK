@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="images/logo.png">
+<title>目录 · 影脏影腑</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/catalog.css">
+</head>
+<body data-page="catalog" class="catalog">
+<!-- 统一顶栏：返回、页面名，以及全站导航（不放板块选择） -->
+<header class="topbar">
+  <a class="back" href="index.html">← 返回</a>
+  <span class="pagename">目录</span>
+  <nav class="topnav" aria-label="全站导航">
+    <a href="index.html">首页</a>
+    <a href="pages/account/personal.html">个人</a>
+  </nav>
+</header>
+
+<!-- 目录页：左侧五个专栏，右侧片名、海报与话题榜 -->
+<main class="cat">
+  <aside class="rail">
+    <div class="label">目录</div>
+    <nav id="sections" aria-label="五个专栏">
+      <a href="pages/columns/plot.html">剧情专栏</a>
+      <a href="pages/columns/role.html">人物专栏</a>
+      <a href="pages/columns/music.html">配乐专栏</a>
+      <a href="pages/columns/image.html">画面专栏</a>
+      <a href="pages/columns/line.html">台词专栏</a>
+    </nav>
+  </aside>
+
+  <section class="stage">
+    <!-- 片名单独成条，页面下滑时固定在顶栏下方 -->
+    <div class="filmhead">
+      <h1 id="filmtitle">霸王别姬</h1>
+      <p class="filmmeta" id="filmmeta">1993 · 陈凯歌 · 171 分钟</p>
+    </div>
+
+    <!-- 海报放大到栏宽，随页面一起上移，不遮挡片名 -->
+    <div class="posterbox">
+      <img src="images/poster.jpg" alt="《霸王别姬》电影海报">
+    </div>
+
+    <!-- 话题榜在海报下方，整页滚动 -->
+    <div class="boardhead">话题榜</div>
+    <div class="board" id="board"></div>
+  </section>
+</main>
+
+<a class="btn fab" href="pages/discuss/new-topic.html">发起</a>
+
+<script src="javascript/data.js"></script>
+<script src="javascript/common.js"></script>
+</body>
+</html>

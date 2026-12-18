@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../">
+<link rel="icon" href="images/logo.png">
+<title>我的收藏 · 影脏影腑</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/account/favorites.css">
+</head>
+<body data-page="favorites">
+<!-- 统一顶栏：左上返回，右侧显示当前页面名称 -->
+<header class="topbar">
+  <a class="back" href="pages/account/personal.html">← 返回</a>
+  <span class="pagename">我的收藏</span>
+  <nav class="topnav" aria-label="全站导航">
+    <a href="index.html">首页</a>
+    <a href="pages/account/personal.html">个人</a>
+  </nav>
+</header>
+
+<!-- 我的收藏：顶部下拉筛选，列表由 js/common.js 生成 -->
+<main class="listmain">
+  <div class="listwrap">
+    <div class="favbar">
+      <div class="dd">
+        <button class="dd-btn" type="button" id="favFilterBtn">全部收藏 ▾</button>
+        <div class="dd-menu" id="favMenu">
+          <button type="button" data-type="all" class="is-on">全部</button>
+          <button type="button" data-type="comment">评论</button>
+          <button type="button" data-type="topic">话题</button>
+          <button type="button" data-type="article">文章</button>
+        </div>
+      </div>
+    </div>
+    <div id="favList"></div>
+  </div>
+</main>
+
+<script src="javascript/data.js"></script>
+<script src="javascript/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+@charset "utf-8";
+/* 目录页：左侧五个专栏固定，右侧片名固定、海报随页面滚动 */
+
+body.catalog{
+  min-height: 100vh;
+}
+
+.cat{
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr);
+}
+
+/* ---------- 左侧：五个板块填满一屏 ---------- */
+.rail{
+  position: sticky;
+  top: 64px;
+  align-self: start;
+  height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  padding-top: 24px;
+}
+.rail .label{
+  padding: 0 0 16px 28px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rail nav{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.rail nav a{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  font-size: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+.rail nav a:last-child{ border-bottom: 1px solid var(--line-soft); }
+.rail nav a:hover{ background: rgba(255,255,255,.35); text-decoration: none; }
+
+/* ---------- 右侧：片名条 ---------- */
+.stage{
+  min-width: 0;
+  padding-bottom: 90px;
+}
+.filmhead{
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  background: var(--wall);
+  padding: 22px 36px 10px;
+}
+.filmhead h1{
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 64px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.filmmeta{
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* ---------- 海报：填满自己的栏格，随页面上移 ---------- */
+.posterbox{
+  width: min(400px, calc(100% - 72px));
+  margin: 10px 36px 26px;
+}
+.posterbox img{
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+/* ---------- 话题榜：页面滚动，不再单独滚动 ---------- */
+.boardhead{
+  padding: 0 36px;
+  margin: 4px 0 4px;
+  font-size: 14px;
+  color: var(--ink-2);
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.board{
+  padding: 0 36px;
+}
+.bar{
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 58px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.bar .hit{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 92px 0 2px;
+}
+.bar .tt{
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar .fav{
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+  margin-bottom: 8px;
+  align-self: flex-end;
+  flex: 0 0 auto;
+}
+
+/* 右下角发起 */
+.fab{
+  position: fixed;
+  right: 28px;
+  bottom: 26px;
+  z-index: 30;
+  background: var(--wall);
+}
+
+@media (max-width: 900px){
+  .cat{ grid-template-columns: 112px minmax(0, 1fr); }
+  .rail{ top: 58px; height: calc(100vh - 58px); }
+  .rail nav a{ padding: 0 16px; font-size: 15px; }
+  .rail .label{ padding-left: 16px; }
+  .filmhead{ top: 58px; padding: 14px 18px 8px; }
+  .filmhead h1{ font-size: 40px; }
+  .posterbox{ width: min(300px, calc(100% - 36px)); margin: 8px 18px 18px; }
+  .posterbox img{ width: 100%; }
+  .boardhead{ padding: 10px 18px 4px; }
+  .board{ padding: 0 18px; }
+  .fab{ right: 18px; bottom: 18px; }
+}

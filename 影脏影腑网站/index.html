@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="images/logo.png">
+<title>影脏影腑</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/index.css">
+</head>
+<body data-page="home" class="home">
+<a class="me" href="pages/account/personal.html">个人中心</a>
+
+<main class="home-main">
+  <!-- 站名图：略小于搜索框，链到制作成员页 -->
+  <a class="homelogo" href="pages/members.html"><img src="images/logo.png" alt="影脏影腑"></a>
+
+  <!-- 搜索框：右端 go 为整块可点的提交键 -->
+  <form class="searchbox" id="filmSearch" action="catalog.html" method="get">
+    <input type="text" id="filmQuery" name="q" placeholder="搜索影片名" autocomplete="off" aria-label="搜索影片名">
+    <button class="go" type="submit">go</button>
+  </form>
+  <p class="searchmsg" id="searchMsg" role="status"></p>
+</main>
+
+<script src="javascript/data.js"></script>
+<script src="javascript/common.js"></script>
+</body>
+</html>

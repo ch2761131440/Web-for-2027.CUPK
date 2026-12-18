@@ -1,0 +1,14 @@
+@charset "utf-8";
+/* 回复我的：信息卡由 common.js 生成，不出现删除键 */
+
+.listmain{
+  padding: 40px 24px 90px;
+}
+.listwrap{
+  width: min(780px, 100%);
+  margin: 0 auto;
+}
+
+@media (max-width: 720px){
+  .listmain{ padding: 26px 18px 70px; }
+}

@@ -1,0 +1,82 @@
+@charset "utf-8";
+/* 首页：整页背景先用一张纯白图片占位，后续换成选好的背景 */
+
+body.home{
+  min-height: 100vh;
+  background-color: #fff;
+  background-image: url("../images/bg-white.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-blend-mode: normal;
+}
+
+.home .me{
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  font-size: 14px;
+  color: #1b1b19;
+}
+
+.home-main{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px 8vh;
+}
+
+/* 站名图：略小于搜索框，链到制作成员页 */
+.homelogo{
+  display: block;
+  width: min(470px, 80vw);
+  margin-bottom: 28px;
+}
+.homelogo img{ display: block; width: 100%; }
+
+/* 细长搜索框，右端是整块可点的 go 键 */
+.searchbox{
+  display: flex;
+  align-items: stretch;
+  width: min(620px, 86vw);
+  height: 46px;
+  border: 1px solid #1b1b19;
+  background: transparent;
+}
+.searchbox input{
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0 14px;
+  font-size: 15px;
+  color: #1b1b19;
+}
+.searchbox input:focus{ outline: none; }
+.searchbox .go{
+  flex: 0 0 64px;
+  border: 0;
+  border-left: 1px solid #1b1b19;
+  background: transparent;
+  color: #1b1b19;
+  font-size: 14px;
+  cursor: pointer;
+}
+.searchbox .go:hover{ background: #1b1b19; color: #fff; }
+
+/* 只搜影片名；未收录时在这一行给一句提示，不跳转到空目录 */
+.searchmsg{
+  min-height: 22px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #4a4843;
+}
+
+@media (max-width: 720px){
+  .home .me{ top: 16px; right: 18px; }
+  .homelogo{ width: 78vw; }
+  .searchbox{ width: 86vw; height: 42px; }
+  .searchbox .go{ flex-basis: 56px; }
+}
