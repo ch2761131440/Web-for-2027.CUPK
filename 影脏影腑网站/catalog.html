@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="images/logo.png">
 <title>霸王别姬 · 目录 · 影脏影腑</title>
-<!-- 两个样式表：base.css 管全站公共组件，catalog.css 只在 body.catalog 作用域内生效。
-     目录页不改 base.css，而是在 catalog.css 里翻转它的颜色变量，
-     这样顶栏、按钮、表单这些公共组件会自动跟着变成深色。 -->
+<!-- 两个样式表：base.css 管全站公共组件（顶栏、按钮、表单），
+     catalog.css 只在 body.catalog 作用域内生效。目录页不改 base.css，
+     而是在 catalog.css 里翻转它的颜色变量，公共组件会自动跟着变成深色。 -->
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/catalog.css">
 </head>
@@ -15,7 +15,7 @@
 
 <!-- ======================================================================
      顶栏：沿用全站结构（返回 / 页面名 / 全站导航），只在本页换配色。
-     末尾的 .scrollbar 是朱红进度线，长度跟随页面滚动进度。
+     末尾的 .scrollbar 是 2px 的旧金进度线，长度跟随页面滚动进度。
      ====================================================================== -->
 <header class="topbar">
   <a class="back" href="index.html">← 返回</a>
@@ -29,14 +29,15 @@
 
 <!-- ======================================================================
      首屏：固定全屏视频 + “月洞门”挖孔幕布
-     幕布是一层径向渐变，中间挖出一个圆窗露出视频；圆窗边缘描一圈朱红，
-     像戏台上的月洞门。向下滚动时，圆窗从右侧移向画面中心并放大，
-     幕布整体淡出，最后露出完整视频。
-     脚本只改写 --hx / --hr / --co / --p 四个 CSS 变量，不做逐帧重排。
+     幕布是一层径向渐变，中间挖出一个圆窗露出视频，圆窗边缘做了羽化，
+     没有描边，像戏台上的月洞门被灯光晕开。向下滚动时圆窗从右侧移向
+     画面中心并匀速放大，幕布在最后四分之一行程里淡出，露出完整视频。
+     脚本只改写 --hx / --hy / --hr / --co 四个 CSS 变量，不做逐帧重排；
+     所有数值都是 scrollY 的纯函数，所以往回滚一定回到初始圆孔。
      ====================================================================== -->
 <section class="hero" id="hero">
 
-  <!-- 舞台层：固定定位，视频铺满视口；不随页面滚动 -->
+  <!-- 舞台层：固定定位，视频铺满视口，不随页面滚动 -->
   <div class="hero-stage" id="heroStage" aria-hidden="true">
     <video class="hero-video" id="heroVideo"
            poster="images/hero-poster.jpg"
@@ -45,21 +46,35 @@
       <source src="video/hero.mp4" type="video/mp4">
       <source src="video/video.mp4" type="video/mp4">
     </video>
+    <!-- 压暗层：左侧文案区压暗，保证幕布散尽后文字依然清晰 -->
+    <div class="hero-veil"></div>
+    <!-- 幕布：径向渐变挖出圆窗，变量由 catalog.js 写入 -->
     <div class="hero-curtain" id="heroCurtain"></div>
-    <div class="hero-grain"></div>
   </div>
 
-  <!-- 文案层：跟着页面正常滚动，不吸顶 -->
+  <!-- 文案层：吸顶停住，等幕布散尽后随页面一起滚走 -->
   <div class="hero-copy">
 
-    <!-- 左：竖排片名与朱红印章 -->
+    <!-- 左：竖排片名 + 英文片名 + 元信息 + 两个药丸按钮 -->
     <div class="hero-left">
-      <p class="hero-kicker">影片目录</p>
-      <h1 class="hero-title" id="filmtitle">霸王别姬</h1>
-      <span class="seal" aria-hidden="true">影脏影腑</span>
+      <p class="kicker"><i class="dot"></i>CATALOGUE · 影片目录</p>
+
+      <div class="hero-title-wrap">
+        <h1 class="hero-title" id="filmtitle">霸王别姬</h1>
+        <p class="hero-en">Farewell My Concubine</p>
+      </div>
+
+      <!-- #filmmeta 会被 common.js 用 data.js 里的片名与简介覆盖 -->
+      <p class="hero-meta"><span id="filmmeta">1993 · 陈凯歌 · 171 分钟</span></p>
+      <p class="hero-award">Palme d’Or · 戛纳金棕榈奖</p>
+
+      <div class="hero-actions">
+        <a class="btn solid" href="#columns">Explore 五个专题</a>
+        <a class="btn ghost" href="#boardSec">话题榜 Board</a>
+      </div>
     </div>
 
-    <!-- 中：台词轮播、元信息、五个专栏入口 -->
+    <!-- 右：台词老虎机 + 五个专栏入口 + 滚动提示 -->
     <div class="hero-right">
       <!-- 台词老虎机：只露一行，脚本控制上下滚动 -->
       <p class="hero-roller" aria-hidden="true">
@@ -72,27 +87,20 @@
         </span>
       </p>
 
-      <!-- 影片信息：#filmmeta 会被 common.js 用 data.js 里的片名与简介覆盖；
-           右侧的朱红标签是戛纳金棕榈奖，属于页面固定文案 -->
-      <p class="hero-meta">
-        <span id="filmmeta">1993 · 陈凯歌 · 171 分钟</span>
-        <span class="hero-award">戛纳金棕榈奖</span>
-      </p>
-
       <!-- 五个专栏入口：与下方卡片一一对应；保留 #sections 供脚本与旧链接使用 -->
       <nav class="hero-nav" id="sections" aria-label="五个专栏">
-        <a href="pages/columns/plot.html"><span>壹</span>剧情</a>
-        <a href="pages/columns/role.html"><span>贰</span>人物</a>
-        <a href="pages/columns/music.html"><span>叁</span>配乐</a>
-        <a href="pages/columns/image.html"><span>肆</span>画面</a>
-        <a href="pages/columns/line.html"><span>伍</span>台词</a>
+        <a href="pages/columns/plot.html"><b>PLOT</b>剧情</a>
+        <a href="pages/columns/role.html"><b>ROLE</b>人物</a>
+        <a href="pages/columns/music.html"><b>MUSIC</b>配乐</a>
+        <a href="pages/columns/image.html"><b>IMAGE</b>画面</a>
+        <a href="pages/columns/line.html"><b>LINE</b>台词</a>
       </nav>
 
-      <a class="hero-scroll" href="#columns">向下看五个专题</a>
+      <a class="hero-scroll" href="#columns"><span>Scroll</span><i></i></a>
     </div>
   </div>
 
-  <!-- 滚动距离：给幕布留出放大消散的行程 -->
+  <!-- 行程：给幕布留出“从小到大”的滚动距离 -->
   <div class="hero-spacer" aria-hidden="true"></div>
 
   <!-- 幕布散尽后的说明面板：半透明墨黑压在视频上 -->
@@ -104,32 +112,41 @@
 </section>
 
 <!-- ======================================================================
-     专题栏：五张卡片堆叠滚动
+     专题栏：五张圆角卡片堆叠滚动
      每张卡 position:sticky 吸顶停住；后一张盖上来时，脚本把前一张
-     缩到 0.92 并压暗。卡内动效全部纯 CSS，不引外链库。
+     缩到 0.94 并压暗，形成层次。卡内左侧是“屏幕”面板，里面跑该专栏
+     专属的纯 CSS 动效（幕表 / 追光 / 唱盘 / 取景框 / 字幕条）。
      剧照缺失时用 onerror 退回站内已有的图片，保证页面不塌。
      ====================================================================== -->
 <section class="stack" id="columns">
 
   <!-- 区块标题：小标 + 大标题 + 一句说明；.reveal 由脚本在进入视口时加 .in -->
   <header class="stack-head">
-    <p class="sec-kicker">专题栏</p>
+    <p class="kicker"><i class="dot"></i>COLUMNS · 专题栏</p>
     <h2 class="sec-title reveal">把一部电影，拆成五个入口</h2>
-    <p class="sec-sub">这里不写泛泛的影评。你对哪一面感兴趣，就从哪一面进去。</p>
+    <p class="sec-sub">Five doors into one film. 你对哪一面感兴趣，就从哪一面进去。</p>
   </header>
 
   <!-- 五张卡片：--i 决定吸顶位置与层级，脚本据此计算堆叠进度 -->
   <ol class="stack-list" id="stackList">
 
-    <!-- 壹 · 剧情：卡内动效是“时间轴走线” -->
+    <!-- 剧情：卡内动效是“四幕幕表” -->
     <li class="stack-item" style="--i:0">
       <article class="card" data-section="剧情">
         <img class="card-bg" src="images/still-plot.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/bts.jpg'">
-        <div class="card-fx fx-plot" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="card-shade" aria-hidden="true"></div>
+
+        <div class="card-art" aria-hidden="true">
+          <div class="art art--plot">
+            <div class="frames"><i><b>ACT I</b></i><i><b>ACT II</b></i><i><b>ACT III</b></i><i><b>ACT IV</b></i></div>
+            <span class="rail"><i class="fill"></i><i class="head"></i></span>
+          </div>
+          <p class="art-cap">ACT I — IV · 幕表</p>
+        </div>
+
         <div class="card-body">
-          <span class="card-no">壹</span>
-          <p class="card-en">PLOT</p>
+          <span class="chip">PLOT</span>
           <h3 class="card-name">剧情</h3>
           <p class="card-line">“我本是男儿郎，又不是女娇娥。”</p>
           <p class="card-text">半个世纪，戏班三起三落。小豆子学戏、改口、成角，戏台上的从一而终，戏台下的身不由己。</p>
@@ -138,15 +155,25 @@
       </article>
     </li>
 
-    <!-- 贰 · 人物：卡内动效是“两束追光” -->
+    <!-- 人物：卡内动效是“两束追光” -->
     <li class="stack-item" style="--i:1">
       <article class="card" data-section="人物">
         <img class="card-bg" src="images/still-role.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/poster.jpg'">
-        <div class="card-fx fx-role" aria-hidden="true"><i></i><i></i></div>
+        <div class="card-shade" aria-hidden="true"></div>
+
+        <div class="card-art" aria-hidden="true">
+          <div class="art art--role">
+            <span class="beam beam-a"></span>
+            <span class="beam beam-b"></span>
+            <span class="fig fig-a"></span>
+            <span class="fig fig-b"></span>
+          </div>
+          <p class="art-cap">CAST · 四个人物</p>
+        </div>
+
         <div class="card-body">
-          <span class="card-no">贰</span>
-          <p class="card-en">ROLE</p>
+          <span class="chip">ROLE</span>
           <h3 class="card-name">人物</h3>
           <p class="card-line">“假霸王，真虞姬。”</p>
           <p class="card-text">程蝶衣、段小楼、菊仙、袁四爷。同一出戏，四个人唱出了四种活法：有人入戏，有人清醒，有人只想活下去。</p>
@@ -155,15 +182,23 @@
       </article>
     </li>
 
-    <!-- 叁 · 配乐：卡内动效是“声波条” -->
+    <!-- 配乐：卡内动效是“唱盘 + 声波条” -->
     <li class="stack-item" style="--i:2">
       <article class="card" data-section="配乐">
         <img class="card-bg" src="images/still-music.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/stage.jpg'">
-        <div class="card-fx fx-music" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="card-shade" aria-hidden="true"></div>
+
+        <div class="card-art" aria-hidden="true">
+          <div class="art art--music">
+            <span class="disc"></span>
+            <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="art-cap">SCORE · 京胡 × 弦乐</p>
+        </div>
+
         <div class="card-body">
-          <span class="card-no">叁</span>
-          <p class="card-en">MUSIC</p>
+          <span class="chip">MUSIC</span>
           <h3 class="card-name">配乐</h3>
           <p class="card-line">京胡主题九次，从《启幕》到《落幕》。</p>
           <p class="card-text">赵季平把京剧锣鼓、京胡和西方弦乐缝在一起。《思凡》三次出现，前两次唱错，第三次才唱对。</p>
@@ -172,15 +207,26 @@
       </article>
     </li>
 
-    <!-- 肆 · 画面：卡内动效是“取景框” -->
+    <!-- 画面：卡内动效是“取景框 + 光圈” -->
     <li class="stack-item" style="--i:3">
-      <article class="card" data-section="画面">
+      <article class="card" data-section="image">
         <img class="card-bg" src="images/still-image.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/stage.jpg'">
-        <div class="card-fx fx-image" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="card-shade" aria-hidden="true"></div>
+
+        <div class="card-art" aria-hidden="true">
+          <div class="art art--image">
+            <span class="corner c1"></span><span class="corner c2"></span>
+            <span class="corner c3"></span><span class="corner c4"></span>
+            <span class="iris"></span>
+            <span class="focus"></span>
+            <span class="rec"><i></i>REC</span>
+          </div>
+          <p class="art-cap">FRAME · 暖光与冷光</p>
+        </div>
+
         <div class="card-body">
-          <span class="card-no">肆</span>
-          <p class="card-en">IMAGE</p>
+          <span class="chip">IMAGE</span>
           <h3 class="card-name">画面</h3>
           <p class="card-line">“暖色光的运用主要集中在展现人物关系上。”</p>
           <p class="card-text">开场是灰暗空间里的一束惨白。戏台是暖的，时代是冷的，镜头替人物说了没说出口的话。</p>
@@ -189,15 +235,26 @@
       </article>
     </li>
 
-    <!-- 伍 · 台词：卡内动效是“字幕条逐字出现” -->
+    <!-- 台词：卡内动效是“字幕条逐行出现” -->
     <li class="stack-item" style="--i:4">
-      <article class="card" data-section="台词">
+      <article class="card" data-section="line">
         <img class="card-bg" src="images/still-line.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/poster.jpg'">
-        <div class="card-fx fx-line" aria-hidden="true"><span>我本是男儿郎</span></div>
+        <div class="card-shade" aria-hidden="true"></div>
+
+        <div class="card-art" aria-hidden="true">
+          <div class="art art--line">
+            <span class="quo">“</span>
+            <div class="subs">
+              <i></i><i></i><i></i>
+              <span class="cursor"></span>
+            </div>
+          </div>
+          <p class="art-cap">SUBTITLE · 字幕</p>
+        </div>
+
         <div class="card-body">
-          <span class="card-no">伍</span>
-          <p class="card-en">LINE</p>
+          <span class="chip">LINE</span>
           <h3 class="card-name">台词</h3>
           <p class="card-line">“不疯魔，不成活。”</p>
           <p class="card-text">唱戏得疯魔，不假；可要是活着也疯魔，在这人世上、在这凡人堆里，可怎么活呀。台词是这部电影的骨头。</p>
@@ -208,46 +265,32 @@
   </ol>
 </section>
 
-<!-- 右侧固定进度：五个专题走到哪一张 -->
-<nav class="dots" id="dots" aria-label="专题进度">
-  <a href="#columns" data-i="0"><span>壹</span></a>
-  <a href="#columns" data-i="1"><span>贰</span></a>
-  <a href="#columns" data-i="2"><span>叁</span></a>
-  <a href="#columns" data-i="3"><span>肆</span></a>
-  <a href="#columns" data-i="4"><span>伍</span></a>
-</nav>
-
 <!-- ======================================================================
-     话题榜：戏院“水牌”样式
+     话题榜：圆角条目
      列表由 common.js 的 initCatalog 渲染（.bar 里已含序号 .rk、板块标签 .tag、
-     热度条 .heat、讨论条数 .cnt、收藏按钮 .fav）；本页脚本只做筛选、排序、
-     重新编号和逐行入场，不重写 common.js 的渲染逻辑。
-     两个下拉菜单都是 JS 实现：按板块筛选、按最新/最热排序。
+     热度条 .heat、讨论条数 .cnt、收藏按钮 .fav）；本页脚本只做四件事：
+     给每行补一段摘要、按板块筛选（JS 下拉菜单）、按最新/最热排序、逐行入场。
      ====================================================================== -->
 <section class="board-sec" id="boardSec">
   <header class="board-head">
     <div class="board-head-l">
-      <p class="sec-kicker">自由交流</p>
-      <h2 class="sec-title reveal">话题榜</h2>
+      <p class="kicker"><i class="dot"></i>OPEN DISCUSSION · 自由交流</p>
+      <h2 class="sec-title reveal">话题榜 <em>Board</em></h2>
       <p class="sec-sub">不依附任何一篇文章的泛谈。热度按讨论条数计算；收藏只保存在你的浏览器里。</p>
     </div>
+
     <div class="board-head-r">
-      <!-- 下拉一：按板块筛选 -->
+      <!-- JS 下拉菜单：按板块筛选（药丸形触发器 + 圆角菜单面板） -->
       <div class="menu" id="secMenu">
         <button class="menu-btn" type="button" id="secBtn" aria-haspopup="true" aria-expanded="false">
           <span id="secLabel">全部板块</span><i aria-hidden="true">▾</i>
         </button>
         <ul class="menu-list" id="secList" role="menu" hidden></ul>
       </div>
-      <!-- 下拉二：排序方式 -->
-      <div class="menu" id="sortMenu">
-        <button class="menu-btn" type="button" id="sortBtn" aria-haspopup="true" aria-expanded="false">
-          <span id="sortLabel">最新</span><i aria-hidden="true">▾</i>
-        </button>
-        <ul class="menu-list" id="sortList" role="menu" hidden>
-          <li><button type="button" role="menuitem" data-sort="new" class="is-on">最新</button></li>
-          <li><button type="button" role="menuitem" data-sort="hot">最热</button></li>
-        </ul>
+      <!-- 分段药丸：排序方式 -->
+      <div class="seg" id="sortSeg" role="group" aria-label="排序方式">
+        <button type="button" data-sort="new" class="is-on">最新</button>
+        <button type="button" data-sort="hot">最热</button>
       </div>
     </div>
   </header>
@@ -266,11 +309,8 @@
 <footer class="cat-foot">
   <p>影片《霸王别姬》（1993，导演陈凯歌）的著作权归其出品方及权利人所有；剧照与海报仅用于课程展示。</p>
   <p>话题说明与评论文字取自公开影评与百科条目的短引，页面已逐条标注来源。本站为《Web程序设计实践》课程作业，不作商业用途。</p>
-  <p class="cat-foot-meta">影脏影腑 · 电影专题博客与交流社区</p>
+  <p class="cat-foot-meta">YING ZANG YING FU · 影脏影腑 · 电影专题博客与交流社区</p>
 </footer>
-
-<!-- 右下角“发起”：朱砂印章样式 -->
-<a class="btn fab" href="pages/discuss/new-topic.html">发起</a>
 
 <!-- 首屏视频的暂停/播放按钮：只在首屏范围内显示 -->
 <button class="hero-toggle" id="heroToggle" type="button" aria-label="暂停背景视频" aria-pressed="false">
