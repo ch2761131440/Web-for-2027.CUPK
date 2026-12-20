@@ -1,144 +1,1208 @@
 @charset "utf-8";
-/* 目录页：左侧五个专栏固定，右侧片名固定、海报随页面滚动 */
+/* ==========================================================================
+   catalog.css —— 《霸王别姬》影片目录页专用样式
+   --------------------------------------------------------------------------
+   设计目标：参考 Spotify Premium 法国页的“固定全屏视频 + 挖孔遮罩 + 卡片堆叠
+   + 话题榜”结构，做成一部电影自己的样子。
+   颜色纪律：全页只有三个色相 —— 墨黑、象牙白、朱红。
+             象牙白（#ece4d4 一系）负责全部文字、线条与按钮；朱红只出现在
+             6px 圆点、2px 进度线、REC 指示、榜首序号这类极小面积上。
+             （v2 用的是旧金 #c9a25c，被判定“太俗”，v3 整组换成象牙白。）
+   形状纪律：卡片 28px 圆角、按钮与标签一律药丸形（999px），不做直角。
+   字体纪律：中文用思源宋体（本地子集，零外链），英文与数字用衬线
+             （Sitka / Georgia），大标题竖排，小标一律英文大写 + 宽字距。
+   零外链：不引用任何在线字体、图标库或动画库。
+   ========================================================================== */
 
-body.catalog{
-  min-height: 100vh;
+/* --------------------------------------------------------------------------
+   0. 本地字体：思源宋体子集（只含本站用字 + GB2312 一级汉字）
+   -------------------------------------------------------------------------- */
+@font-face{
+  font-family: "Source Han Serif SC";
+  src: url("../fonts/SourceHanSerifSC-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
-
-.cat{
-  display: grid;
-  grid-template-columns: 158px minmax(0, 1fr);
-}
-
-/* ---------- 左侧：五个板块填满一屏 ---------- */
-.rail{
-  position: sticky;
-  top: 64px;
-  align-self: start;
-  height: calc(100vh - 64px);
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid var(--line);
-  padding-top: 24px;
-}
-.rail .label{
-  padding: 0 0 16px 28px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.rail nav{
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.rail nav a{
-  flex: 1;
-  display: flex;
-  align-items: center;
-  padding: 0 28px;
-  font-size: 18px;
-  border-top: 1px solid var(--line-soft);
-}
-.rail nav a:last-child{ border-bottom: 1px solid var(--line-soft); }
-.rail nav a:hover{ background: rgba(255,255,255,.35); text-decoration: none; }
-
-/* ---------- 右侧：片名条 ---------- */
-.stage{
-  min-width: 0;
-  padding-bottom: 90px;
-}
-.filmhead{
-  position: sticky;
-  top: 64px;
-  z-index: 20;
-  background: var(--wall);
-  padding: 22px 36px 10px;
-}
-.filmhead h1{
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 64px;
-  line-height: 1.1;
+@font-face{
+  font-family: "Source Han Serif SC";
+  src: url("../fonts/SourceHanSerifSC-Bold.woff2") format("woff2");
   font-weight: 700;
-}
-.filmmeta{
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--ink-2);
+  font-style: normal;
+  font-display: swap;
 }
 
-/* ---------- 海报：填满自己的栏格，随页面上移 ---------- */
-.posterbox{
-  width: min(400px, calc(100% - 72px));
-  margin: 10px 36px 26px;
-}
-.posterbox img{
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
+/* --------------------------------------------------------------------------
+   1. 变量：颜色、字体、圆角、滚动进度
+   -------------------------------------------------------------------------- */
+body.catalog{
+  /* —— 墨黑：页面底色与三层抬升 —— */
+  --mo:    #0d0b0a;
+  --mo-2:  #16130f;   /* 卡片、榜单行底色 */
+  --mo-3:  #1f1a15;   /* 悬停态底色 */
+
+  /* —— 象牙白：文字、线条、按钮（同一色相的明暗四阶） —— */
+  --jin:     #ece4d4;  /* 主色：英文小标、序号、描边、实心按钮 */
+  --jin-hi:  #f6f1e7;  /* 标题与正文（最亮的一阶） */
+  --jin-mid: #b9b1a2;  /* 次要文字 */
+  --jin-lo:  #857f72;  /* 三级文字、时间戳 */
+  --jin-dk:  #17130d;  /* 象牙白按钮上的深色字 */
+
+  /* —— 朱红：只做点缀，不做块面 —— */
+  --zhu: #b4261c;
+
+  /* —— 字体栈 —— */
+  --cn: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --en: "Sitka Display", "Sitka Heading", "Cormorant Garamond", "Playfair Display",
+        Didot, "Bodoni MT", Georgia, "Times New Roman", serif;
+
+  /* —— 形状 —— */
+  --r-card: 28px;
+  --r-row: 20px;
+  --r-inner: 22px;
+  --r-pill: 999px;
+
+  /* —— 滚动进度（0→1），由 catalog.js 写入 —— */
+  --scroll: 0;
+
+  /* —— 翻转 base.css 的公共变量：顶栏、按钮、表单自动变深色 —— */
+  --wall:      #0d0b0a;
+  --wall-deep: #16130f;
+  --ink:       #f6f1e7;
+  --ink-2:     #b9b1a2;
+  --ink-3:     #857f72;
+  --line:      #ece4d4;
+  --line-soft: rgba(236, 228, 212, .22);
+  --seal:      #b4261c;
+  --paper:     #16130f;
+
+  min-height: 100vh;
+  background-color: var(--mo);
+  background-image: none;              /* 深色底不需要 base.css 的噪点 */
+  color: var(--jin-hi);
+  font-family: var(--cn);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- 话题榜：页面滚动，不再单独滚动 ---------- */
-.boardhead{
-  padding: 0 36px;
-  margin: 4px 0 4px;
-  font-size: 14px;
-  color: var(--ink-2);
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
+body.catalog a:focus-visible,
+body.catalog button:focus-visible{
+  outline: 1px solid var(--jin);
+  outline-offset: 4px;
 }
-.board{
-  padding: 0 36px;
+
+/* --------------------------------------------------------------------------
+   2. 顶栏：半透明墨黑 + 毛玻璃，底部一条 2px 朱红进度线
+   -------------------------------------------------------------------------- */
+body.catalog .topbar{
+  position: fixed;
+  left: 0; right: 0; top: 0;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 32px;
+  background-color: rgba(13, 11, 10, .58);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid rgba(236, 228, 212, .14);
 }
-.bar{
-  position: relative;
+body.catalog .topbar .back{ color: var(--jin-mid); }
+body.catalog .topbar .pagename{ color: var(--jin-hi); }
+body.catalog .topbar .topnav a{ color: var(--jin-mid); }
+body.catalog .topbar .topnav a:hover{ color: var(--jin); }
+
+/* 进度线：只改 transform，不触发重排。整页只有这条线是朱红的 */
+.scrollbar{
+  position: absolute;
+  left: 0; bottom: -1px;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--zhu), #d6493c);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll, 0));
+}
+
+/* --------------------------------------------------------------------------
+   3. 通用小部件：英文小标、药丸按钮、药丸标签
+   -------------------------------------------------------------------------- */
+.kicker{
   display: flex;
   align-items: center;
-  height: 58px;
-  border-bottom: 1px solid var(--line-soft);
+  gap: 10px;
+  margin: 0 0 22px;
+  font-family: var(--en);
+  font-size: 12px;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: var(--jin);
 }
-.bar .hit{
+/* 朱红只在这颗 6px 的点上出现 */
+.kicker .dot{
+  flex: 0 0 auto;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--zhu);
+}
+
+.btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 26px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(236, 228, 212, .42);
+  background: transparent;
+  color: var(--jin-hi);
+  font-size: 15px;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: transform .25s cubic-bezier(.3, 0, 0, 1),
+              background-color .25s ease,
+              border-color .25s ease,
+              color .25s ease;
+}
+.btn:hover{ transform: scale(1.04); text-decoration: none; }
+.btn.solid{
+  background: var(--jin);
+  border-color: var(--jin);
+  color: var(--jin-dk);
+  font-weight: 600;
+}
+.btn.solid:hover{ background: #d9d0bd; border-color: #d9d0bd; color: var(--jin-dk); }
+.btn.ghost:hover{ background: rgba(236, 228, 212, .12); border-color: var(--jin); }
+
+.chip{
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(236, 228, 212, .45);
+  font-family: var(--en);
+  font-size: 12px;
+  letter-spacing: .3em;
+  color: var(--jin);
+}
+
+/* 区块标题 */
+.sec-title{
+  margin: 0 0 16px;
+  font-family: var(--cn);
+  font-weight: 700;
+  font-size: clamp(30px, 4.2vw, 58px);
+  line-height: 1.15;
+  letter-spacing: .02em;
+  color: var(--jin-hi);
+}
+.sec-title em{
+  font-family: var(--en);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: .08em;
+  color: var(--jin);
+}
+.sec-sub{
+  margin: 0;
+  max-width: 58ch;
+  font-size: 16px;
+  color: var(--jin-mid);
+}
+
+/* 区块标题逐词入场：初始下沉透明，进入视口后上浮 */
+.reveal{ opacity: 0; transform: translateY(26px); }
+.reveal.in{
+  opacity: 1;
+  transform: none;
+  transition: opacity .7s cubic-bezier(.3, 0, 0, 1),
+              transform .7s cubic-bezier(.3, 0, 0, 1);
+}
+
+/* --------------------------------------------------------------------------
+   4. 首屏：固定视频 + 羽化圆窗幕布 + 竖排片名
+   -------------------------------------------------------------------------- */
+.hero{
+  position: relative;
+  min-height: 100vh;
+  z-index: 2;
+}
+
+/* 舞台层固定铺满视口，不随页面滚动。
+   圆窗的起点（--hx / --hy / --hr / --feather）写在这里，脚本只读不改；
+   脚本每帧把计算结果写到 .hero-curtain 的行内样式上，
+   读和写落在两个元素上，起点永远不会被自己改掉 —— 这是可逆的关键。 */
+.hero-stage{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--mo);
+  /* 行程走完后脚本给它写 translate3d，让整块舞台跟着页面滚走；单独提层避免重绘 */
+  will-change: transform;
+  --hx: 78%;
+  --hy: 50%;
+  --hr: 36vmin;
+  --feather: 6vmin;
+}
+.hero-video{
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(1.06) saturate(1.04);
+  /* 脚本每帧写 translate3d，把画面中心对到圆窗中心；单独提层避免重绘 */
+  will-change: transform;
+}
+/* 压暗层：左侧文案区压暗、底部收边，幕布散尽后文字依然清晰 */
+.hero-veil{
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 92px 0 2px;
+  background:
+    linear-gradient(90deg, rgba(13,11,10,.88) 0%, rgba(13,11,10,.58) 36%,
+                           rgba(13,11,10,.14) 66%, rgba(13,11,10,0) 100%),
+    linear-gradient(180deg, rgba(13,11,10,.42) 0%, rgba(13,11,10,0) 26%,
+                            rgba(13,11,10,0) 66%, rgba(13,11,10,.82) 100%);
 }
-.bar .tt{
-  font-size: 16px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+
+/* 幕布：径向渐变在 --hx / --hy 处挖出一个半径 --hr 的圆窗。
+   圆窗边缘用 --feather 做羽化，没有任何描边，所以和底色是连在一起的。 */
+.hero-curtain{
+  position: absolute;
+  inset: 0;
+  --co: 1;
+  background: radial-gradient(circle at var(--hx) var(--hy),
+              rgba(13,11,10,0)   calc(var(--hr) - var(--feather)),
+              rgba(13,11,10,.42) calc(var(--hr) - var(--feather) * .45),
+              rgba(13,11,10,.86) var(--hr),
+              var(--mo)          calc(var(--hr) + 1.5vmin));
+  opacity: var(--co);
+  will-change: opacity;
 }
-.bar .fav{
+
+/* 海报：放在竖排片名和右侧圆窗之间的空处（Criterion 收藏版封面，1288×1600）。
+   占位盒 .hero-poster-box 是 flex 子项：align-self:stretch 让它被拉伸到这一行的
+   高度（也就是竖排片名的高度），width:0 让它自己不占位、也不会把这一行撑高；
+   海报绝对定位在盒子里，height:100% + width:auto，宽度按 1288/1600 自动反推 ——
+   所以海报的长度始终和片名差不多长。它落在文案层里、位置在圆窗左侧，
+   永远不会盖住挖孔里的视频。
+   滚动时脚本只写 --po（不透明度）和 --ps（缩放）：边放大边淡出。 */
+.hero-poster-box{
+  position: relative;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 0;
+  margin-left: 26px;
+}
+.hero-poster{
+  position: absolute;
+  left: 0; top: 0;
+  /* 高度 = 片名高度（占位盒被 flex 拉伸成片名那么高），
+     但不超过 26vw 换算过来的高度：窗口窄一点时海报自动收小，
+     不会伸进右侧的圆窗里 */
+  height: min(100%, calc(26vw * 1600 / 1288));
+  /* 宽度 = 片名高度 × 1288/1600。片名是竖排四个字，
+     每个字占 1em 字号 + .16em 字距，所以片名高度 = 4.64 × 字号 */
+  width: min(calc(var(--title-fs) * 4.64 * 1288 / 1600), 26vw);
+  /* 占位盒宽度是 0，base.css 里 img 的 max-width:100% 会把海报压成一条线，这里必须放开 */
+  max-width: none;
+  object-fit: cover;
+  border-radius: var(--r-card);
+  border: 1px solid rgba(236, 228, 212, .22);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .7);
+  transform-origin: 0 50%;
+  transform: scale(var(--ps, 1));
+  opacity: var(--po, 1);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 文案层：正常滚动，随页面一起离开视口 */
+.hero-copy{
   position: relative;
   z-index: 2;
-  margin-left: auto;
-  margin-bottom: 8px;
-  align-self: flex-end;
-  flex: 0 0 auto;
+  height: 100vh;
+  padding: 108px 6vw 0;
+  display: grid;
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
 }
 
-/* 右下角发起 */
-.fab{
+/* 左栏：竖排片名 + 竖排英文片名 */
+.hero-left{ min-width: 0; }
+.hero-title-wrap{
+  /* 片名字号抽成变量：海报的宽度要按片名高度换算，两处必须同源 */
+  --title-fs: clamp(56px, 11vh, 118px);
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+.hero-title{
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-family: var(--cn);
+  font-weight: 700;
+  font-size: var(--title-fs);
+  line-height: 1.04;
+  letter-spacing: .16em;
+  color: var(--jin-hi);
+}
+.hero-en{
+  margin: 6px 0 0;
+  writing-mode: vertical-rl;
+  font-family: var(--en);
+  font-style: italic;
+  font-size: clamp(15px, 1.5vw, 21px);
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: var(--jin);
+}
+/* 片名逐字入场：脚本把片名拆成 span，--i 决定错峰顺序 */
+.hero-title span{
+  display: inline-block;
+  animation: rise .9s cubic-bezier(.3, 0, 0, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 160ms);
+}
+@keyframes rise{
+  from{ opacity: 0; transform: translateY(38%); }
+  to  { opacity: 1; transform: none; }
+}
+.hero-meta{
+  margin: 0 0 8px;
+  font-size: 15px;
+  letter-spacing: .06em;
+  color: var(--jin-mid);
+}
+.hero-award{
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  margin: 0 0 28px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(236, 228, 212, .38);
+  font-family: var(--en);
+  font-size: 12px;
+  letter-spacing: .22em;
+  color: var(--jin);
+}
+.hero-actions{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* 台词老虎机：放在片名正下方，当作这部戏的“题词” */
+.hero-roller{
+  width: min(560px, 100%);
+  height: 46px;
+  margin: 0 0 22px;
+  overflow: hidden;
+}
+.roller-view{
+  display: block;
+  position: relative;
+  height: 46px;
+  width: 100%;
+}
+.roller-view i{
+  position: absolute;
+  left: 0; top: 0;
+  height: 46px;
+  line-height: 46px;
+  font-style: normal;
+  font-size: clamp(20px, 2.1vw, 30px);
+  letter-spacing: .04em;
+  color: var(--jin-hi);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform .6s cubic-bezier(.3, 0, 0, 1), opacity .6s ease;
+}
+.roller-view i.is-on{ opacity: 1; transform: translateY(0); }
+.roller-view i.is-out{ opacity: 0; transform: translateY(-100%); }
+
+/* 行程：给幕布留出“从小到大”的滚动距离 */
+.hero-spacer{ height: 100vh; }
+
+/* 说明面板：幕布散尽后压在视频上 */
+.hero-note{
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 6vw 14vh;
+  padding: 40px 44px;
+  border-radius: var(--r-card);
+  border: 1px solid rgba(236, 228, 212, .2);
+  background: rgba(13, 11, 10, .72);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.note-quote{
+  margin: 0 0 16px;
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.7;
+  color: var(--jin-hi);
+}
+.note-text{ margin: 0 0 12px; font-size: 15px; color: var(--jin-mid); }
+.note-src{ margin: 0; font-size: 12px; color: var(--jin-lo); }
+
+/* 视频暂停键：右下角圆形，和 Spotify 的半透明暂停键同一位置 */
+.hero-toggle{
   position: fixed;
-  right: 28px;
-  bottom: 26px;
-  z-index: 30;
-  background: var(--wall);
+  right: 28px; bottom: 28px;
+  z-index: 6;
+  width: 52px; height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 228, 212, .35);
+  background: rgba(13, 11, 10, .52);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--jin-hi);
+  cursor: pointer;
+  transition: opacity .4s ease, transform .3s ease;
+}
+.hero-toggle:hover{ transform: scale(1.06); }
+.hero-toggle.is-hidden{ opacity: 0; pointer-events: none; }
+.ico-pause{
+  width: 14px; height: 16px;
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+}
+.hero-toggle.is-paused .ico-pause{
+  width: 0; height: 0;
+  border: 0;
+  border-left: 14px solid currentColor;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
 }
 
-@media (max-width: 900px){
-  .cat{ grid-template-columns: 112px minmax(0, 1fr); }
-  .rail{ top: 58px; height: calc(100vh - 58px); }
-  .rail nav a{ padding: 0 16px; font-size: 15px; }
-  .rail .label{ padding-left: 16px; }
-  .filmhead{ top: 58px; padding: 14px 18px 8px; }
-  .filmhead h1{ font-size: 40px; }
-  .posterbox{ width: min(300px, calc(100% - 36px)); margin: 8px 18px 18px; }
-  .posterbox img{ width: 100%; }
-  .boardhead{ padding: 10px 18px 4px; }
-  .board{ padding: 0 18px; }
-  .fab{ right: 18px; bottom: 18px; }
+/* --------------------------------------------------------------------------
+   5. 专题栏：五张圆角卡片堆叠
+   -------------------------------------------------------------------------- */
+.stack{
+  position: relative;
+  z-index: 1;
+  padding: 120px 6vw 90px;
+  background-color: var(--mo);
+}
+.stack-head{ max-width: 900px; margin-bottom: 56px; }
+
+.stack-list{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* 每张卡吸顶停住，后一张盖上来；--i 决定停的位置和层级 */
+.stack-item{
+  position: sticky;
+  top: calc(96px + var(--i) * 24px);
+  margin-bottom: 24px;
+  z-index: calc(var(--i) + 1);
+}
+
+.card{
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(24px, 3.2vw, 52px);
+  min-height: min(600px, 72vh);
+  padding: clamp(26px, 3.2vw, 52px);
+  border-radius: var(--r-card);
+  border: 1px solid rgba(236, 228, 212, .16);
+  background-color: var(--mo-2);
+  overflow: hidden;
+  /* --p 由脚本写入：后一张接近时前一张缩小并压暗 */
+  transform: scale(calc(1 - .06 * var(--p, 0)));
+  filter: brightness(calc(1 - .34 * var(--p, 0)));
+  transform-origin: 50% 0;
+}
+/* 剧照按原样显示：不加任何滤镜，遮罩只压在右侧文字区，
+   左边和中间保持照片本来的颜色 */
+.card-bg{
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  filter: none;
+}
+.card-shade{
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(13,11,10,0) 0%,
+                                     rgba(13,11,10,.05) 46%,
+                                     rgba(13,11,10,.34) 72%,
+                                     rgba(13,11,10,.56) 100%);
+}
+
+/* 左：卡内“屏幕”面板 */
+.card-art{
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* 卡内“屏幕”面板：只留一层很淡的玻璃（10%~26% 墨黑 + 2px 模糊），
+   剧照照样看得见；v3 的 28% 底色 + 人物卡 62% 底色会把照片压成一块黑板 */
+.art{
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-inner);
+  border: 1px solid rgba(236, 228, 212, .26);
+  background: linear-gradient(160deg, rgba(13, 11, 10, .26),
+                                     rgba(13, 11, 10, .10) 62%,
+                                     rgba(13, 11, 10, .20));
+  -webkit-backdrop-filter: blur(2px) saturate(1.08);
+  backdrop-filter: blur(2px) saturate(1.08);
+  overflow: hidden;
+}
+.art-cap{
+  margin: 0;
+  font-family: var(--en);
+  font-size: 12px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--jin-lo);
+}
+
+/* 右：文字 */
+.card-body{ position: relative; z-index: 1; min-width: 0; }
+/* 剧照按原色显示后，文字靠一层柔和的投影保证可读 */
+.card-body .card-name,
+.card-body .card-line,
+.card-body .card-text{
+  text-shadow: 0 1px 2px rgba(13, 11, 10, .55), 0 0 22px rgba(13, 11, 10, .62);
+}
+.card-name{
+  margin: 18px 0 10px;
+  font-family: var(--cn);
+  font-weight: 700;
+  font-size: clamp(30px, 3.4vw, 48px);
+  letter-spacing: .08em;
+  color: var(--jin-hi);
+}
+.card-line{
+  margin: 0 0 14px;
+  font-size: clamp(16px, 1.4vw, 20px);
+  color: var(--jin);
+}
+.card-text{
+  margin: 0 0 26px;
+  max-width: 42ch;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--jin-mid);
+}
+.card-go{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(236, 228, 212, .4);
+  background: rgba(236, 228, 212, .1);
+  font-size: 14px;
+  color: var(--jin-hi);
+  transition: transform .3s cubic-bezier(.3, 0, 0, 1),
+              background-color .3s ease,
+              color .3s ease;
+}
+.card-go:hover{
+  transform: translateX(4px);
+  background: var(--jin);
+  color: var(--jin-dk);
+  text-decoration: none;
+}
+.card-go i{ font-style: normal; transition: transform .3s ease; }
+.card-go:hover i{ transform: translateX(4px); }
+
+/* --------------------------------------------------------------------------
+   6. 卡内专属动效（纯 CSS，五张卡各一套）
+   -------------------------------------------------------------------------- */
+
+/* 6.1 剧情：四幕环 —— 一圈进度环匀速走完，中心依次淡入四幕的名字。
+   v3 是四个方格硬切点亮（0% / 24.9% 直接跳），播放头还按 steps 跳格，
+   看上去像幻灯片；现在改成一条连续的线，四个刻度把一圈分成四幕。 */
+.art--plot{ display: grid; place-items: center; }
+.art--plot .dial{
+  width: 56%;
+  height: auto;
+  overflow: visible;
+}
+.art--plot .dial-track{
+  fill: none;
+  stroke: rgba(236, 228, 212, .22);
+  stroke-width: 2;
+}
+.art--plot .dial-prog{
+  fill: none;
+  stroke: var(--jin);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  /* pathLength="360" 把一圈归一成 360，dasharray 就能直接按角度写 */
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  transform: rotate(-90deg);          /* 从 12 点方向起画 */
+  transform-origin: 100px 100px;
+  animation: dialSweep 9s linear infinite;
+}
+/* 走完最后一小段时一起淡出，再悄悄回到起点 —— 循环处没有跳变 */
+@keyframes dialSweep{
+  0%   { stroke-dashoffset: 360;  opacity: 1; }
+  88%  { stroke-dashoffset: 43.2; opacity: 1; }
+  96%  { stroke-dashoffset: 0;    opacity: 0; }
+  100% { stroke-dashoffset: 360;  opacity: 0; }
+}
+.art--plot .tick{
+  stroke: rgba(236, 228, 212, .55);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+/* 中心四幕名：四行叠在同一个格子里，各自淡入淡出，任意时刻只有一行看得见 */
+.art--plot .acts{
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.art--plot .acts b{
+  grid-area: 1 / 1;
+  font-family: var(--en);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: .3em;
+  color: var(--jin-hi);
+  opacity: 0;
+  animation: actFade 9s ease infinite;
+}
+/* 四幕各占四分之一圈：负延迟让第一幕从 0 秒开始，和进度环同步 */
+.art--plot .acts b:nth-child(1){ animation-delay: 0s; }
+.art--plot .acts b:nth-child(2){ animation-delay: -6.75s; }
+.art--plot .acts b:nth-child(3){ animation-delay: -4.5s; }
+.art--plot .acts b:nth-child(4){ animation-delay: -2.25s; }
+@keyframes actFade{
+  0%   { opacity: 0; }
+  4%   { opacity: 1; }
+  21%  { opacity: 1; }
+  25%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* 6.2 人物：两束追光 + 两个身影，靠近又分开。
+   v3 的追光是 clip-path 切出来的硬边三角（46% 宽、124% 高），还压在 62% 的
+   黑底上，把剧照整个盖住；现在改成锥形渐变：边缘自己淡出，没有硬边，
+   底色也回到通用面板的淡玻璃。 */
+.art--role .beam{
+  position: absolute;
+  top: -6%; bottom: 0;
+  width: 50%;
+  /* 从头顶正下方 ±12° 的一束光，两侧自然淡出 */
+  background: conic-gradient(from 168deg at 50% 0%,
+              transparent 0deg, rgba(246, 241, 231, .26) 12deg, transparent 24deg);
+  transform-origin: 50% 0;
+}
+.art--role .beam-a{ left: 0;  animation: beamA 9s ease-in-out infinite; }
+.art--role .beam-b{ right: 0; animation: beamB 9s ease-in-out infinite; }
+@keyframes beamA{ 0%, 100%{ transform: rotate(-9deg); } 50%{ transform: rotate(6deg); } }
+@keyframes beamB{ 0%, 100%{ transform: rotate(9deg); }  50%{ transform: rotate(-6deg); } }
+.art--role .fig{
+  position: absolute;
+  bottom: 0;
+  width: 9%; height: 44%;
+  border-radius: var(--r-pill) var(--r-pill) 10px 10px;
+}
+.art--role .fig-a{
+  left: 33%;
+  background: linear-gradient(180deg, rgba(236, 228, 212, .9), rgba(236, 228, 212, .16));
+  animation: figA 9s ease-in-out infinite;
+}
+.art--role .fig-b{
+  right: 33%;
+  border: 1px solid rgba(246, 241, 231, .62);
+  background: rgba(13, 11, 10, .32);
+  animation: figB 9s ease-in-out infinite;
+}
+@keyframes figA{ 0%, 100%{ transform: translateX(0); } 50%{ transform: translateX(14px); } }
+@keyframes figB{ 0%, 100%{ transform: translateX(0); } 50%{ transform: translateX(-14px); } }
+
+/* 6.3 配乐：唱盘匀速转 + 七根声波条缓慢起伏。
+   v3 的九条声波条 0.76~1.32 秒就来回一次，像在抖；现在放慢到 1.8~2.7 秒，
+   唱盘也改成半透明，背后的剧照能透出来。 */
+.art--music{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.art--music .disc{
+  position: relative;
+  flex: 0 0 auto;
+  width: 118px; height: 118px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 228, 212, .32);
+  background: repeating-radial-gradient(circle at 50% 50%,
+              rgba(13, 11, 10, .5) 0 2px, rgba(39, 33, 26, .5) 2px 6px);
+  animation: spin 12s linear infinite;
+}
+.art--music .disc::before{
+  content: "";
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: var(--jin);
+}
+.art--music .disc::after{
+  content: "";
+  position: absolute;
+  inset: 46.5%;
+  border-radius: 50%;
+  background: var(--jin-dk);
+}
+.art--music .eq{
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 86px;
+}
+.art--music .eq i{
+  width: 6px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, var(--jin-hi), var(--jin));
+  transform-origin: 50% 100%;
+  animation: eq 2.2s ease-in-out infinite alternate;
+}
+.art--music .eq i:nth-child(1){ height: 40%; animation-duration: 2.4s; }
+.art--music .eq i:nth-child(2){ height: 62%; animation-duration: 1.9s; }
+.art--music .eq i:nth-child(3){ height: 84%; animation-duration: 2.7s; }
+.art--music .eq i:nth-child(4){ height: 52%; animation-duration: 2.1s; }
+.art--music .eq i:nth-child(5){ height: 92%; animation-duration: 2.5s; }
+.art--music .eq i:nth-child(6){ height: 46%; animation-duration: 1.8s; }
+.art--music .eq i:nth-child(7){ height: 72%; animation-duration: 2.3s; }
+@keyframes eq{ from{ transform: scaleY(.34); } to{ transform: scaleY(1); } }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+
+/* 6.4 画面：取景框四角 + 缓慢旋转的光圈 + 呼吸的对焦环 + REC 指示。
+   v3 的光圈是六段硬边扇形（还留着旧金 rgba(201,162,92)，是换色时漏掉的一处），
+   对焦框是方的、REC 用 steps 闪；现在光圈改成重复锥形渐变（边缘有过渡），
+   对焦改成圆环缓慢呼吸，REC 用缓动而不是硬闪。 */
+.art--image .corner{
+  position: absolute;
+  width: 24px; height: 24px;
+  border: 1px solid rgba(246, 241, 231, .7);
+}
+.art--image .c1{ top: 18px; left: 18px;  border-right: 0; border-bottom: 0; }
+.art--image .c2{ top: 18px; right: 18px; border-left: 0;  border-bottom: 0; }
+.art--image .c3{ bottom: 18px; left: 18px;  border-right: 0; border-top: 0; }
+.art--image .c4{ bottom: 18px; right: 18px; border-left: 0;  border-top: 0; }
+.art--image .iris{
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 132px; height: 132px;
+  margin: -66px 0 0 -66px;
+  border-radius: 50%;
+  /* 六片光圈叶：每 60° 一片，亮 34°，只在最外圈留一条带 */
+  background: repeating-conic-gradient(from 0deg,
+              rgba(236, 228, 212, .32) 0deg 34deg, transparent 34deg 60deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 60%, #000 68%);
+  mask: radial-gradient(circle, transparent 0 60%, #000 68%);
+  animation: spin 18s linear infinite;
+}
+.art--image .focus{
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 64px; height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 1px solid rgba(246, 241, 231, .7);
+  border-radius: 50%;
+  animation: focus 4.2s ease-in-out infinite;
+}
+@keyframes focus{
+  0%, 100%{ transform: scale(1.28); opacity: .26; }
+  50%     { transform: scale(1);    opacity: .9; }
+}
+.art--image .rec{
+  position: absolute;
+  right: 42px; top: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--en);
+  font-size: 11px;
+  letter-spacing: .26em;
+  color: var(--jin-hi);
+}
+.art--image .rec i{
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--zhu);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+/* 呼吸：全站只有这一条曲线，REC 和字幕光标共用 */
+@keyframes breathe{ 0%, 100%{ opacity: 1; } 50%{ opacity: .26; } }
+
+/* 6.5 台词：引号 + 三行字幕条依次浮现，末尾一起淡出。
+   v3 用 steps(14) 一格一格“打”出来，末尾 opacity 直接从 1 掉到 0；
+   现在改成缓动展开 + 一起淡出，光标也从硬闪改成呼吸。 */
+.art--line{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 26px 32px;
+}
+.art--line .quo{
+  height: 34px;
+  font-family: var(--en);
+  font-size: 78px;
+  line-height: .62;
+  color: var(--jin);
+}
+.art--line .subs{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.art--line .subs i{
+  height: 9px;
+  border-radius: var(--r-pill);
+  background: rgba(246, 241, 231, .8);
+  clip-path: inset(0 100% 0 0);
+  animation: lineIn 7s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.art--line .subs i:nth-child(1){ width: 84%; animation-delay: 0s; }
+.art--line .subs i:nth-child(2){ width: 66%; animation-delay: .5s; }
+.art--line .subs i:nth-child(3){ width: 48%; animation-delay: 1s; }
+@keyframes lineIn{
+  0%   { clip-path: inset(0 100% 0 0); opacity: 1; }
+  16%  { clip-path: inset(0 0 0 0);    opacity: 1; }
+  84%  { clip-path: inset(0 0 0 0);    opacity: 1; }
+  94%  { clip-path: inset(0 0 0 0);    opacity: 0; }
+  100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+}
+.art--line .cursor{
+  position: absolute;
+  left: 0; top: 100%;
+  margin-top: 8px;
+  width: 2px; height: 14px;
+  background: var(--jin);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   7. 话题榜：下拉菜单、分段药丸、圆角条目
+   -------------------------------------------------------------------------- */
+.board-sec{
+  position: relative;
+  z-index: 1;
+  padding: 100px 6vw 96px;
+  background-color: var(--mo);
+}
+.board-head{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 40px;
+}
+.board-head-r{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* JS 下拉菜单：药丸形触发器 + 圆角面板 */
+.menu{ position: relative; }
+.menu-btn{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(236, 228, 212, .4);
+  background: transparent;
+  color: var(--jin-hi);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color .25s ease, background-color .25s ease;
+}
+.menu-btn:hover{ border-color: var(--jin); background: rgba(236, 228, 212, .1); }
+.menu-btn i{
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-right: 1.5px solid var(--jin);
+  border-bottom: 1.5px solid var(--jin);
+  font-size: 0;
+  line-height: 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .25s ease;
+}
+.menu-btn[aria-expanded="true"] i{ transform: translateY(2px) rotate(-135deg); }
+.menu-list{
+  position: absolute;
+  right: 0; top: calc(100% + 10px);
+  z-index: 5;
+  min-width: 196px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border-radius: 18px;
+  border: 1px solid rgba(236, 228, 212, .28);
+  background: rgba(22, 19, 15, .94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
+.menu-list button{
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--jin-hi);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-list button:hover{ background: rgba(236, 228, 212, .14); }
+.menu-list button.is-on{ color: var(--jin); }
+
+/* 分段药丸：最新 / 最热 */
+.seg{
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(236, 228, 212, .4);
+}
+.seg button{
+  height: 34px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--jin-mid);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color .25s ease, color .25s ease;
+}
+.seg button.is-on{
+  background: var(--jin);
+  color: var(--jin-dk);
+  font-weight: 600;
+}
+
+/* 条目：圆角卡片，四列 —— 序号 / 标题与摘要 / 板块与热度 / 收藏 */
+.board{
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bar{
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 26px;
+  padding: 24px 30px;
+  border-radius: var(--r-row);
+  border: 1px solid rgba(236, 228, 212, .14);
+  background-color: var(--mo-2);
+}/* 入场动画只在脚本给 .board 加了 .is-armed 之后才生效：
+   脚本不可用时榜单照样可见，不会整片空白。 */
+.board.is-armed .bar{
+  opacity: 0;
+  transform: translateY(18px);
+}
+.board.is-armed .bar.in{
+  opacity: 1;
+  transform: none;
+  transition: opacity .6s cubic-bezier(.3, 0, 0, 1) var(--d, 0ms),
+              transform .6s cubic-bezier(.3, 0, 0, 1) var(--d, 0ms),
+              border-color .3s ease,
+              background-color .3s ease;
+}
+.board.is-armed .bar.in:hover{
+  transform: translateY(-2px);
+  border-color: rgba(236, 228, 212, .5);
+  background-color: var(--mo-3);
+}
+.bar .rk{
+  font-family: var(--en);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--jin);
+}
+/* 标题列固定 360px、摘要单独占一列：
+   原来标题列是 1fr（1427 宽下约 700px），标题只占一半，标题和右侧元信息之间
+   空着一大块；现在标题列收窄，摘要补到右边，标题和元信息之间只剩 26px 的列距。 */
+.bar .hit{
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  align-items: center;
+  gap: 26px;
+  min-width: 0;
+}
+.bar .tt{
+  font-family: var(--cn);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--jin-hi);
+}
+.bar .sm{
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--jin-mid);
+}
+.bar .meta{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bar .tag{
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(236, 228, 212, .35);
+  font-size: 12px;
+  color: var(--jin);
+}
+.bar .heat{
+  display: inline-block;
+  width: 120px; height: 6px;
+  border-radius: var(--r-pill);
+  background: rgba(236, 228, 212, .16);
+  overflow: hidden;
+}
+.bar .heat i{
+  display: block;
+  height: 100%;
+  width: var(--h, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--jin), #f6f1e7);
+}
+.bar .cnt{
+  font-size: 13px;
+  color: var(--jin-mid);
+  white-space: nowrap;
+}
+/* 收藏按钮：药丸形，已收藏时整颗变金 */
+.bar .linkbtn.fav{
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(236, 228, 212, .4);
+  background: transparent;
+  color: var(--jin-hi);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+.bar .linkbtn.fav:hover{ border-color: var(--jin); text-decoration: none; }
+.bar .linkbtn.fav[aria-pressed="true"]{
+  background: var(--jin);
+  border-color: var(--jin);
+  color: var(--jin-dk);
+}
+
+.board-foot{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-top: 34px;
+}
+.board-note{ margin: 0; font-size: 13px; color: var(--jin-lo); }
+.empty{ color: var(--jin-lo); padding: 26px 0; }
+
+/* --------------------------------------------------------------------------
+   8. 页脚
+   -------------------------------------------------------------------------- */
+.cat-foot{
+  position: relative;
+  z-index: 1;
+  padding: 48px 6vw 64px;
+  border-top: 1px solid rgba(236, 228, 212, .16);
+  background-color: var(--mo);
+  font-size: 13px;
+  color: var(--jin-lo);
+}
+.cat-foot p{ margin: 0 0 8px; }
+.cat-foot-meta{
+  margin-top: 20px;
+  font-family: var(--en);
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--jin-mid);
+}
+
+/* --------------------------------------------------------------------------
+   9. 响应式
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px){
+  /* 窄一点就回到“标题在上、摘要在下”：再并排，摘要列会被挤成一条窄缝 */
+  .bar .hit{ grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .bar .sm{ -webkit-line-clamp: 1; }
+}
+
+@media (max-width: 1080px){
+  .hero-copy{ grid-template-columns: minmax(0, 54%) minmax(0, 1fr); }
+  .card{ grid-template-columns: minmax(0, 1fr); }
+  .card-art{ order: 2; }
+  .card-body{ order: 1; }
+}
+
+@media (max-width: 760px){
+  body.catalog .topbar{ padding: 14px 20px; }
+  /* 窄屏把圆窗往左收一点，否则会被右边缘切掉一半 */
+  .hero-stage{ --hx: 70%; --hr: 30vmin; }
+  /* 窄屏没有“片名与圆窗之间的空处”，海报直接隐藏，不去挡挖孔里的视频 */
+  .hero-poster-box{ display: none; }
+  .hero-copy{
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 24px;
+    padding: 92px 22px 0;
+  }
+  .hero-title{ font-size: clamp(46px, 15vw, 76px); }
+  .hero-note{ margin: 0 22px 10vh; padding: 28px 26px; }
+  .stack{ padding: 84px 20px 70px; }
+  .board-sec{ padding: 76px 20px 76px; }
+  .cat-foot{ padding: 40px 20px 54px; }
+  .bar{
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px 16px;
+    padding: 20px 20px;
+  }
+  .bar .rk{ font-size: 24px; align-self: start; }
+  .bar .meta{ grid-column: 2; flex-wrap: wrap; }
+  .bar .linkbtn.fav{ grid-column: 2; justify-self: start; }
+  .bar .heat{ width: 96px; }
+  .hero-toggle{ right: 18px; bottom: 18px; }
+}
+
+/* --------------------------------------------------------------------------
+   10. 减少动态效果：全部动效降级为静态终态
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce){
+  .reveal{ opacity: 1; transform: none; }
+  .bar{ opacity: 1; transform: none; }
+  .roller-view i{ transition: none; }
+  .art *{ animation: none !important; }
+  /* 动效停掉后，各面板直接摆出“走到一半”的静态造型 */
+  .art--plot .dial-prog{ stroke-dashoffset: 90; opacity: 1; }
+  .art--plot .acts b{ opacity: 0; }
+  .art--plot .acts b:nth-child(1){ opacity: 1; }
+  .art--line .subs i{ clip-path: none; }
 }

@@ -448,12 +448,35 @@
         return;
       }
 
-      list.forEach(function (t) {
+      /* 热度：按该话题下的讨论条数计算，先求出最大值用于归一化热度条 */
+      var counts = list.map(function (t) { return commentsOf(t.id).length; });
+      var maxCount = Math.max.apply(null, counts.concat([1]));
+
+      list.forEach(function (t, i) {
         var bar = el("div", "bar");
+        /* data-section 供目录页脚本做板块筛选 */
+        bar.setAttribute("data-section", t.section || "综合");
+        /* --i 决定逐行入场的错峰顺序 */
+        bar.style.setProperty("--i", i);
+
+        /* 序号：01、02…… */
+        bar.appendChild(el("span", "rk", (i + 1 < 10 ? "0" : "") + (i + 1)));
+
         var link = el("a", "hit");
         link.href = "pages/discuss/topic.html?id=" + encodeURIComponent(t.id);
         link.appendChild(el("span", "tt", t.title));
         bar.appendChild(link);
+
+        /* 板块标签 + 热度条 + 讨论条数 */
+        var meta = el("span", "meta");
+        meta.appendChild(el("span", "tag", t.section || "综合"));
+        var heat = el("span", "heat");
+        heat.setAttribute("title", "热度：" + counts[i] + " 条讨论");
+        heat.style.setProperty("--h", Math.round(counts[i] / maxCount * 100));
+        heat.appendChild(el("i"));
+        meta.appendChild(heat);
+        meta.appendChild(el("span", "cnt", counts[i] + " 条讨论"));
+        bar.appendChild(meta);
 
         var fav = el("button", "linkbtn fav");
         fav.type = "button";
