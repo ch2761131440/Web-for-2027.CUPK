@@ -15,7 +15,7 @@
 
 <!-- ======================================================================
      顶栏：沿用全站结构（返回 / 页面名 / 全站导航），只在本页换配色。
-     末尾的 .scrollbar 是 2px 的旧金进度线，长度跟随页面滚动进度。
+     末尾的 .scrollbar 是 2px 的朱红进度线，长度跟随页面滚动进度。
      ====================================================================== -->
 <header class="topbar">
   <a class="back" href="index.html">← 返回</a>
@@ -55,28 +55,22 @@
   <!-- 文案层：吸顶停住，等幕布散尽后随页面一起滚走 -->
   <div class="hero-copy">
 
-    <!-- 左：竖排片名 + 英文片名 + 元信息 + 两个药丸按钮 -->
+    <!-- 左：竖排片名 + 英文片名 + 海报 + 台词老虎机 + 元信息 + 两个药丸按钮 -->
     <div class="hero-left">
       <p class="kicker"><i class="dot"></i>CATALOGUE · 影片目录</p>
 
       <div class="hero-title-wrap">
         <h1 class="hero-title" id="filmtitle">霸王别姬</h1>
         <p class="hero-en">Farewell My Concubine</p>
+        <!-- 海报：放在竖排片名和右侧圆窗之间的空处，高度跟片名一样长，
+             不压圆窗、不挡视频；滚动时由脚本淡出，把画面让给视频 -->
+        <span class="hero-poster-box">
+          <img class="hero-poster" id="heroPoster" src="images/cover-criterion.jpg"
+               alt="《霸王别姬》Criterion 收藏版海报" aria-hidden="true">
+        </span>
       </div>
 
-      <!-- #filmmeta 会被 common.js 用 data.js 里的片名与简介覆盖 -->
-      <p class="hero-meta"><span id="filmmeta">1993 · 陈凯歌 · 171 分钟</span></p>
-      <p class="hero-award">Palme d’Or · 戛纳金棕榈奖</p>
-
-      <div class="hero-actions">
-        <a class="btn solid" href="#columns">Explore 五个专题</a>
-        <a class="btn ghost" href="#boardSec">话题榜 Board</a>
-      </div>
-    </div>
-
-    <!-- 右：台词老虎机 + 五个专栏入口 + 滚动提示 -->
-    <div class="hero-right">
-      <!-- 台词老虎机：只露一行，脚本控制上下滚动 -->
+      <!-- 台词老虎机：只露一行，脚本控制上下滚动；放在片名下方当“题词” -->
       <p class="hero-roller" aria-hidden="true">
         <span class="roller-view" id="rollerView">
           <i>我本是男儿郎</i>
@@ -87,16 +81,14 @@
         </span>
       </p>
 
-      <!-- 五个专栏入口：与下方卡片一一对应；保留 #sections 供脚本与旧链接使用 -->
-      <nav class="hero-nav" id="sections" aria-label="五个专栏">
-        <a href="pages/columns/plot.html"><b>PLOT</b>剧情</a>
-        <a href="pages/columns/role.html"><b>ROLE</b>人物</a>
-        <a href="pages/columns/music.html"><b>MUSIC</b>配乐</a>
-        <a href="pages/columns/image.html"><b>IMAGE</b>画面</a>
-        <a href="pages/columns/line.html"><b>LINE</b>台词</a>
-      </nav>
+      <!-- #filmmeta 会被 common.js 用 data.js 里的片名与简介覆盖 -->
+      <p class="hero-meta"><span id="filmmeta">1993 · 陈凯歌 · 171 分钟</span></p>
+      <p class="hero-award">Palme d’Or · 戛纳金棕榈奖</p>
 
-      <a class="hero-scroll" href="#columns"><span>Scroll</span><i></i></a>
+      <div class="hero-actions">
+        <a class="btn solid" href="#columns">Explore 五个专题</a>
+        <a class="btn ghost" href="#boardSec">话题榜 Board</a>
+      </div>
     </div>
   </div>
 

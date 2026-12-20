@@ -4,14 +4,33 @@
    --------------------------------------------------------------------------
    设计目标：参考 Spotify Premium 法国页的“固定全屏视频 + 挖孔遮罩 + 卡片堆叠
    + 话题榜”结构，做成一部电影自己的样子。
-   颜色纪律：全页只有三个色相 —— 墨黑（旧金文字压在墨上）、旧金、朱红。
-             朱红只出现在 6px 圆点、2px 进度线、REC 指示这类极小面积上，
-             不再有任何红色方块。
+   颜色纪律：全页只有三个色相 —— 墨黑、象牙白、朱红。
+             象牙白（#ece4d4 一系）负责全部文字、线条与按钮；朱红只出现在
+             6px 圆点、2px 进度线、REC 指示、榜首序号这类极小面积上。
+             （v2 用的是旧金 #c9a25c，被判定“太俗”，v3 整组换成象牙白。）
    形状纪律：卡片 28px 圆角、按钮与标签一律药丸形（999px），不做直角。
-   字体纪律：中文用系统黑体（微软雅黑 / 苹方），英文与数字用衬线（Sitka /
-             Georgia），大标题竖排，小标一律英文大写 + 宽字距。
+   字体纪律：中文用思源宋体（本地子集，零外链），英文与数字用衬线
+             （Sitka / Georgia），大标题竖排，小标一律英文大写 + 宽字距。
    零外链：不引用任何在线字体、图标库或动画库。
    ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. 本地字体：思源宋体子集（只含本站用字 + GB2312 一级汉字）
+   -------------------------------------------------------------------------- */
+@font-face{
+  font-family: "Source Han Serif SC";
+  src: url("../fonts/SourceHanSerifSC-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{
+  font-family: "Source Han Serif SC";
+  src: url("../fonts/SourceHanSerifSC-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* --------------------------------------------------------------------------
    1. 变量：颜色、字体、圆角、滚动进度
@@ -22,19 +41,18 @@ body.catalog{
   --mo-2:  #16130f;   /* 卡片、榜单行底色 */
   --mo-3:  #1f1a15;   /* 悬停态底色 */
 
-  /* —— 旧金：文字与线条（同一色相的明暗四阶） —— */
-  --jin:     #c9a25c;  /* 强调、英文小标、序号 */
-  --jin-hi:  #efe6d6;  /* 标题与正文（比金更亮的米金） */
-  --jin-mid: #b5a488;  /* 次要文字 */
-  --jin-lo:  #8a7c66;  /* 三级文字、时间戳 */
-  --jin-dk:  #17130d;  /* 金色按钮上的深色字 */
+  /* —— 象牙白：文字、线条、按钮（同一色相的明暗四阶） —— */
+  --jin:     #ece4d4;  /* 主色：英文小标、序号、描边、实心按钮 */
+  --jin-hi:  #f6f1e7;  /* 标题与正文（最亮的一阶） */
+  --jin-mid: #b9b1a2;  /* 次要文字 */
+  --jin-lo:  #857f72;  /* 三级文字、时间戳 */
+  --jin-dk:  #17130d;  /* 象牙白按钮上的深色字 */
 
   /* —— 朱红：只做点缀，不做块面 —— */
   --zhu: #b4261c;
 
   /* —— 字体栈 —— */
-  --cn: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei",
-        "Noto Sans SC", "Source Han Sans SC", "Hiragino Sans GB", sans-serif;
+  --cn: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", serif;
   --en: "Sitka Display", "Sitka Heading", "Cormorant Garamond", "Playfair Display",
         Didot, "Bodoni MT", Georgia, "Times New Roman", serif;
 
@@ -50,11 +68,11 @@ body.catalog{
   /* —— 翻转 base.css 的公共变量：顶栏、按钮、表单自动变深色 —— */
   --wall:      #0d0b0a;
   --wall-deep: #16130f;
-  --ink:       #efe6d6;
-  --ink-2:     #b5a488;
-  --ink-3:     #8a7c66;
-  --line:      #c9a25c;
-  --line-soft: rgba(201, 162, 92, .22);
+  --ink:       #f6f1e7;
+  --ink-2:     #b9b1a2;
+  --ink-3:     #857f72;
+  --line:      #ece4d4;
+  --line-soft: rgba(236, 228, 212, .22);
   --seal:      #b4261c;
   --paper:     #16130f;
 
@@ -73,7 +91,7 @@ body.catalog button:focus-visible{
 }
 
 /* --------------------------------------------------------------------------
-   2. 顶栏：半透明墨黑 + 毛玻璃，底部一条 2px 旧金进度线
+   2. 顶栏：半透明墨黑 + 毛玻璃，底部一条 2px 朱红进度线
    -------------------------------------------------------------------------- */
 body.catalog .topbar{
   position: fixed;
@@ -84,19 +102,19 @@ body.catalog .topbar{
   background-color: rgba(13, 11, 10, .58);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
-  border-bottom: 1px solid rgba(201, 162, 92, .14);
+  border-bottom: 1px solid rgba(236, 228, 212, .14);
 }
 body.catalog .topbar .back{ color: var(--jin-mid); }
 body.catalog .topbar .pagename{ color: var(--jin-hi); }
 body.catalog .topbar .topnav a{ color: var(--jin-mid); }
 body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 
-/* 进度线：只改 transform，不触发重排 */
+/* 进度线：只改 transform，不触发重排。整页只有这条线是朱红的 */
 .scrollbar{
   position: absolute;
   left: 0; bottom: -1px;
   width: 100%; height: 2px;
-  background: linear-gradient(90deg, var(--jin), #e6cc96);
+  background: linear-gradient(90deg, var(--zhu), #d6493c);
   transform-origin: 0 50%;
   transform: scaleX(var(--scroll, 0));
 }
@@ -131,7 +149,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   height: 48px;
   padding: 0 26px;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .42);
+  border: 1px solid rgba(236, 228, 212, .42);
   background: transparent;
   color: var(--jin-hi);
   font-size: 15px;
@@ -149,8 +167,8 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   color: var(--jin-dk);
   font-weight: 600;
 }
-.btn.solid:hover{ background: #dcba7c; border-color: #dcba7c; color: var(--jin-dk); }
-.btn.ghost:hover{ background: rgba(201, 162, 92, .12); border-color: var(--jin); }
+.btn.solid:hover{ background: #d9d0bd; border-color: #d9d0bd; color: var(--jin-dk); }
+.btn.ghost:hover{ background: rgba(236, 228, 212, .12); border-color: var(--jin); }
 
 .chip{
   display: inline-flex;
@@ -158,7 +176,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   height: 30px;
   padding: 0 14px;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .45);
+  border: 1px solid rgba(236, 228, 212, .45);
   font-family: var(--en);
   font-size: 12px;
   letter-spacing: .3em;
@@ -219,7 +237,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   background-color: var(--mo);
   --hx: 78%;
   --hy: 50%;
-  --hr: 26vmin;
+  --hr: 36vmin;
   --feather: 6vmin;
 }
 .hero-video{
@@ -253,6 +271,43 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   will-change: opacity;
 }
 
+/* 海报：放在竖排片名和右侧圆窗之间的空处（Criterion 收藏版封面，1288×1600）。
+   占位盒 .hero-poster-box 是 flex 子项：align-self:stretch 让它被拉伸到这一行的
+   高度（也就是竖排片名的高度），width:0 让它自己不占位、也不会把这一行撑高；
+   海报绝对定位在盒子里，height:100% + width:auto，宽度按 1288/1600 自动反推 ——
+   所以海报的长度始终和片名差不多长。它落在文案层里、位置在圆窗左侧，
+   永远不会盖住挖孔里的视频。
+   滚动时脚本只写 --po（不透明度）和 --ps（缩放）：边放大边淡出。 */
+.hero-poster-box{
+  position: relative;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 0;
+  margin-left: 26px;
+}
+.hero-poster{
+  position: absolute;
+  left: 0; top: 0;
+  /* 高度 = 片名高度（占位盒被 flex 拉伸成片名那么高），
+     但不超过 26vw 换算过来的高度：窗口窄一点时海报自动收小，
+     不会伸进右侧的圆窗里 */
+  height: min(100%, calc(26vw * 1600 / 1288));
+  /* 宽度 = 片名高度 × 1288/1600。片名是竖排四个字，
+     每个字占 1em 字号 + .16em 字距，所以片名高度 = 4.64 × 字号 */
+  width: min(calc(var(--title-fs) * 4.64 * 1288 / 1600), 26vw);
+  /* 占位盒宽度是 0，base.css 里 img 的 max-width:100% 会把海报压成一条线，这里必须放开 */
+  max-width: none;
+  object-fit: cover;
+  border-radius: var(--r-card);
+  border: 1px solid rgba(236, 228, 212, .22);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .7);
+  transform-origin: 0 50%;
+  transform: scale(var(--ps, 1));
+  opacity: var(--po, 1);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
 /* 文案层：正常滚动，随页面一起离开视口 */
 .hero-copy{
   position: relative;
@@ -268,6 +323,8 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 /* 左栏：竖排片名 + 竖排英文片名 */
 .hero-left{ min-width: 0; }
 .hero-title-wrap{
+  /* 片名字号抽成变量：海报的宽度要按片名高度换算，两处必须同源 */
+  --title-fs: clamp(56px, 11vh, 118px);
   display: flex;
   align-items: flex-start;
   gap: 20px;
@@ -278,7 +335,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   writing-mode: vertical-rl;
   font-family: var(--cn);
   font-weight: 700;
-  font-size: clamp(56px, 11vh, 118px);
+  font-size: var(--title-fs);
   line-height: 1.04;
   letter-spacing: .16em;
   color: var(--jin-hi);
@@ -316,7 +373,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   margin: 0 0 28px;
   padding: 0 14px;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .38);
+  border: 1px solid rgba(236, 228, 212, .38);
   font-family: var(--en);
   font-size: 12px;
   letter-spacing: .22em;
@@ -328,16 +385,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   gap: 14px;
 }
 
-/* 右栏：台词老虎机 + 五个专栏入口 + 滚动提示 */
-.hero-right{
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  height: 100%;
-  padding-bottom: 8vh;
-}
+/* 台词老虎机：放在片名正下方，当作这部戏的“题词” */
 .hero-roller{
   width: min(560px, 100%);
   height: 46px;
@@ -367,66 +415,6 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 .roller-view i.is-on{ opacity: 1; transform: translateY(0); }
 .roller-view i.is-out{ opacity: 0; transform: translateY(-100%); }
 
-.hero-nav{
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: min(320px, 100%);
-}
-.hero-nav a{
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  padding: 11px 20px;
-  border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .2);
-  background: rgba(13, 11, 10, .46);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  font-size: 15px;
-  color: var(--jin-hi);
-  transition: transform .3s cubic-bezier(.3, 0, 0, 1),
-              border-color .3s ease,
-              background-color .3s ease;
-}
-.hero-nav a:hover{
-  transform: translateX(8px);
-  border-color: var(--jin);
-  background: rgba(201, 162, 92, .12);
-  text-decoration: none;
-}
-.hero-nav b{
-  min-width: 62px;
-  font-family: var(--en);
-  font-weight: 400;
-  font-size: 12px;
-  letter-spacing: .28em;
-  color: var(--jin);
-}
-
-.hero-scroll{
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 30px;
-  font-family: var(--en);
-  font-size: 12px;
-  letter-spacing: .34em;
-  text-transform: uppercase;
-  color: var(--jin-mid);
-}
-.hero-scroll i{
-  width: 1px; height: 46px;
-  background: linear-gradient(180deg, var(--jin), rgba(201, 162, 92, 0));
-  transform-origin: 50% 0;
-  animation: drip 2.6s ease-in-out infinite;
-}
-@keyframes drip{
-  0%   { transform: scaleY(0); opacity: 0; }
-  45%  { transform: scaleY(1); opacity: 1; }
-  100% { transform: scaleY(1); opacity: 0; }
-}
-
 /* 行程：给幕布留出“从小到大”的滚动距离 */
 .hero-spacer{ height: 100vh; }
 
@@ -438,7 +426,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   margin: 0 6vw 14vh;
   padding: 40px 44px;
   border-radius: var(--r-card);
-  border: 1px solid rgba(201, 162, 92, .2);
+  border: 1px solid rgba(236, 228, 212, .2);
   background: rgba(13, 11, 10, .72);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -461,7 +449,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 1px solid rgba(201, 162, 92, .35);
+  border: 1px solid rgba(236, 228, 212, .35);
   background: rgba(13, 11, 10, .52);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -517,7 +505,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   min-height: min(600px, 72vh);
   padding: clamp(26px, 3.2vw, 52px);
   border-radius: var(--r-card);
-  border: 1px solid rgba(201, 162, 92, .16);
+  border: 1px solid rgba(236, 228, 212, .16);
   background-color: var(--mo-2);
   overflow: hidden;
   /* --p 由脚本写入：后一张接近时前一张缩小并压暗 */
@@ -525,20 +513,23 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   filter: brightness(calc(1 - .34 * var(--p, 0)));
   transform-origin: 50% 0;
 }
+/* 剧照按原样显示：不加任何滤镜，遮罩只压在右侧文字区，
+   左边和中间保持照片本来的颜色 */
 .card-bg{
   position: absolute;
   inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
-  opacity: .44;
-  filter: saturate(.86);
+  opacity: 1;
+  filter: none;
 }
 .card-shade{
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, rgba(13,11,10,.95) 0%,
-                                     rgba(13,11,10,.82) 46%,
-                                     rgba(13,11,10,.44) 100%);
+  background: linear-gradient(100deg, rgba(13,11,10,0) 0%,
+                                     rgba(13,11,10,.05) 46%,
+                                     rgba(13,11,10,.34) 72%,
+                                     rgba(13,11,10,.56) 100%);
 }
 
 /* 左：卡内“屏幕”面板 */
@@ -553,10 +544,10 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   position: relative;
   aspect-ratio: 16 / 10;
   border-radius: var(--r-inner);
-  border: 1px solid rgba(201, 162, 92, .22);
-  background: rgba(13, 11, 10, .56);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  border: 1px solid rgba(236, 228, 212, .22);
+  background: rgba(13, 11, 10, .28);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   overflow: hidden;
 }
 .art-cap{
@@ -570,6 +561,12 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 
 /* 右：文字 */
 .card-body{ position: relative; z-index: 1; min-width: 0; }
+/* 剧照按原色显示后，文字靠一层柔和的投影保证可读 */
+.card-body .card-name,
+.card-body .card-line,
+.card-body .card-text{
+  text-shadow: 0 1px 2px rgba(13, 11, 10, .55), 0 0 22px rgba(13, 11, 10, .62);
+}
 .card-name{
   margin: 18px 0 10px;
   font-family: var(--cn);
@@ -597,8 +594,8 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   height: 44px;
   padding: 0 22px;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .4);
-  background: rgba(201, 162, 92, .1);
+  border: 1px solid rgba(236, 228, 212, .4);
+  background: rgba(236, 228, 212, .1);
   font-size: 14px;
   color: var(--jin-hi);
   transition: transform .3s cubic-bezier(.3, 0, 0, 1),
@@ -637,8 +634,8 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   height: 78px;
   padding: 9px 11px;
   border-radius: 14px;
-  border: 1px solid rgba(201, 162, 92, .26);
-  background: rgba(201, 162, 92, .05);
+  border: 1px solid rgba(236, 228, 212, .26);
+  background: rgba(236, 228, 212, .05);
   font-style: normal;
   animation: act 8s linear infinite;
 }
@@ -655,8 +652,8 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 .art--plot .frames i:nth-child(3){ animation-delay: -4s; }
 .art--plot .frames i:nth-child(4){ animation-delay: -2s; }
 @keyframes act{
-  0%, 24.9%{ border-color: var(--jin); background: rgba(201, 162, 92, .2); }
-  25%, 100%{ border-color: rgba(201, 162, 92, .26); background: rgba(201, 162, 92, .05); }
+  0%, 24.9%{ border-color: var(--jin); background: rgba(236, 228, 212, .2); }
+  25%, 100%{ border-color: rgba(236, 228, 212, .26); background: rgba(236, 228, 212, .05); }
 }
 /* 进度线：匀速走完一整圈 */
 .art--plot .rail{
@@ -669,7 +666,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   left: 0; right: 0; top: 4px;
   height: 2px;
   border-radius: var(--r-pill);
-  background: rgba(201, 162, 92, .2);
+  background: rgba(236, 228, 212, .2);
 }
 .art--plot .rail .fill{
   position: absolute;
@@ -689,7 +686,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   margin-left: -5px;
   border-radius: 50%;
   background: var(--jin-hi);
-  box-shadow: 0 0 0 5px rgba(201, 162, 92, .18);
+  box-shadow: 0 0 0 5px rgba(236, 228, 212, .18);
   animation: headMove 8s steps(4, end) infinite;
 }
 @keyframes headMove{ from{ left: 0; } to{ left: 100%; } }
@@ -701,7 +698,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   top: -12%;
   width: 46%; height: 124%;
   clip-path: polygon(50% 0, 0 100%, 100% 100%);
-  background: linear-gradient(180deg, rgba(239, 230, 214, .3), rgba(239, 230, 214, 0) 78%);
+  background: linear-gradient(180deg, rgba(246, 241, 231, .3), rgba(246, 241, 231, 0) 78%);
   transform-origin: 50% 0;
 }
 .art--role .beam-a{ left: 4%;  animation: beamA 7s ease-in-out infinite; }
@@ -716,12 +713,12 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 }
 .art--role .fig-a{
   left: 27%;
-  background: linear-gradient(180deg, rgba(201, 162, 92, .95), rgba(201, 162, 92, .22));
+  background: linear-gradient(180deg, rgba(236, 228, 212, .95), rgba(236, 228, 212, .22));
   animation: figA 7s ease-in-out infinite;
 }
 .art--role .fig-b{
   right: 27%;
-  border: 1px solid rgba(239, 230, 214, .7);
+  border: 1px solid rgba(246, 241, 231, .7);
   background: rgba(13, 11, 10, .4);
   animation: figB 7s ease-in-out infinite;
 }
@@ -740,7 +737,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   flex: 0 0 auto;
   width: 134px; height: 134px;
   border-radius: 50%;
-  border: 1px solid rgba(201, 162, 92, .35);
+  border: 1px solid rgba(236, 228, 212, .35);
   background: repeating-radial-gradient(circle at 50% 50%,
               #1b1712 0 2px, #27211a 2px 6px);
   animation: spin 9s linear infinite;
@@ -788,7 +785,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 .art--image .corner{
   position: absolute;
   width: 26px; height: 26px;
-  border: 1px solid rgba(239, 230, 214, .75);
+  border: 1px solid rgba(246, 241, 231, .75);
 }
 .art--image .c1{ top: 20px; left: 20px;  border-right: 0; border-bottom: 0; }
 .art--image .c2{ top: 20px; right: 20px; border-left: 0;  border-bottom: 0; }
@@ -816,7 +813,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   left: 50%; top: 50%;
   width: 62px; height: 62px;
   margin: -31px 0 0 -31px;
-  border: 1px solid rgba(239, 230, 214, .6);
+  border: 1px solid rgba(246, 241, 231, .6);
   border-radius: 8px;
   animation: focus 3.4s ease-in-out infinite;
 }
@@ -867,7 +864,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 .art--line .subs i{
   height: 10px;
   border-radius: var(--r-pill);
-  background: rgba(239, 230, 214, .78);
+  background: rgba(246, 241, 231, .78);
   clip-path: inset(0 100% 0 0);
   animation: type 6.4s steps(14, end) infinite;
 }
@@ -920,14 +917,14 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   height: 44px;
   padding: 0 20px;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .4);
+  border: 1px solid rgba(236, 228, 212, .4);
   background: transparent;
   color: var(--jin-hi);
   font-size: 14px;
   cursor: pointer;
   transition: border-color .25s ease, background-color .25s ease;
 }
-.menu-btn:hover{ border-color: var(--jin); background: rgba(201, 162, 92, .1); }
+.menu-btn:hover{ border-color: var(--jin); background: rgba(236, 228, 212, .1); }
 .menu-btn i{
   display: inline-block;
   width: 7px; height: 7px;
@@ -948,7 +945,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   padding: 8px;
   list-style: none;
   border-radius: 18px;
-  border: 1px solid rgba(201, 162, 92, .28);
+  border: 1px solid rgba(236, 228, 212, .28);
   background: rgba(22, 19, 15, .94);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -966,7 +963,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   text-align: left;
   cursor: pointer;
 }
-.menu-list button:hover{ background: rgba(201, 162, 92, .14); }
+.menu-list button:hover{ background: rgba(236, 228, 212, .14); }
 .menu-list button.is-on{ color: var(--jin); }
 
 /* 分段药丸：最新 / 最热 */
@@ -974,7 +971,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   display: inline-flex;
   padding: 4px;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .4);
+  border: 1px solid rgba(236, 228, 212, .4);
 }
 .seg button{
   height: 34px;
@@ -1006,7 +1003,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   gap: 26px;
   padding: 24px 30px;
   border-radius: var(--r-row);
-  border: 1px solid rgba(201, 162, 92, .14);
+  border: 1px solid rgba(236, 228, 212, .14);
   background-color: var(--mo-2);
 }
 /* 入场动画只在脚本给 .board 加了 .is-armed 之后才生效：
@@ -1025,7 +1022,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 }
 .board.is-armed .bar.in:hover{
   transform: translateY(-2px);
-  border-color: rgba(201, 162, 92, .5);
+  border-color: rgba(236, 228, 212, .5);
   background-color: var(--mo-3);
 }
 .bar .rk{
@@ -1067,7 +1064,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   height: 28px;
   padding: 0 12px;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .35);
+  border: 1px solid rgba(236, 228, 212, .35);
   font-size: 12px;
   color: var(--jin);
 }
@@ -1075,7 +1072,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   display: inline-block;
   width: 120px; height: 6px;
   border-radius: var(--r-pill);
-  background: rgba(201, 162, 92, .16);
+  background: rgba(236, 228, 212, .16);
   overflow: hidden;
 }
 .bar .heat i{
@@ -1083,7 +1080,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   height: 100%;
   width: var(--h, 0%);
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--jin), #e6cc96);
+  background: linear-gradient(90deg, var(--jin), #f6f1e7);
 }
 .bar .cnt{
   font-size: 13px;
@@ -1095,7 +1092,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   height: 38px;
   padding: 0 18px;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(201, 162, 92, .4);
+  border: 1px solid rgba(236, 228, 212, .4);
   background: transparent;
   color: var(--jin-hi);
   font-size: 13px;
@@ -1126,7 +1123,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   position: relative;
   z-index: 1;
   padding: 48px 6vw 64px;
-  border-top: 1px solid rgba(201, 162, 92, .16);
+  border-top: 1px solid rgba(236, 228, 212, .16);
   background-color: var(--mo);
   font-size: 13px;
   color: var(--jin-lo);
@@ -1154,24 +1151,14 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   body.catalog .topbar{ padding: 14px 20px; }
   /* 窄屏把圆窗往左收一点，否则会被右边缘切掉一半 */
   .hero-stage{ --hx: 70%; --hr: 30vmin; }
+  /* 窄屏没有“片名与圆窗之间的空处”，海报直接隐藏，不去挡挖孔里的视频 */
+  .hero-poster-box{ display: none; }
   .hero-copy{
     grid-template-columns: minmax(0, 1fr);
     align-items: end;
     gap: 24px;
     padding: 92px 22px 0;
   }
-  .hero-right{ padding-bottom: 5vh; }
-  .hero-nav{
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: 100%;
-    gap: 8px;
-  }
-  .hero-nav a{
-    flex: 1 1 calc(50% - 8px);
-    padding: 10px 16px;
-  }
-  .hero-nav b{ min-width: 0; }
   .hero-title{ font-size: clamp(46px, 15vw, 76px); }
   .hero-note{ margin: 0 22px 10vh; padding: 28px 26px; }
   .stack{ padding: 84px 20px 70px; }
@@ -1199,5 +1186,4 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   .art *{ animation: none !important; }
   .art--plot .rail .fill{ transform: scaleX(1); }
   .art--line .subs i{ clip-path: none; }
-  .hero-scroll i{ animation: none; }
 }

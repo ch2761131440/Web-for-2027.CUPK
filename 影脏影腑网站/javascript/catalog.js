@@ -70,6 +70,7 @@
   var stage = $("#heroStage");
   var curtain = $("#heroCurtain");
   var veil = $(".hero-veil");
+  var poster = $("#heroPoster");
   var toggle = $("#heroToggle");
   var video = $("#heroVideo");
 
@@ -120,6 +121,18 @@
     /* 幕布只在最后 28% 的行程里淡出，前面的明暗对比交给圆窗本身 */
     var co = p < 0.72 ? 1 : 1 - (p - 0.72) / 0.28;
     curtain.style.setProperty("--co", co.toFixed(3));
+
+    /* 海报在文案层里跟着页面一起滚走；前 35% 的行程里边放大边淡出，
+       把画面让给视频。它不跟圆心走，所以不会盖住挖孔。 */
+    if (poster) {
+      poster.style.setProperty("--po", clamp(1 - p / 0.35, 0, 1).toFixed(3));
+      poster.style.setProperty("--ps", (1 + 0.1 * p).toFixed(3));
+    }
+
+    /* 视频在首屏开头只压一点点暗，随滚动亮到全亮 */
+    if (video) {
+      video.style.filter = "brightness(" + (0.92 + 0.14 * p).toFixed(3) + ") saturate(1.04)";
+    }
 
     /* 压暗层跟着文案一起退场：文案滚走后把左侧压暗减到 40%，让完整视频亮起来 */
     if (veil) veil.style.opacity = (1 - 0.6 * p).toFixed(3);
