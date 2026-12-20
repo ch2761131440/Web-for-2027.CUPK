@@ -9,7 +9,7 @@
      catalog.css 只在 body.catalog 作用域内生效。目录页不改 base.css，
      而是在 catalog.css 里翻转它的颜色变量，公共组件会自动跟着变成深色。 -->
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/catalog.css">
+<link rel="stylesheet" href="css/catalog.css?v=4">
 </head>
 <body data-page="catalog" class="catalog">
 
@@ -131,8 +131,16 @@
 
         <div class="card-art" aria-hidden="true">
           <div class="art art--plot">
-            <div class="frames"><i><b>ACT I</b></i><i><b>ACT II</b></i><i><b>ACT III</b></i><i><b>ACT IV</b></i></div>
-            <span class="rail"><i class="fill"></i><i class="head"></i></span>
+            <!-- 四幕环：一圈进度环 + 四个刻度，中心淡入当前幕的名字 -->
+            <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
+              <circle class="dial-track" cx="100" cy="100" r="80"/>
+              <circle class="dial-prog" cx="100" cy="100" r="80" pathLength="360"/>
+              <line class="tick" x1="100" y1="12" x2="100" y2="28"/>
+              <line class="tick" x1="172" y1="100" x2="188" y2="100"/>
+              <line class="tick" x1="100" y1="172" x2="100" y2="188"/>
+              <line class="tick" x1="12" y1="100" x2="28" y2="100"/>
+            </svg>
+            <span class="acts"><b>ACT I</b><b>ACT II</b><b>ACT III</b><b>ACT IV</b></span>
           </div>
           <p class="art-cap">ACT I — IV · 幕表</p>
         </div>
@@ -184,7 +192,7 @@
         <div class="card-art" aria-hidden="true">
           <div class="art art--music">
             <span class="disc"></span>
-            <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
           <p class="art-cap">SCORE · 京胡 × 弦乐</p>
         </div>
@@ -316,6 +324,6 @@
      catalog.js 必须最后加载，否则它拿不到 common.js 渲染出来的榜单行。 -->
 <script src="javascript/data.js"></script>
 <script src="javascript/common.js"></script>
-<script src="javascript/catalog.js"></script>
+<script src="javascript/catalog.js?v=4"></script>
 </body>
 </html>
