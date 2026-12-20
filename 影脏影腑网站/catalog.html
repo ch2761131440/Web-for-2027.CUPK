@@ -40,10 +40,11 @@
   <!-- 舞台层：固定定位，视频铺满视口，不随页面滚动 -->
   <div class="hero-stage" id="heroStage" aria-hidden="true">
     <video class="hero-video" id="heroVideo"
-           poster="images/hero-poster.jpg"
+           poster="images/hero-poster.jpg?v=5"
            autoplay muted loop playsinline preload="metadata">
-      <!-- 首选素材；缺失时自动退回站内已有的 video.mp4 -->
-      <source src="video/hero.mp4" type="video/mp4">
+      <!-- 首选素材；缺失时自动退回站内已有的 video.mp4。
+           地址后面的 ?v=5 只是版本号：换过素材后浏览器不会拿旧缓存顶包 -->
+      <source src="video/hero.mp4?v=5" type="video/mp4">
       <source src="video/video.mp4" type="video/mp4">
     </video>
     <!-- 压暗层：左侧文案区压暗，保证幕布散尽后文字依然清晰 -->

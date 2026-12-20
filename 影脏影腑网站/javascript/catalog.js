@@ -129,13 +129,8 @@
       poster.style.setProperty("--ps", (1 + 0.1 * p).toFixed(3));
     }
 
-    /* 视频跟着圆窗走：把画面中心对到圆窗中心，挖孔里看到的永远是主体
-       （片名和海报在左侧，主体原本会被挖孔切掉一半）。
-       偏移量再乘 (1-p)²：视频比圆窗更早回到原位，
-       所以任何时刻视频都盖得住挖孔，不会在左边露底。 */
+    /* 视频在首屏开头只压一点点暗，随滚动亮到全亮 */
     if (video) {
-      var tx = (hx - 50) / 100 * window.innerWidth * (1 - p) * (1 - p);
-      video.style.transform = "translate3d(" + tx.toFixed(1) + "px,0,0)";
       video.style.filter = "brightness(" + (0.92 + 0.14 * p).toFixed(3) + ") saturate(1.04)";
     }
 
