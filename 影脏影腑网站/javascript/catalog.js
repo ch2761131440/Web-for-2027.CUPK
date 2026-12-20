@@ -65,6 +65,10 @@
      进度映射：p = scrollY / (首屏高度 − 视口高度)，全程线性，不做缓动。
      线性意味着“每滚 1px，圆窗就大一圈”，从小到大的过程是连续可见的；
      之前用 easeOutCubic，滚 20% 就走完一半行程，所以一滑就快到最大。
+
+     行程走完之后（p=1）舞台不再固定：脚本把超出的滚动量写进 .hero-stage 的
+     translate3d，整块舞台跟着页面往上滚，视频底边和下面的板块自然接上，
+     不会出现“到顶突然消失 / 滚回来突然出现”。
      ========================================================================== */
   var hero = $("#hero");
   var stage = $("#heroStage");
@@ -137,14 +141,24 @@
     /* 压暗层跟着文案一起退场：文案滚走后把左侧压暗减到 40%，让完整视频亮起来 */
     if (veil) veil.style.opacity = (1 - 0.6 * p).toFixed(3);
 
-    /* 滚过首屏后把舞台整体隐藏并暂停解码，省显卡；滚回来立刻恢复 */
-    var done = p >= 1;
-    stage.style.visibility = done ? "hidden" : "visible";
+    /* 行程走完（p=1，圆窗已经铺满视口）之后，舞台不再钉死在视口上：
+       它跟着页面一起往上滚 —— 视频变成首屏的最后一块内容，底边和下面的板块接上，
+       继续往下滑它就继续走；滚回来按同样的量往回退。
+       所以不会再出现“到顶突然消失 / 滚回来突然出现”。
+       整个舞台滚出视口之后才真正隐藏并暂停解码，省显卡。 */
+    var over = range > 0 ? window.pageYOffset - range : 0;
+    var lift = over > 0 ? over : 0;
+    /* range <= 0（窗口比首屏还高，压根没有行程）时沿用旧做法：直接不显示舞台 */
+    var gone = lift >= window.innerHeight || range <= 0;
+    stage.style.transform = "translate3d(0," + (-lift).toFixed(1) + "px,0)";
+    stage.style.visibility = gone ? "hidden" : "visible";
     if (video && !userPaused) {
-      if (done && !video.paused) video.pause();
-      if (!done && video.paused) video.play();
+      if (gone && !video.paused) video.pause();
+      if (!gone && video.paused) video.play();
     }
-    if (toggle) toggle.classList.toggle("is-hidden", p > 0.9);
+    /* 暂停键：视频铺满后隐藏；舞台开始往上滚之后也收起，
+       免得它孤零零地浮在下面的板块上 */
+    if (toggle) toggle.classList.toggle("is-hidden", p > 0.9 || lift > 0);
   }
 
   /* ==========================================================================

@@ -235,6 +235,8 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   z-index: 0;
   overflow: hidden;
   background-color: var(--mo);
+  /* 行程走完后脚本给它写 translate3d，让整块舞台跟着页面滚走；单独提层避免重绘 */
+  will-change: transform;
   --hx: 78%;
   --hy: 50%;
   --hr: 36vmin;
