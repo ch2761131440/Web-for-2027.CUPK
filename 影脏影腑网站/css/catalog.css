@@ -1,144 +1,1310 @@
 @charset "utf-8";
-/* 目录页：左侧五个专栏固定，右侧片名固定、海报随页面滚动 */
+/* ==========================================================================
+   catalog.css —— 电影目录页（《霸王别姬》）
+   --------------------------------------------------------------------------
+   设计出发点：这部电影的底色是戏台——暗的、暖的、旧的。
+   所以这一页只用了三种色相，其余全部是这三种色相的明暗阶梯：
+     · 墨  #0d0b0a  底色（近黑，带一点暖）
+     · 朱  #b4261c  强调（朱砂红：印章、序号、当前项、悬停线）
+     · 金  #c9a25c  细线与次级文字；正文用的是它的浅阶 #eadfcc
+   照片与视频不计入三色，但整体压一点饱和度，避免把页面带偏。
 
+   字体：中文标题用宋体（民国报刊、戏单的感觉），拉丁字母与数字用 Didot 系
+   （电影海报的常用搭配），正文用全站统一的黑体。全部是系统字体栈，零外链。
+
+   本文件只作用于 body.catalog，不改动 base.css，其余页面不受影响。
+   下面先把 base.css 的颜色变量在本页翻转（灰墙 → 墨底），这样顶栏、按钮、
+   表单这些公共组件会自动跟着变成深色，不必重复写一遍。
+
+   动效清单（全部原生实现，无外链库）：
+     1. 首屏“月洞门”挖孔幕布，随滚动圆窗移向中心并放大、幕布淡出
+     2. 台词老虎机轮播（translateY 上下滚，2.6s 一换）
+     3. 片名逐字上浮入场
+     4. 专题卡片堆叠：后一张盖上来时前一张 scale(1→0.92) 并压暗
+     5. 卡内抽象动效（时间轴 / 追光 / 声波条 / 取景框 / 字幕条）
+     6. 顶栏朱红进度线
+     7. 话题榜逐行入场、悬停展开朱红薄光
+     8. 尊重 prefers-reduced-motion：关闭轮播与滚动动画
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   层级（z-index）约定，从下往上：
+     0    .hero-stage        固定定位的首屏舞台（视频 + 月洞门幕布 + 颗粒层）
+     1    .stack / .board-sec 实心墨黑底的内容区，滚到它们下面时把舞台完全盖住
+     2    .hero-copy          首屏文案层（片名、台词老虎机、专栏入口）
+     3    .cat-foot           页脚
+     20   .dots               右侧专题进度，固定在视口右缘
+     30   body.catalog .topbar 顶栏
+     40   .menu-list          下拉菜单列表，必须浮在榜单之上
+     50   .fab / .hero-toggle 右下角“发起”与左下角视频开关
+   这样做的好处是：首屏是一条“舞台”，往下滚时内容区像幕布一样把舞台整个盖住，
+   视频不会从榜单或卡片的缝隙里透出来（这是评审时最容易出戏的地方）。
+
+   滚动结构（与 catalog.js 配合）：
+     · .hero 是一段 240vh 的长区块，其中 .hero-stage 是 fixed 的，
+       所以滚动这段区块时舞台不动，只有 CSS 变量在变：
+         --hx / --hy  圆窗圆心（百分比）
+         --hr         圆窗半径（vmin）
+         --co         幕布不透明度，1 → 0
+         --p          滚动进度 0 → 1（缓出后的值），同时驱动视频回到居中
+       脚本每帧只改写这五个变量，圆窗和幕布的形状完全由下面的径向渐变算出来，
+       不需要重绘任何图片。
+     · .hero-spacer 是一段空白占位，让上面那段滚动有足够的行程。
+     · .hero-note 是首屏底部的说明文字，落在舞台之上、带半透明墨黑底。
+
+   断点（与全站 base.css 保持一致）：
+     · 1080px 以下：首屏两列收窄，圆窗略小
+     · 900px 以下：首屏改单列，片名由竖排改横排，圆窗移到右上角
+     · 720px 以下：顶栏与悬浮按钮收小，堆叠吸顶位置上移到 76px
+     · 480px 以下：榜单行改两列，标题折行显示
+   每个断点只改必要的几处，不重写整套样式。
+   ========================================================================== */
+
+/* 目录页作用域：在 body.catalog 里翻转 base.css 的颜色变量，顶栏/按钮/表单自动变深色 */
 body.catalog{
+  /* —— 本页三色：墨 / 朱 / 金 —— */
+  --mo:       #0d0b0a;   /* 墨：页面底色 */
+  --mo-2:     #161311;   /* 墨的亮一阶：卡片底、浮层底 */
+  --mo-3:     #1f1a17;   /* 墨的亮两阶：下拉菜单底 */
+  --zhu:      #b4261c;   /* 朱：强调色 */
+  --zhu-2:    #cf3a2b;   /* 朱的亮阶：悬停 */
+  --jin:      #c9a25c;   /* 金：细线、英文小字、序号 */
+  --jin-hi:   #eadfcc;   /* 金的浅阶：正文与标题（与金色同色相，只是更亮） */
+  --jin-mid:  #b9a67f;   /* 金的中阶：次要文字 */
+  --jin-lo:   #8f7f63;   /* 金的暗阶：时间戳等三级文字 */
+  --line:      rgba(201,162,92,.30);
+  --line-soft: rgba(201,162,92,.14);
+
+  /* —— 翻转 base.css 的公共变量：让顶栏、按钮、表单自动变成深色 —— */
+  --wall:      #0d0b0a;
+  --wall-deep: #161311;
+  --ink:       #eadfcc;
+  --ink-2:     #b9a67f;
+  --ink-3:     #8f7f63;
+  --seal:      #b4261c;
+  --paper:     #161311;
+
+  /* —— 拉丁字母与数字：Didot 系电影海报字 —— */
+  --latin: "Didot", "Bodoni MT", "Playfair Display", "Georgia", "Times New Roman", serif;
+
+  /* —— 滚动进度（0→1），由 catalog.js 写入 —— */
+  --scroll: 0;
+
   min-height: 100vh;
+  background-color: var(--mo);
+  background-image: none;      /* 去掉 base.css 的噪点底纹：深色底上不需要 */
+  background-blend-mode: normal;
+  color: var(--jin-hi);
 }
 
-.cat{
-  display: grid;
-  grid-template-columns: 158px minmax(0, 1fr);
+/* 全站链接在本页不做下划线，改为颜色变化 */
+body.catalog a:hover{ text-decoration: none; }
+body.catalog a:focus-visible{ outline: 1px solid var(--jin); outline-offset: 4px; }
+
+/* ==========================================================================
+   顶栏
+   ========================================================================== */
+/* 顶栏：深墨底 + 细金线，与固定视频层之间留一条朱红进度线 */
+body.catalog .topbar{
+  padding: 18px 40px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  background-color: rgba(13,11,10,.78);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+body.catalog .topbar .back,
+body.catalog .topbar .pagename,
+/* 顶栏导航链接：旧金浅阶，悬停转朱红 */
+body.catalog .topbar .topnav a{
+  font-size: 13px;
+  letter-spacing: .18em;
+  color: var(--jin-mid);
+}
+body.catalog .topbar .pagename{ color: var(--jin-hi); }
+body.catalog .topbar .topnav a:hover{ color: var(--zhu-2); }
+
+/* 顶栏底部的朱红进度线：长度 = 页面滚动进度 */
+/* 顶栏底部的朱红滚动进度线：用 scaleX 伸缩，不改宽度，避免重排 */
+.scrollbar{
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--zhu);
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 
-/* ---------- 左侧：五个板块填满一屏 ---------- */
-.rail{
-  position: sticky;
-  top: 64px;
-  align-self: start;
-  height: calc(100vh - 64px);
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid var(--line);
-  padding-top: 24px;
-}
-.rail .label{
-  padding: 0 0 16px 28px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.rail nav{
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.rail nav a{
-  flex: 1;
+/* ==========================================================================
+   通用：区块小标 / 区块标题 / 副标题
+   ========================================================================== */
+/* 区块小标（“专题栏”“自由交流”）：小号旧金 + 前置朱红短线 */
+.sec-kicker{
   display: flex;
   align-items: center;
-  padding: 0 28px;
-  font-size: 18px;
-  border-top: 1px solid var(--line-soft);
+  gap: 14px;
+  margin: 0 0 18px;
+  font-size: 12px;
+  letter-spacing: .44em;
+  color: var(--jin);
 }
-.rail nav a:last-child{ border-bottom: 1px solid var(--line-soft); }
-.rail nav a:hover{ background: rgba(255,255,255,.35); text-decoration: none; }
-
-/* ---------- 右侧：片名条 ---------- */
-.stage{
-  min-width: 0;
-  padding-bottom: 90px;
+/* 小标前置的朱红短线：用伪元素画，不占文档流 */
+.sec-kicker::before{
+  content: "";
+  width: 34px;
+  height: 1px;
+  background-color: var(--zhu);
 }
-.filmhead{
-  position: sticky;
-  top: 64px;
-  z-index: 20;
-  background: var(--wall);
-  padding: 22px 36px 10px;
-}
-.filmhead h1{
+/* 区块大标题：宋体大字号，浅金 */
+.sec-title{
   margin: 0;
   font-family: var(--serif);
-  font-size: 64px;
-  line-height: 1.1;
   font-weight: 700;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.32;
+  letter-spacing: .05em;
+  color: var(--jin-hi);
 }
-.filmmeta{
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--ink-2);
+/* 区块说明文字：暗金，最长 60 字一行 */
+.sec-sub{
+  margin: 14px 0 0;
+  max-width: 40em;
+  font-size: 15px;
+  color: var(--jin-mid);
 }
 
-/* ---------- 海报：填满自己的栏格，随页面上移 ---------- */
-.posterbox{
-  width: min(400px, calc(100% - 72px));
-  margin: 10px 36px 26px;
+/* ==========================================================================
+   首屏 Hero
+   --------------------------------------------------------------------------
+   .hero-stage 固定铺满视口；.hero-curtain 是一层“中间透明、四周墨黑”的
+   径向渐变，滚动时脚本改写 --hx / --hr / --co，让圆窗从右侧移向中心并放大。
+   视频本身不压重遮罩：明暗对比由月洞门幕布承担。
+   ========================================================================== */
+.hero{ position: relative; }
+
+/* 首屏舞台：固定定位铺满视口，z-index 0，页面内容从它上面滚过去 */
+.hero-stage{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--mo);
+  /* 圆窗初始状态：位于画面右侧；脚本会按滚动进度覆盖这三个变量 */
+  --hx: 76%;
+  --hy: 50%;
+  --hr: 24vmin;
+  --co: 1;
+  /* 滚动进度 0→1，脚本写入；视频据此从“偏移放大”回到“居中铺满” */
+  --p: 0;
+  /* 视频的初始水平偏移：让画面中心正好落在圆窗里。
+     只偏移、不放大——放大等于把 1280×720 的片源再拉大一倍，圆窗里会糊成一片。
+     左侧因此露出的空白由不透明的幕布盖住，圆窗张开时偏移归零，恰好铺满。 */
+  --vx: 26%;
+  --vs: .05;
 }
-.posterbox img{
-  display: block;
+/* 首屏视频：object-fit 铺满；圆窗张开时从右偏回到居中 */
+.hero-video{
   width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* 略微提亮、略增饱和：让圆窗里的画面有戏台灯光的亮度 */
+  filter: brightness(1.12) saturate(1.05);
+  /* 圆窗张开时，视频从“右偏放大”回到“居中铺满” */
+  transform:
+    translateX(calc(var(--vx) * (1 - var(--p))))
+    scale(calc(1 + var(--vs) * (1 - var(--p))));
+  transform-origin: center center;
 }
-
-/* ---------- 话题榜：页面滚动，不再单独滚动 ---------- */
-.boardhead{
-  padding: 0 36px;
-  margin: 4px 0 4px;
-  font-size: 14px;
-  color: var(--ink-2);
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-}
-.board{
-  padding: 0 36px;
-}
-.bar{
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 58px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.bar .hit{
+/* 月洞门幕布：圆洞内透明，圆洞边缘描一圈朱红像门框，圆洞外是墨黑 */
+/* 月洞门幕布：径向渐变挖出圆窗，圆窗外是不透明墨黑，圆窗边是朱红门框 */
+.hero-curtain{
   position: absolute;
   inset: 0;
+  background:
+    radial-gradient(circle var(--hr) at var(--hx) var(--hy),
+      transparent calc(var(--hr) - 3px),
+      rgba(180,38,28,.92) calc(var(--hr) - 2px),
+      rgba(180,38,28,.92) var(--hr),
+      var(--mo) calc(var(--hr) + 1px));
+  opacity: var(--co);
+  will-change: opacity;
+}
+/* 胶片颗粒：一层极淡的噪点，盖在视频上，去掉数码视频的“干净”感 */
+/* 胶片颗粒层：极淡的重复渐变，让大片纯黑不至于死板 */
+.hero-grain{
+  position: absolute;
+  inset: 0;
+  opacity: .12;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* —— 文案层：跟着页面正常滚动，不吸顶 —— */
+/* 首屏文案层：左竖排片名 + 右信息栏两列网格 */
+.hero-copy{
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: auto minmax(0, 400px);
+  gap: clamp(32px, 6vw, 92px);
+  align-items: center;
+  justify-content: start;
+  padding: 120px clamp(24px, 7vw, 120px) 96px;
+}
+
+/* 左：竖排片名与朱红印章 */
+/* 左栏：竖排片名 + 朱红印章，自上而下排列 */
+.hero-left{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* 片名上方的小标：竖排书写 */
+.hero-kicker{
+  margin: 0 0 24px;
+  font-size: 12px;
+  letter-spacing: .3em;
+  color: var(--jin);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+/* 片名：竖排大字，四个字各占一行 */
+.hero-title{
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(64px, 11.5vh, 136px);
+  line-height: 1.04;
+  letter-spacing: .04em;
+  color: var(--jin-hi);
+  /* 一圈很淡的朱红光晕，像戏台顶灯打在字上 */
+  text-shadow: 0 0 64px rgba(180,38,28,.42), 0 2px 26px rgba(0,0,0,.9);
+}
+/* 单字由脚本拆出来，--i 是序号，用来做逐字浮现 */
+/* 片名拆出的单字：初始透明下沉，加 .in 后逐字上浮（--i 决定错峰顺序） */
+.hero-title .char{
+  display: block;
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 1.1s cubic-bezier(.22,1,.36,1),
+    transform 1.1s cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--i, 0) * .16s + .1s);
+}
+.hero-title.in .char{ opacity: 1; transform: none; }
+
+/* 朱红印章：篆刻感来自“实心方块 + 内描边 + 竖排字” */
+/* 朱红印章：实心方块 + 内描边 + 竖排字，stamp 关键帧做“盖章”入场 */
+.seal{
+  margin-top: 20px;
+  padding: 9px 7px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: .16em;
+  color: var(--jin-hi);
+  background-color: var(--zhu);
+  border: 1px solid rgba(234,223,204,.55);
+  outline: 2px solid var(--zhu);
+  outline-offset: 2px;
+  transform: rotate(-2deg);
+  animation: stamp 1.1s cubic-bezier(.22,1,.36,1) .9s both;
+}
+
+/* 中：台词轮播、元信息、专栏入口 */
+.hero-right{ min-width: 0; }
+
+/* 台词老虎机：容器只露一行，5 条台词绝对定位叠放，用 translateY 上下滚动 */
+/* 台词老虎机外框：固定一行高，上下用渐变遮罩收边 */
+.hero-roller{
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(19px, 2.1vw, 30px);
+  line-height: 1.6;
+  color: var(--jin-hi);
+}
+/* 老虎机视窗：只露一行，多余的裁掉 */
+.roller-view{
+  display: block;
+  position: relative;
+  height: 1.6em;
+  overflow: hidden;
+}
+/* 老虎机的每一行台词：绝对定位叠放，用 translateY(±100%) 上下滚 */
+.roller-view i{
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-style: normal;
+  white-space: nowrap;
+  transform: translateY(100%);
+  transition: transform .7s cubic-bezier(.76,0,.24,1);
+}
+.roller-view i.is-out{ transform: translateY(-100%); }
+.roller-view i.is-in{ transform: translateY(0); }
+
+/* 影片信息行：年份 · 导演 · 片长 */
+.hero-meta{
+  margin: 22px 0 0;
+  font-family: var(--latin);
+  font-size: 15px;
+  letter-spacing: .22em;
+  color: var(--jin);
+}
+/* 戛纳金棕榈奖标签：朱红实底 + 浅金字 */
+.hero-award{
+  display: inline-block;
+  margin-left: 14px;
+  padding: 3px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: .18em;
+  color: var(--jin-hi);
+  background-color: var(--zhu);
+}
+
+/* 五个专栏入口 */
+/* 五个专栏入口：横排，壹贰叁肆伍用朱红小字 */
+.hero-nav{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 34px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+/* 专栏入口链接：旧金，悬停时字色变亮 */
+.hero-nav a{
+  position: relative;
+  font-size: 15px;
+  color: var(--jin-mid);
+  padding-bottom: 4px;
+  transition: color .3s;
+}
+/* 入口里的序号（壹贰叁肆伍）：朱红 */
+.hero-nav a span{
+  margin-right: 8px;
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--zhu);
+}
+/* 入口悬停时从左向右展开的朱红下划线 */
+.hero-nav a::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background-color: var(--zhu);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+.hero-nav a:hover{ color: var(--jin-hi); }
+.hero-nav a:hover::after{ transform: scaleX(1); }
+
+/* 向下滚动提示 */
+/* “向下看五个专题”提示 */
+.hero-scroll{
+  display: inline-block;
+  margin-top: 40px;
+  font-size: 12px;
+  letter-spacing: .34em;
+  color: var(--jin-lo);
+}
+/* 提示下方那条会滴落的金线：drip 关键帧 */
+.hero-scroll::after{
+  content: "";
+  display: block;
+  width: 1px;
+  height: 40px;
+  margin-top: 12px;
+  background: linear-gradient(to bottom, var(--jin), transparent);
+  animation: drip 2.6s ease-in-out infinite;
+  transform-origin: top;
+}
+
+/* 滚动距离：让幕布有足够行程放大消散 */
+.hero-spacer{ height: 70vh; }
+
+/* 说明面板：幕布散尽后，半透明墨黑压在视频上 */
+/* 首屏底部的说明区：半透明墨黑底，保证长句可读 */
+.hero-note{
+  position: relative;
+  z-index: 2;
+  padding: clamp(80px, 14vh, 160px) clamp(24px, 7vw, 120px);
+  background-color: rgba(13,11,10,.86);
+}
+/* 说明区的大字引文 */
+.note-quote{
+  margin: 0;
+  max-width: 22em;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(24px, 3.4vw, 48px);
+  line-height: 1.5;
+  color: var(--jin-hi);
+}
+/* 说明区的正文 */
+.note-text{
+  margin: 28px 0 0;
+  max-width: 34em;
+  font-size: 16px;
+  color: var(--jin-mid);
+}
+/* 说明区的出处小字 */
+.note-src{
+  margin: 18px 0 0;
+  max-width: 44em;
+  font-size: 12px;
+  color: var(--jin-lo);
+}
+
+/* 首屏视频的暂停/播放按钮 */
+/* 视频暂停/播放按钮：左下角圆形，图标用两条竖线 / 一个三角 */
+.hero-toggle{
+  position: fixed;
+  left: 28px;
+  bottom: 26px;
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background-color: rgba(13,11,10,.55);
+  color: var(--jin-hi);
+  cursor: pointer;
+  transition: background-color .2s ease, opacity .3s ease, border-color .2s ease;
+}
+.hero-toggle:hover{ background-color: rgba(13,11,10,.8); border-color: var(--jin); }
+.hero-toggle.is-hidden{ opacity: 0; pointer-events: none; }
+/* 暂停图标：两条竖线 */
+/* 暂停图标的两条竖线 */
+.hero-toggle .ico-pause{
+  display: block;
+  width: 3px;
+  height: 12px;
+  margin: 0 auto;
+  background-color: var(--jin-hi);
+  box-shadow: 7px 0 0 var(--jin-hi);
+  transform: translateX(-3.5px);
+}
+/* 播放图标：三角形 */
+/* 暂停状态下换成播放三角 */
+.hero-toggle.is-paused .ico-pause{
+  width: 0;
+  height: 0;
+  background: transparent;
+  box-shadow: none;
+  border-style: solid;
+  border-width: 7px 0 7px 11px;
+  border-color: transparent transparent transparent var(--jin-hi);
+  transform: translateX(2px);
+}
+
+/* ==========================================================================
+   专题栏：卡片堆叠滚动
+   --------------------------------------------------------------------------
+   .stack-item 吸顶停住；后一张盖上来时，脚本把前一张的 --p 从 0 推到 1，
+   CSS 据此把它 scale(1→0.92) 并 brightness(1→0.68)。最后一张没有后继，不缩。
+   区块底色是实心墨黑，完全盖住固定视频，保证卡片上的字是全页最清晰的。
+
+   堆叠是怎么算出来的（catalog.js 的 updateStack）：
+     1. 每张卡片的吸顶位置是 top: calc(92px + var(--i) * 22px)，
+        也就是第 1 张停在 92px，第 5 张停在 180px，露出 22px 的“台阶”。
+     2. 进度 p = (视口高 − 下一张的当前 top) ÷ (视口高 − 下一张的吸顶位置)，
+        下一张刚从视口底边露头时 p≈0，下一张吸到自己的位置时 p=1。
+     3. 脚本把 p 写进前一张卡片的 --p，CSS 用它同时驱动 scale 和 brightness，
+        两个属性共用一个变量，所以缩放和压暗永远同步。
+     4. 卡片的 transform-origin 是 center top：缩放时顶边不动，
+        上面那 22px 的台阶不会被缩掉，叠起来才看得见层次。
+     5. z-index 按 --i 递增，后一张永远压在前一张上面。
+
+   卡内的抽象动效（.card-fx）全部是纯 CSS 关键帧，不占位、不挡文字：
+     · fx-plot   剧情：一条从左画到右的时间轴，节点依次点亮
+     · fx-role   人物：两束缓慢移动的追光
+     · fx-music  配乐：一排高低起伏的声波条
+     · fx-image  画面：呼吸的取景框四角
+     · fx-line   台词：一条逐字打出的字幕条
+   它们只是气氛，不是信息；prefers-reduced-motion 下全部停掉。
+   ========================================================================== */
+/* 专题堆叠区：实心墨黑底，完全盖住固定视频 */
+.stack{
+  position: relative;
+  z-index: 1;
+  background-color: var(--mo);
+  padding: clamp(96px, 14vh, 160px) 0 clamp(80px, 12vh, 140px);
+}
+/* 堆叠区标题行 */
+.stack-head{
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 6vw, 120px) clamp(40px, 6vh, 72px);
+}
+/* 堆叠列表：去掉 ol 默认编号 */
+.stack-list{
+  list-style: none;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0;
+}
+/* 每个堆叠项：position sticky，top 按 --i 递增 22px，后一张压在前一张上面 */
+.stack-item{
+  position: sticky;
+  /* 吸顶位置依次下移 22px：后一张压住前一张，上面始终露出一条边 */
+  top: calc(92px + var(--i) * 22px);
+  /* 后面的卡片层级更高，才能盖住前面的 */
+  z-index: calc(var(--i) + 1);
+  padding: 0 clamp(20px, 6vw, 120px);
+}
+
+/* 专题卡片：被下一张压住时按 --p 缩小到 0.92、压暗到 0.68 */
+.card{
+  position: relative;
+  overflow: hidden;
+  min-height: min(66vh, 620px);
+  background-color: var(--mo-2);
+  border: 1px solid var(--line);
+  transform-origin: center top;
+  /* 被下一张压住时：整体缩小到 0.92、压暗到 0.68 */
+  transform: scale(calc(1 - .08 * var(--p, 0)));
+  filter: brightness(calc(1 - .32 * var(--p, 0)));
+  will-change: transform, filter;
+}
+/* 卡片底图：剧照，object-fit 铺满 */
+.card-bg{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 34%;
+  /* 剧照统一压一点饱和度，让三色系统不被照片带偏 */
+  filter: saturate(.78) contrast(1.04);
+}
+/* 左重右轻的墨色渐变：左边压到近黑放文字，右边留出画面 */
+/* 卡片上的渐变遮罩：左暗右亮，保证左侧文字可读 */
+.card::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg,
+      rgba(13,11,10,.95) 0%,
+      rgba(13,11,10,.88) 36%,
+      rgba(13,11,10,.46) 68%,
+      rgba(13,11,10,.62) 100%);
+}
+/* 卡片文字层：左侧对齐，垂直居中 */
+.card-body{
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  min-height: min(66vh, 620px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(26px, 4.6vw, 68px);
+}
+/* 大写数字：壹贰叁肆伍 */
+/* 卡片左上角的壹贰叁肆伍：朱红大号 */
+.card-no{
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1;
+  color: var(--zhu);
+}
+/* 卡片英文小标：PLOT / ROLE / MUSIC / IMAGE / LINE */
+.card-en{
+  margin: 14px 0 0;
+  font-family: var(--latin);
+  font-size: 13px;
+  letter-spacing: .52em;
+  color: var(--jin);
+}
+/* 卡片栏名：宋体大字号 */
+.card-name{
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(40px, 5.2vw, 70px);
+  line-height: 1.1;
+  letter-spacing: .14em;
+  color: var(--jin-hi);
+}
+/* 栏名下方的朱红短横 */
+/* 栏名下方那条朱红短线 */
+.card-name::after{
+  content: "";
+  display: block;
+  width: 54px;
+  height: 2px;
+  margin-top: 20px;
+  background-color: var(--zhu);
+}
+/* 卡片里的一句台词：带引号，浅金 */
+.card-line{
+  margin: 24px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.55vw, 21px);
+  line-height: 1.8;
+  color: var(--jin);
+}
+/* 卡片说明正文 */
+.card-text{
+  margin: 14px 0 0;
+  max-width: 33em;
+  font-size: 15px;
+  color: var(--jin-mid);
+}
+/* “进入专栏 →”链接 */
+.card-go{
+  align-self: flex-start;
+  margin-top: 28px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--zhu);
+  font-size: 13px;
+  letter-spacing: .22em;
+  color: var(--jin-hi);
+  transition: letter-spacing .45s cubic-bezier(.22,1,.36,1), color .3s;
+}
+.card-go i{ font-style: normal; margin-left: 6px; }
+.card-go:hover{ letter-spacing: .3em; color: var(--jin); }
+
+/* ---------- 卡内抽象动效（纯 CSS，不用外链库） ---------- */
+.card-fx{ position: absolute; z-index: 2; pointer-events: none; }
+
+/* 剧情：一条时间轴走线 + 三个节点 */
+.fx-plot{ top: 14%; right: 7%; width: min(40%, 440px); height: 2px; }
+/* 剧情卡的抽象动效：一条横向时间轴 */
+.fx-plot::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(201,162,92,.55);
+  transform-origin: left;
+  animation: fxDraw 3.4s cubic-bezier(.22,1,.36,1) infinite;
+}
+/* 时间轴上的节点：fxNode 关键帧依次点亮 */
+.fx-plot i{
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background-color: var(--zhu);
+  animation: fxNode 3.4s ease infinite;
+}
+.fx-plot i:nth-child(1){ left: 0; animation-delay: .2s; }
+.fx-plot i:nth-child(2){ left: 50%; margin-left: -5px; animation-delay: .9s; }
+.fx-plot i:nth-child(3){ right: 0; animation-delay: 1.6s; }
+/* 时间轴从左画到右的关键帧 */
+@keyframes fxDraw{
+  0%   { transform: scaleX(0); }
+  60%  { transform: scaleX(1); }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+/* 节点点亮的关键帧 */
+@keyframes fxNode{
+  0%, 20%{ transform: scale(0); opacity: 0; }
+  40%    { transform: scale(1.4); opacity: 1; }
+  70%    { transform: scale(1); opacity: 1; }
+  100%   { transform: scale(1); opacity: 0; }
+}
+
+/* 人物：两束追光缓缓游移 */
+.fx-role{ top: 0; right: 0; width: 52%; height: 100%; }
+/* 人物卡的抽象动效：两束追光 */
+.fx-role i{
+  position: absolute;
+  top: -12%;
+  width: 78%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,162,92,.20), rgba(201,162,92,0) 68%);
+  animation: fxSpot 7.5s ease-in-out infinite alternate;
+}
+.fx-role i:nth-child(1){ left: -6%; }
+.fx-role i:nth-child(2){ right: -10%; animation-delay: -3.8s; }
+/* 追光缓慢移动的关键帧 */
+@keyframes fxSpot{
+  from{ transform: translate3d(0,0,0) scale(1); }
+  to  { transform: translate3d(8%,6%,0) scale(1.12); }
+}
+
+/* 配乐：七根声波条 */
+/* 配乐卡的抽象动效：一排高低起伏的声波条 */
+.fx-music{
+  top: 16%;
+  right: 7%;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+/* 声波条：各自错峰伸缩 */
+.fx-music i{
+  width: 4px;
+  height: 30%;
+  background-color: rgba(201,162,92,.8);
+  animation: fxBar 1.1s ease-in-out infinite alternate;
+}
+.fx-music i:nth-child(2){ animation-delay: -.2s; }
+.fx-music i:nth-child(3){ animation-delay: -.5s; }
+.fx-music i:nth-child(4){ animation-delay: -.1s; }
+.fx-music i:nth-child(5){ animation-delay: -.7s; }
+.fx-music i:nth-child(6){ animation-delay: -.35s; }
+.fx-music i:nth-child(7){ animation-delay: -.6s; }
+/* 声波条伸缩的关键帧 */
+@keyframes fxBar{
+  from{ height: 16%; }
+  to  { height: 100%; }
+}
+
+/* 画面：取景框四角 */
+.fx-image{ inset: 9% 6%; }
+/* 画面卡的抽象动效：取景框四角 */
+.fx-image i{
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(201,162,92,.85);
+  animation: fxFrame 4.6s ease-in-out infinite;
+}
+.fx-image i:nth-child(1){ left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.fx-image i:nth-child(2){ right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.fx-image i:nth-child(3){ left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.fx-image i:nth-child(4){ right: 0; bottom: 0; border-left: 0; border-top: 0; }
+/* 取景框呼吸的关键帧 */
+@keyframes fxFrame{
+  0%, 100%{ transform: scale(1); opacity: .9; }
+  50%     { transform: scale(.94); opacity: .45; }
+}
+
+/* 台词：字幕条逐字出现 */
+.fx-line{ top: 16%; right: 7%; }
+/* 台词卡的抽象动效：一条逐字打出的字幕条 */
+.fx-line span{
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: clamp(18px, 1.8vw, 26px);
+  letter-spacing: .22em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--zhu);
+  color: var(--jin-hi);
+  clip-path: inset(0 100% 0 0);
+  animation: fxType 4.4s steps(7) infinite;
+}
+/* 字幕条逐字打出的关键帧 */
+@keyframes fxType{
+  0%   { clip-path: inset(0 100% 0 0); }
+  45%  { clip-path: inset(0 0 0 0); }
+  85%  { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+
+/* —— 右侧固定进度：壹贰叁肆伍 —— */
+/* 右侧专题进度：壹贰叁肆伍竖排，固定在视口右侧 */
+.dots{
+  position: fixed;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* 进度项：默认暗金 */
+.dots a{
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--jin-lo);
+  border: 1px solid transparent;
+  transition: color .3s, border-color .3s, background-color .3s;
+}
+.dots a:hover{ color: var(--jin-hi); }
+/* 当前所在专题：朱红描边 + 朱红底 */
+/* 当前专题高亮：朱红方框 */
+.dots a.is-on{
+  color: var(--jin-hi);
+  border-color: var(--zhu);
+  background-color: rgba(180,38,28,.22);
+}
+
+/* ==========================================================================
+   话题榜：戏院“水牌”
+   --------------------------------------------------------------------------
+   列表结构由 common.js 的 initCatalog 渲染：
+     .bar > .rk（序号） + a.hit > .tt（标题） + .meta（.tag 板块标签 /
+     .heat 热度条 / .cnt 讨论条数） + button.fav（收藏）
+   本页脚本只做筛选、排序、重新编号、逐行入场，并往每行补一段说明摘录。
+   区块底色是实心墨黑（不透明），保证标题与摘要是全页最清晰的文字。
+
+   一行的四列网格（桌面端）：
+     第 1 列  88px   .rk    名次序号，跨 1~3 行；前三条放大到 50px，第一条用朱红
+     第 2 列  1fr    .hit   标题链接，用 ::after 把整行铺成可点区域
+     第 3 列  auto   .meta  板块标签 + 热度条 + 讨论条数
+     第 4 列  auto   .fav   收藏按钮，靠 z-index 浮在整行链接之上，单独可点
+     第 2 行  .rowmore  说明摘录（.rowex）与作者时间（.rowby），跨 2~5 列
+   前三条加 .is-top（名次与标题放大），第一条加 .is-lead（名次用朱红），
+   被筛掉的行加 .is-hidden（display: none，不占位）。
+
+   两个下拉菜单（板块筛选 / 最新·最热排序）满足课程对“JS 下拉菜单”的要求：
+     · 按钮用 aria-expanded / aria-haspopup，列表用 role="menu"，选项用 role="menuitem"
+     · 点按钮开关、点外部关闭、按 Esc 关闭、选中后自动关闭
+     · 板块选项不是写死的，而是从榜单里实际出现的 data-section 去重后生成，
+       这样 data.js 加了新板块，菜单会自动多出一项。
+   ========================================================================== */
+/* 话题榜区块：实心墨黑底，标题与摘要是全页最清晰的文字 */
+.board-sec{
+  position: relative;
+  z-index: 1;
+  background-color: var(--mo);
+  padding: clamp(80px, 12vh, 140px) 0 clamp(120px, 16vh, 180px);
+}
+/* 话题榜标题行：左标题右两个下拉菜单 */
+.board-head{
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 6vw, 120px) 26px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.board-head-l{ min-width: 0; }
+.board-head-r{ display: flex; gap: 12px; flex: 0 0 auto; }
+
+/* —— JS 下拉菜单 —— */
+.menu{ position: relative; }
+/* 下拉菜单按钮 */
+.menu-btn{
   display: flex;
   align-items: center;
-  padding: 0 92px 0 2px;
+  gap: 10px;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: .18em;
+  color: var(--jin-hi);
+  background-color: var(--mo-2);
+  border: 1px solid var(--line);
+  padding: 9px 16px;
+  cursor: pointer;
 }
+.menu-btn i{ font-style: normal; font-size: 11px; color: var(--jin); }
+.menu-btn:hover{ border-color: var(--jin); }
+/* 下拉菜单列表：绝对定位在按钮下方 */
+.menu-list{
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  min-width: 172px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background-color: var(--mo-3);
+  border: 1px solid var(--line);
+}
+.menu-list[hidden]{ display: none; }
+/* 菜单选项：选中项用朱红标记 */
+.menu-list button{
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: .12em;
+  padding: 9px 12px;
+  color: var(--jin-hi);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.menu-list button:hover{ background-color: rgba(201,162,92,.12); }
+.menu-list button.is-on{ background-color: rgba(180,38,28,.28); }
+
+/* —— 榜单条目 —— */
+/* 榜单容器：每行一条，底边细金线 */
+.board{
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 6vw, 120px);
+}
+.board .empty{ color: var(--jin-lo); padding: 40px 0; }
+
+/* 榜单每一行：序号 / 标题 / 板块标签·热度条·讨论数 / 收藏按钮 四列网格 */
+.bar{
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto auto;
+  column-gap: 26px;
+  row-gap: 12px;
+  align-items: center;
+  padding: 24px 0 26px;
+  border-bottom: 1px solid var(--line-soft);
+  /* 逐行入场：--i 由 common.js 写入，脚本筛选后会重排 */
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity .8s cubic-bezier(.22,1,.36,1),
+    transform .8s cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.bar.in{ opacity: 1; transform: none; }
+.bar.is-hidden{ display: none; }
+
+/* 悬停时从左向右铺开的一层朱红薄光 */
+/* 行悬停时从左向右铺开的朱红薄光 */
+.bar::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: linear-gradient(90deg, rgba(180,38,28,.20), rgba(180,38,28,0) 78%);
+  transition: width .55s cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
+}
+.bar:hover::before{ width: 100%; }
+
+/* 名次：Didot 数字 */
+/* 行首的名次序号：前三条放大到 50px，第一条用朱红 */
+.bar .rk{
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: start;
+  font-family: var(--latin);
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: .02em;
+  color: var(--jin-lo);
+  font-variant-numeric: tabular-nums;
+  transition: color .3s;
+}
+/* 前三条是“热榜”，名次放大；第一条用朱红 */
+.bar.is-top .rk{ font-size: 50px; color: var(--jin); }
+.bar.is-lead .rk{ color: var(--zhu); }
+.bar:hover .rk{ color: var(--zhu-2); }
+
+/* 标题链接：用 ::after 把整行变成可点区域，收藏按钮靠 z-index 浮在上面 */
+/* 标题链接：用 ::after 把整行变成可点区域 */
+.bar .hit{
+  grid-column: 2 / 5;
+  grid-row: 1;
+  min-width: 0;
+  z-index: 1;
+}
+.bar .hit::after{ content: ""; position: absolute; inset: 0; z-index: 1; }
+/* 标题文字：单行省略，悬停右移并变亮 */
 .bar .tt{
-  font-size: 16px;
+  display: block;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--jin-hi);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: transform .45s cubic-bezier(.22,1,.36,1), color .3s;
 }
-.bar .fav{
-  position: relative;
+.bar.is-top .tt{ font-size: 22px; line-height: 1.5; }
+.bar:hover .tt{ transform: translateX(8px); color: var(--jin); }
+
+/* 板块标签 + 热度条 + 讨论条数 */
+/* 板块标签 + 热度条 + 讨论条数：横排 */
+.bar .meta{
+  grid-column: 3;
+  grid-row: 1;
   z-index: 2;
-  margin-left: auto;
-  margin-bottom: 8px;
-  align-self: flex-end;
-  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--jin-lo);
+}
+/* 板块标签：朱红描边小方框 */
+.bar .tag{
+  padding: 1px 9px;
+  border: 1px solid var(--zhu);
+  color: var(--jin);
+  letter-spacing: .2em;
+}
+/* 热度条轨道：固定宽度，底色是极淡的金 */
+.bar .heat{
+  display: block;
+  width: 110px;
+  height: 2px;
+  background-color: var(--line-soft);
+}
+/* 热度条填充：宽度取 --h 百分比，朱红 */
+.bar .heat i{
+  display: block;
+  height: 100%;
+  /* --h：热度百分比，由 common.js 按讨论条数写入 */
+  width: calc(var(--h, 10) * 1%);
+  background-color: var(--zhu);
+}
+.bar .cnt{ font-variant-numeric: tabular-nums; min-width: 5em; text-align: right; color: var(--jin-mid); }
+
+/* 收藏按钮：沿用全站的 linkbtn，这里只调位置与颜色 */
+/* 收藏按钮：浮在整行链接之上，可单独点击 */
+.bar .fav{
+  grid-column: 4;
+  grid-row: 1;
+  position: relative;
+  z-index: 3;
+  justify-self: end;
+  font-size: 12px;
+  letter-spacing: .16em;
+  padding: 6px 12px;
+  color: var(--jin-lo);
+  border: 1px solid var(--line-soft);
+  background: transparent;
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background-color .2s;
+}
+.bar .fav:hover{ color: var(--jin-hi); border-color: var(--jin); }
+/* 已收藏状态：朱红实底 */
+.bar .fav[aria-pressed="true"]{
+  color: var(--jin-hi);
+  background-color: var(--zhu);
+  border-color: var(--zhu);
 }
 
-/* 右下角发起 */
-.fab{
+/* 说明摘录 + 作者时间：由本页脚本按话题 id 从 data.js 补进来 */
+/* 每行下方的补充说明区 */
+.rowmore{
+  grid-column: 2 / 5;
+  grid-row: 2;
+  min-width: 0;
+}
+/* 说明摘录：一行到两行，浅金 */
+.rowex{
+  margin: 0;
+  max-width: 46em;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--jin-mid);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+/* 作者与时间：暗金小字 */
+.rowby{
+  margin: 8px 0 0;
+  font-size: 12px;
+  letter-spacing: .08em;
+  color: var(--jin-lo);
+}
+
+/* 榜尾 */
+/* 榜单底部：发起按钮 + 统计说明 */
+.board-foot{
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 34px clamp(24px, 6vw, 120px) 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.board-note{ margin: 0; font-size: 13px; color: var(--jin-lo); }
+
+/* —— 本页按钮：细边框 + 字距，实心款用朱红 —— */
+/* 通用按钮在目录页的深色改写 */
+body.catalog .btn{
+  padding: 11px 22px;
+  font-size: 13px;
+  letter-spacing: .2em;
+  color: var(--jin-hi);
+  border-color: var(--line);
+  background-color: var(--mo-2);
+}
+/* 按钮悬停 */
+body.catalog .btn:hover{
+  background-color: var(--jin-hi);
+  border-color: var(--jin-hi);
+  color: var(--mo);
+}
+body.catalog .btn.solid{ background-color: var(--zhu); border-color: var(--zhu); }
+/* 实心按钮悬停 */
+body.catalog .btn.solid:hover{
+  background-color: var(--zhu-2);
+  border-color: var(--zhu-2);
+  color: var(--jin-hi);
+}
+
+/* ==========================================================================
+   页脚
+   ========================================================================== */
+/* 页脚 */
+.cat-foot{
+  position: relative;
+  z-index: 1;
+  background-color: var(--mo);
+  border-top: 1px solid var(--line-soft);
+  padding: 40px clamp(24px, 6vw, 120px) 130px;
+  font-size: 12.5px;
+  line-height: 2.1;
+  color: var(--jin-lo);
+}
+.cat-foot p{ margin: 0; max-width: 62em; }
+/* 页脚右侧的版权与来源说明 */
+.cat-foot-meta{
+  margin-top: 18px !important;
+  letter-spacing: .3em;
+  color: var(--jin-mid);
+}
+
+/* ==========================================================================
+   右下角“发起”：朱砂印章样式
+   ========================================================================== */
+/* 右下角“发起”悬浮按钮：朱红实底方块 */
+body.catalog .fab{
   position: fixed;
   right: 28px;
   bottom: 26px;
-  z-index: 30;
-  background: var(--wall);
+  z-index: 50;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: .12em;
+  color: var(--jin-hi);
+  background-color: var(--zhu);
+  border: 0;
+  border-radius: 2px;
+  /* 印章内框 */
+  outline: 1px solid rgba(234,223,204,.55);
+  outline-offset: -7px;
+  transition: transform .2s cubic-bezier(.3,0,0,1), background-color .2s ease;
+}
+/* 悬浮按钮悬停 */
+body.catalog .fab:hover{
+  transform: scale(1.06);
+  background-color: var(--zhu-2);
+  color: var(--jin-hi);
 }
 
+/* ==========================================================================
+   关键帧
+   ========================================================================== */
+/* 印章盖下去 */
+/* 印章“盖章”入场关键帧 */
+@keyframes stamp{
+  0%  { opacity: 0; transform: rotate(-2deg) scale(1.7); }
+  60% { opacity: 1; }
+  100%{ opacity: 1; transform: rotate(-2deg) scale(1); }
+}
+/* 向下提示线：像水滴一样从上往下走 */
+/* 金线滴落关键帧 */
+@keyframes drip{
+  0%  { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  40% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  60% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100%{ transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* ==========================================================================
+   响应式
+   ========================================================================== */
+/* 1080px 以下：首屏两列收窄，圆窗略小 */
+@media (max-width: 1080px){
+  .hero-copy{ grid-template-columns: auto minmax(0, 1fr); gap: 44px; }
+  .dots{ right: 12px; }
+  .stack-item{ top: calc(84px + var(--i) * 18px); }
+}
+
+/* 900px 以下：首屏改单列，片名改横排，圆窗移到右上角 */
 @media (max-width: 900px){
-  .cat{ grid-template-columns: 112px minmax(0, 1fr); }
-  .rail{ top: 58px; height: calc(100vh - 58px); }
-  .rail nav a{ padding: 0 16px; font-size: 15px; }
-  .rail .label{ padding-left: 16px; }
-  .filmhead{ top: 58px; padding: 14px 18px 8px; }
-  .filmhead h1{ font-size: 40px; }
-  .posterbox{ width: min(300px, calc(100% - 36px)); margin: 8px 18px 18px; }
-  .posterbox img{ width: 100%; }
-  .boardhead{ padding: 10px 18px 4px; }
-  .board{ padding: 0 18px; }
-  .fab{ right: 18px; bottom: 18px; }
+  /* 竖排片名改成横排，圆窗移到上方，文字整体下移避开圆窗 */
+  .hero-stage{ --hx: 74%; --hy: 20%; --hr: 28vmin; }
+  .hero-copy{
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    justify-items: start;
+    padding: 44vh clamp(24px, 7vw, 120px) 80px;
+  }
+  .hero-left{ align-items: flex-start; }
+  .hero-kicker{ writing-mode: horizontal-tb; margin-bottom: 16px; }
+  .hero-title{ flex-direction: row; font-size: clamp(50px, 15vw, 88px); }
+  .seal{ position: absolute; right: clamp(24px, 7vw, 120px); top: 44vh; }
+  .card{ min-height: 62vh; }
+  .card-body{ min-height: 62vh; padding: 26px 22px 30px; }
+  .card-fx{ display: none; }
+  .dots{ display: none; }
+  .board-head{ align-items: flex-start; }
+  .bar{ grid-template-columns: 56px minmax(0, 1fr) auto; row-gap: 10px; }
+  .bar .hit{ grid-column: 2 / 4; }
+  .bar .meta{ grid-column: 2 / 3; grid-row: 2; }
+  .bar .fav{ grid-column: 3; grid-row: 2; }
+  .bar .rowmore{ grid-column: 2 / 4; grid-row: 3; }
+  .bar .heat{ width: 64px; }
+  .bar.is-top .rk{ font-size: 36px; }
+  .bar.is-top .tt{ font-size: 19px; }
+}
+
+/* 720px 以下：顶栏与悬浮按钮收小，堆叠吸顶位置上移 */
+@media (max-width: 720px){
+  body.catalog .topbar{ padding: 14px 18px 12px; }
+  .hero-title{ font-size: clamp(48px, 16vw, 84px); }
+  .hero-nav{ gap: 8px 20px; }
+  .stack-item{ top: 76px; }
+  .cat-foot{ padding-bottom: 110px; }
+  body.catalog .fab{ right: 18px; bottom: 18px; width: 60px; height: 60px; }
+  .hero-toggle{ left: 18px; bottom: 18px; }
+}
+
+/* 480px 以下：榜单行改两列，标题折行显示 */
+@media (max-width: 480px){
+  .bar{ grid-template-columns: 44px minmax(0, 1fr); }
+  .bar .hit{ grid-column: 2 / 3; }
+  /* 窄屏放不下一行标题，改成折行显示，不再用省略号截断 */
+  .bar .tt{ white-space: normal; overflow: visible; }
+  .bar .meta{ grid-column: 2; grid-row: 2; flex-wrap: wrap; gap: 8px 12px; }
+  .bar .fav{ grid-column: 2; grid-row: 3; justify-self: start; }
+  .bar .rowmore{ grid-column: 2; grid-row: 4; }
+  .bar .rk{ font-size: 24px; }
+  .bar.is-top .rk{ font-size: 30px; }
+}
+
+/* ==========================================================================
+   无障碍：尊重系统“减少动态效果”设置
+   ========================================================================== */
+/* 尊重系统“减少动态效果”：全部动效降级为静态终态 */
+@media (prefers-reduced-motion: reduce){
+  .hero-title .char,
+  .bar{ opacity: 1; transform: none; transition: none; }
+  .roller-view i{ transition: none; }
+  .seal,
+  .hero-scroll::after,
+  .card-fx{ animation: none !important; }
+  .card{ transform: none; filter: none; }
+  .hero-video{ transform: none; }
 }
