@@ -399,34 +399,6 @@
     }, 120);
   }
 
-  /* ---------- 首页：搜索框只匹配影片名 ---------- */
-  function initHome() {
-    var form = document.getElementById("filmSearch");
-    if (!form) return;
-    var input = document.getElementById("filmQuery");
-    var msg = document.getElementById("searchMsg");
-    if (!input) return;
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var q = (input.value || "").trim();
-      if (!q) { input.focus(); return; }
-      if (msg) msg.textContent = "";
-      /* 当前只收录一部影片；片名从 data.js 取，换片时不用改这里 */
-      var filmName = (D.film && D.film.title) || "霸王别姬";
-      if (q.replace(/\s+/g, "").indexOf(filmName) >= 0) {
-        location.href = "catalog.html";
-        return;
-      }
-      if (msg) msg.textContent = "暂未收录这部影片。";
-      input.focus();
-    });
-
-    input.addEventListener("input", function () {
-      if (msg) msg.textContent = "";
-    });
-  }
-
   /* ---------- 目录页 ---------- */
   function initCatalog() {
     var board = document.getElementById("board");
@@ -454,8 +426,6 @@
 
       list.forEach(function (t, i) {
         var bar = el("div", "bar");
-        /* data-section 供目录页脚本做板块筛选 */
-        bar.setAttribute("data-section", t.section || "综合");
         /* --i 决定逐行入场的错峰顺序 */
         bar.style.setProperty("--i", i);
 
@@ -465,17 +435,17 @@
         var link = el("a", "hit");
         link.href = "pages/discuss/topic.html?id=" + encodeURIComponent(t.id);
         link.appendChild(el("span", "tt", t.title));
+        if (t.body && t.body.length) link.appendChild(el("span", "sm", t.body[0]));
         bar.appendChild(link);
 
-        /* 板块标签 + 热度条 + 讨论条数 */
+        /* 热度保留真实讨论数，界面只显示归一化条形。 */
         var meta = el("span", "meta");
-        meta.appendChild(el("span", "tag", t.section || "综合"));
         var heat = el("span", "heat");
-        heat.setAttribute("title", "热度：" + counts[i] + " 条讨论");
+        heat.setAttribute("role", "img");
+        heat.setAttribute("aria-label", "讨论热度");
         heat.style.setProperty("--h", Math.round(counts[i] / maxCount * 100));
         heat.appendChild(el("i"));
         meta.appendChild(heat);
-        meta.appendChild(el("span", "cnt", counts[i] + " 条讨论"));
         bar.appendChild(meta);
 
         var fav = el("button", "linkbtn fav");
@@ -498,11 +468,21 @@
   function initPersonal() { /* 三个入口是静态链接，不需要脚本 */ }
 
   /* ---------- 我的发表 ---------- */
+  function articleForCommentPage(pageId) {
+    if (!pageId.startsWith("article:")) return null;
+    var id = pageId.slice("article:".length);
+    return (D.articles || []).find(function (article) { return article.id === id; });
+  }
+
   function pageSource(pageId) {
+    var article = articleForCommentPage(pageId);
+    if (article) return article.title;
     if (pageId === "article") return (D.article ? D.article.title : "文章标题待组员填写");
     return topicTitle(pageId);
   }
   function pageUrl(pageId) {
+    var article = articleForCommentPage(pageId);
+    if (article) return article.url;
     if (pageId === "article") return "pages/columns/article.html";
     return "pages/discuss/topic.html?id=" + encodeURIComponent(pageId);
   }
@@ -603,14 +583,19 @@
         }
       });
     });
-    commentsOf("article").forEach(function (c) {
-      if (c.quote && mineIds[c.quote.id] && c.user !== NICK) {
-        rows.push({
-          kind: "comment", id: c.id, time: c.time, text: c.text,
-          cat: "评论", source: (D.article ? D.article.title : "文章标题待组员填写"),
-          url: "pages/columns/article.html#" + c.id
-        });
-      }
+    var articlePageIds = ["article"].concat((D.articles || []).map(function (article) {
+      return "article:" + article.id;
+    }));
+    articlePageIds.forEach(function (pageId) {
+      commentsOf(pageId).forEach(function (c) {
+        if (c.quote && mineIds[c.quote.id] && c.user !== NICK) {
+          rows.push({
+            kind: "comment", id: c.id, time: c.time, text: c.text,
+            cat: "评论", source: pageSource(pageId),
+            url: pageUrl(pageId) + "#" + c.id
+          });
+        }
+      });
     });
 
     rows.sort(function (a, b) { return a.time < b.time ? 1 : -1; });
@@ -747,11 +732,30 @@
 
   /* ---------- 文章页 ---------- */
   function initArticle() {
+    // 复用同一模板时，以登记的静态文件路径定位文章。搜索参数和评论锚点不影响身份。
+    var current = new URL(location.pathname, location.href).href;
+    var article = (D.articles || []).find(function (entry) {
+      return new URL(entry.url, document.baseURI).href === current;
+    });
+
+    // 未登记的原模板继续使用 article，保留浏览器已有的评论和收藏。
+    var pageId = article ? "article:" + article.id : "article";
+    var title = article ? article.title : pageSource("article");
+    var url = article ? article.url : pageUrl("article");
     var box = document.getElementById("comments");
     if (box) {
-      box.setAttribute("data-page", "article");
-      box.setAttribute("data-source", "文章：" + (D.article ? D.article.title : "文章标题待组员填写"));
-      box.setAttribute("data-url", "pages/columns/article.html");
+      box.setAttribute("data-page", pageId);
+      box.setAttribute("data-source", "文章：" + title);
+      box.setAttribute("data-url", url);
+    }
+
+    if (article) {
+      var fav = document.querySelector('[data-fav-type="article"]');
+      if (fav) {
+        fav.setAttribute("data-fav-key", pageId);
+        fav.setAttribute("data-fav-title", title);
+        fav.setAttribute("data-fav-url", url);
+      }
     }
   }
 
@@ -787,7 +791,6 @@
     seed();
     var page = document.body.getAttribute("data-page") || "";
 
-    if (page === "home") initHome();
     if (page === "catalog") initCatalog();
     if (page === "personal") initPersonal();
     if (page === "myposts") initMyPosts();
