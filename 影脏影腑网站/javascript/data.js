@@ -9,13 +9,19 @@ window.YZ = {
 
   nick: "cupk游客",
 
-  film: {
-    title: "霸王别姬",
-    year: "1993",
-    director: "陈凯歌",
-    runtime: "171 分钟",
-    meta: "1993 · 陈凯歌 · 171 分钟"
-  },
+  // 每部影片使用唯一 ID。aliases 可省略，catalogPath 相对于首页。
+  // 首条记录是现有内容页使用的默认影片。
+  films: [
+    {
+      id: "farewell-my-concubine",
+      title: "霸王别姬",
+      catalogPath: "catalog.html",
+      year: "1993",
+      director: "陈凯歌",
+      runtime: "171 分钟",
+      meta: "1993 · 陈凯歌 · 171 分钟"
+    }
+  ],
 
   sections: [
     { id: "plot",  name: "剧情" },
@@ -24,6 +30,10 @@ window.YZ = {
     { id: "image", name: "画面" },
     { id: "line",  name: "台词" }
   ],
+
+  // 已发布文章。id 必须唯一且持久，sectionId 使用 sections 的 id。
+  // url 相对于站点根目录，publishedAt 使用 YYYY-MM-DD；有正式文章页后再录入。
+  articles: [],
 
   topics: [
     {
@@ -127,3 +137,6 @@ window.YZ = {
     ]
   }
 };
+
+// 保持现有目录和内容页使用的影片接口。
+window.YZ.film = window.YZ.films[0];

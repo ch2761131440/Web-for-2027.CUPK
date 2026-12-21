@@ -1,0 +1,32 @@
+.card-bg{filter:grayscale(1)}
+.card-body{--jin-hi:#fff;--jin:#ddd}
+.card .art{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(255,255,255,.16)}
+.motion svg{position:absolute;inset:0;width:100%;height:100%}
+.layer use{opacity:.78}
+.layer[fill="url(#ink)"] use{opacity:.88}
+.motion .layer{animation:var(--scene) 22s cubic-bezier(.41,0,.48,1) -3s infinite both paused;transform-origin:320px 350px}
+.motion.play .layer{animation-play-state:running}
+@keyframes upright{
+ 0%,100%{transform:translate(-18px,10px) rotate(-6deg);opacity:.93}
+ 41%{transform:translate(78px,-7px) rotate(5deg);opacity:.96}
+ 72%{transform:translate(38px,6px) rotate(10deg);opacity:.64}
+}
+@keyframes bow{
+ 0%,100%{transform:translate(19px,-17px) rotate(6deg);opacity:0}
+ 33%{transform:translate(-63px,1px) rotate(-5deg);opacity:.77}
+ 62%{transform:translate(-106px,25px) rotate(-12deg);opacity:.98}
+ 94%{transform:translate(9px,-15px);opacity:0}
+}
+@keyframes turn{
+ 0%,100%{transform:translate(5px,12px);opacity:0}
+ 24%{transform:translate(-19px,3px);opacity:.36}
+ 56%{transform:translate(-4px,-8px) rotate(3deg);opacity:.93}
+ 79%{transform:translate(18px,0) rotate(-4deg);opacity:.84}
+}
+@media(prefers-reduced-motion:reduce){.motion .layer{animation:var(--scene) 22s cubic-bezier(.41,0,.48,1) -9s both paused!important}}
+
+.motion {isolation:isolate}
+:is([data-section-id="music"],[data-section-id="image"],[data-section-id="line"]) .motion::after {
+ content:""; position:absolute; inset:0; pointer-events:none;
+ background:url("../images/emulsion-grain.png");opacity:.26;mix-blend-mode:overlay;
+}

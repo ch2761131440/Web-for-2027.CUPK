@@ -1,82 +1,313 @@
 @charset "utf-8";
-/* 首页：整页背景先用一张纯白图片占位，后续换成选好的背景 */
+/* ==========================================================================
+   搜索页（首页）—— 2026-12-20 整合版
+   背景为拍摄台上的底片、录音带与线圈，右侧留出一束光；站名与搜索是页面主体。
+   home.js 负责搜索提交和切镜时机，这里定义切镜的视觉效果。
+   ========================================================================== */
 
+html{ height: 100%; }
 body.home{
-  min-height: 100vh;
-  background-color: #fff;
-  background-image: url("../images/bg-white.png");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
-  background-blend-mode: normal;
+  --search-paper: #f6f4ef;
+  --search-rule: rgba(246, 244, 239, .26);
+  --search-rule-strong: rgba(246, 244, 239, .62);
+  height: 100%;
+  overflow: hidden;
+  background: #0b0a09;
+  color: var(--search-paper);
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* 顶右：沿用全站“个人中心”入口，压低高度不抢搜索。 */
 .home .me{
-  position: absolute;
-  top: 24px;
-  right: 32px;
-  font-size: 14px;
-  color: #1b1b19;
+  position: fixed;
+  top: 22px;
+  right: 28px;
+  z-index: 4;
+  color: rgba(246, 244, 239, .68);
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.home .me:focus-visible{ outline: 1px solid var(--search-rule-strong); outline-offset: 4px; }
+@media (hover: hover){
+  .home .me:hover{ color: var(--search-paper); text-decoration: none; }
 }
 
-.home-main{
-  min-height: 100vh;
+/* ---------- 背景：拍摄台、底片、录音带与线圈 ---------- */
+.bg{ position: fixed; inset: 0; z-index: 0; }
+.bg img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(1.30) contrast(1.04);
+  transform: scale(1.001);
+  transform-origin: 72% 62%;
+}
+.vignette{
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 38%, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .30) 45%, rgba(0, 0, 0, .62) 100%);
+}
+
+/* ---------- 舞台：站名 + 搜索 ---------- */
+.stage{
+  position: fixed;
+  inset: 0;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 0 24px 8vh;
+  padding-top: 26vh;
 }
 
-/* 站名图：略小于搜索框，链到制作成员页 */
-.homelogo{
+/* 站名图是原先的链接入口，仍可进入制作成员页。 */
+.logo{
   display: block;
-  width: min(470px, 80vw);
-  margin-bottom: 28px;
+  width: clamp(240px, 29.4vw, 470px);
+  line-height: 0;
+  text-decoration: none;
 }
-.homelogo img{ display: block; width: 100%; }
+.logo svg{ display: block; width: 100%; height: auto; }
+.logo:hover{ text-decoration: none; }
+.logo:focus-visible{ outline: 1px solid var(--search-rule-strong); outline-offset: 6px; }
 
-/* 细长搜索框，右端是整块可点的 go 键 */
-.searchbox{
+/* ---------- 搜索框：片夹的上下齿孔、四角切口与内框 ---------- */
+.search{
+  position: relative;
   display: flex;
-  align-items: stretch;
-  width: min(620px, 86vw);
-  height: 46px;
-  border: 1px solid #1b1b19;
-  background: transparent;
+  align-items: center;
+  width: clamp(320px, 43.75vw, 700px);
+  height: 64px;
+  margin-top: 5.6vh;
+  border: 1px solid rgba(246, 244, 239, .30);
+  background: rgba(15, 14, 12, .80);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    inset 0 -1px 0 rgba(246, 244, 239, .10),
+    inset 0 -18px 26px -22px rgba(0, 0, 0, .85),
+    0 24px 48px -28px rgba(0, 0, 0, .95);
+  transition: border-color 220ms, box-shadow 220ms, background-color 220ms;
 }
-.searchbox input{
+
+/* 内框：像片夹的第二道规矩线。 */
+.search::after{
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  border: 1px solid rgba(246, 244, 239, .10);
+  transition: border-color 220ms;
+}
+
+/* 片基颗粒：极细的噪声，只做质感。 */
+.search::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .10;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* 上下两条齿孔边，与背景里的胶片边呼应。 */
+.perf{
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background-image: repeating-linear-gradient(90deg, rgba(246, 244, 239, .55) 0 7px, transparent 7px 18px);
+  background-size: 18px 1px;
+  opacity: .22;
+  transition: opacity 260ms;
+}
+.perf.t{ top: 5px; }
+.perf.b{ bottom: 5px; }
+
+/* 四角切口：聚焦时出现。 */
+.corner{
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  opacity: 0;
+  transition: opacity 260ms;
+  border-color: var(--search-rule-strong);
+  border-style: solid;
+  border-width: 0;
+}
+.corner.tl{ top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; transform: translate(-3px, -3px); }
+.corner.tr{ top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; transform: translate(3px, -3px); }
+.corner.bl{ bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; transform: translate(-3px, 3px); }
+.corner.br{ bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; transform: translate(3px, 3px); }
+
+.search input{
+  position: relative;
   flex: 1;
   min-width: 0;
+  height: 100%;
   border: 0;
+  outline: 0;
   background: transparent;
-  padding: 0 14px;
-  font-size: 15px;
-  color: #1b1b19;
+  padding: 0 18px 0 26px;
+  color: var(--search-paper);
+  font-family: inherit;
+  font-size: 16px;
+  letter-spacing: .06em;
+  caret-color: var(--search-paper);
 }
-.searchbox input:focus{ outline: none; }
-.searchbox .go{
-  flex: 0 0 64px;
-  border: 0;
-  border-left: 1px solid #1b1b19;
-  background: transparent;
-  color: #1b1b19;
-  font-size: 14px;
-  cursor: pointer;
+.search input::placeholder{
+  color: rgba(246, 244, 239, .52);
+  opacity: 1;
+  letter-spacing: .09em;
+  transition: color 200ms;
 }
-.searchbox .go:hover{ background: #1b1b19; color: #fff; }
+.search:focus-within{
+  border-color: rgba(246, 244, 239, .44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .10),
+    inset 0 -18px 26px -22px rgba(0, 0, 0, .85),
+    0 26px 52px -26px rgba(0, 0, 0, 1);
+}
+.search:focus-within::after{ border-color: rgba(246, 244, 239, .22); }
+.search:focus-within .perf{ opacity: .85; }
+.search:focus-within .corner{ opacity: .55; }
 
-/* 只搜影片名；未收录时在这一行给一句提示，不跳转到空目录 */
-.searchmsg{
-  min-height: 22px;
-  margin: 10px 0 0;
+/* 提交键：保留原来的 go 字，不用图标替代。 */
+.submit{
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 50px;
+  height: 30px;
+  margin: 0 16px 0 0;
+  padding: 0 10px;
+  border: 1px solid rgba(246, 244, 239, .30);
+  background: transparent;
+  color: rgba(246, 244, 239, .72);
+  font-family: inherit;
   font-size: 13px;
-  color: #4a4843;
+  letter-spacing: .08em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 180ms, border-color 180ms, color 180ms;
+}
+.submit:focus-visible{ outline: 1px solid var(--search-rule-strong); outline-offset: 3px; }
+@media (hover: hover){
+  .submit:hover{
+    border-color: rgba(246, 244, 239, .75);
+    background: rgba(246, 244, 239, .08);
+    color: var(--search-paper);
+  }
+}
+
+/* 提交时的细进度线。 */
+.bar{
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0;
+  height: 1px;
+  background: var(--search-rule-strong);
+  transition: width 700ms ease-out;
+}
+body.cut .bar{ width: 100%; }
+
+/* 切镜：一帧白闪，像剪辑点。 */
+.cut-flash{
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  background: var(--search-paper);
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+body.cut .cut-flash{ opacity: .55; transition: opacity 60ms linear; }
+
+/* 未收录提示：接在搜索框正下方，不覆盖画面。 */
+.searchmsg{
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  color: rgba(246, 244, 239, .82);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: .06em;
+  text-align: center;
+  text-wrap: pretty;
 }
 
 @media (max-width: 720px){
   .home .me{ top: 16px; right: 18px; }
-  .homelogo{ width: 78vw; }
-  .searchbox{ width: 86vw; height: 42px; }
-  .searchbox .go{ flex-basis: 56px; }
+}
+
+@media (max-width: 340px){
+  .search{ width: calc(100vw - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .home .me,
+  .search, .search::after, .search input::placeholder,
+  .perf, .corner, .submit, .bar, .cut-flash{ transition: none; }
+  .bar, .cut-flash{ display: none; }
+}
+
+/* 首页键盘导航与本地字体 */
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("../assets/fonts/notoserif-400.woff2?v=3") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("../assets/fonts/notoserif-400.woff2?v=3") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+.sr-only{
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 键盘用户第一跳：Tab 出现，激活后落到 main。 */
+.skip-link{
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 1000;
+  padding: 12px 18px;
+  background: #1c1a15;
+  color: #f6eedb;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .06em;
+  text-decoration: none;
+  transform: translateY(-180%);
+}
+.skip-link:focus-visible{
+  transform: translateY(0);
+  outline: 2px solid #f6eedb;
+  outline-offset: 3px;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce){
+  .skip-link{ transition: none; }
 }

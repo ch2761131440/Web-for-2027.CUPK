@@ -9,32 +9,66 @@
      catalog.css 只在 body.catalog 作用域内生效。目录页不改 base.css，
      而是在 catalog.css 里翻转它的颜色变量，公共组件会自动跟着变成深色。 -->
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/catalog.css?v=6">
+<link rel="stylesheet" href="css/catalog.css?v=10">
+<link rel="stylesheet" href="css/columns.css">
 </head>
 <body data-page="catalog" class="catalog">
 
-<!-- ======================================================================
-     顶栏：沿用全站结构（返回 / 页面名 / 全站导航），只在本页换配色。
-     末尾的 .scrollbar 是 2px 的朱红进度线，长度跟随页面滚动进度。
-     ====================================================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+
+<linearGradient id="silver" x2=".26" y2="1"><stop stop-color="#fafafa"/><stop offset=".49" stop-color="#e5e5e5"/><stop offset="1" stop-color="#434343"/></linearGradient>
+<linearGradient id="ink" x2=".8" y2=".35"><stop stop-color="#050505"/><stop offset=".68" stop-color="#151515"/><stop offset="1" stop-color="#333"/></linearGradient>
+
+<g id="woman">
+<!-- Side view: gathered hair, flyaways, throat and standing collar -->
+<path d="M55 494 Q65 386 101 356 L178 309 181 287 197 279 Q212 253 206 219 Q192 210 185 199 Q167 204 156 199 Q132 200 125 179 L120 181 123 172 Q114 151 134 136 Q142 123 164 126 C167 95 192 68 221 62 L212 62 Q245 48 273 58 Q302 58 312 80 Q332 89 329 113 L324 108 Q333 117 324 129 Q324 139 330 151 Q331 155 328 159 Q325 164 330 170 L343 186 Q345 190 334 192 Q331 193 333 198 L335 202 329 205 Q335 208 331 211 Q327 214 329 221 Q331 234 314 232 L292 230 Q278 233 272 269 L284 273 279 304 Q297 321 309 347 Q342 374 371 492 Z"/>
+<path d="M179 132 Q199 37 296 69 M167 127 C100 105 102 225 177 201 M187 184 Q207 204 188 242 Q185 253 192 262 M310 83 Q351 102 316 147 M166 136 Q166 82 229 61" stroke="currentColor" stroke-width="1.2" fill="none"/>
+<path d="M180 288 Q238 281 284 273 L281 281 180 293Z" fill="#ba3527"/>
+<path d="M178 309 L245 285 195 317 122 354Z" fill="#111" opacity=".22"/>
+</g>
+<g id="man">
+<path id="outline" d="M263 500L279 399Q282 369 317 329L354 291L349 272L368 259
+ Q363 247 346 245C326 244 305 239 304 228L305 219Q297 214 303 210L299 207Q297 205 299 201L300 195
+ Q283 194 286 186L299 164Q301 160 296 155Q293 150 296 140L302 111
+ L299 115Q302 97 315 84L310 87Q319 76 335 72L329 71Q349 64 370 64L365 61Q384 61 397 65
+ C434 67 467 95 469 129L471 124Q474 153 463 181L465 177L454 205L452 201Q447 212 451 227
+ L466 222L490 249Q540 255 596 287Q643 311 654 357L724 500Z"/>
+<path d="M307 103Q320 68 374 65 M339 73Q375 54 412 68 M419 74Q467 88 471 141" stroke="currentColor" stroke-width="1" opacity=".4" fill="none"/>
+<path d="M349 272Q399 238 466 222L477 237Q410 248 354 291Z" fill="#333" opacity=".6"/>
+</g>
+<g id="bowed">
+<path d="M111 488 L158 365 Q171 333 222 309 L235 281 251 280 Q269 249 245 223 L219 216 Q207 212 214 202 L215 196 212 190 218 187 214 182 219 175 Q220 172 211 167 Q205 163 212 158 L231 146 Q235 143 234 135 L243 119 Q234 108 251 93 Q265 64 307 69 Q365 71 389 125 Q430 130 423 167 Q421 192 392 194 L375 191 Q355 216 336 221 Q312 251 323 291 L338 299 341 324 Q408 346 451 472Z"/>
+<path d="M234 151 Q223 119 251 97 M246 116 Q218 83 294 70 M384 130 C458 114 427 220 376 192 M366 187 Q322 218 343 265" stroke="#444" fill="none"/>
+<path d="M235 281 L338 299 339 303 232 286Z" fill="#a63023"/>
+</g>
+<g id="back">
+<path d="M71 495 Q79 395 115 366 L245 309 245 286 261 281 Q277 250 262 210 Q247 210 244 176 L239 182 Q246 164 236 137 Q225 67 284 45 Q331 26 371 52 Q416 76 398 150 L396 173 Q391 202 381 203 Q362 251 379 279 L394 287 395 313 Q486 347 521 380 Q542 409 559 490Z"/>
+<path d="M282 203 Q267 173 289 152 C310 127 368 145 365 177 Q369 212 337 218 Q296 226 282 203Z" fill="#080808"/>
+<path d="M246 124 Q224 56 300 38 M394 163 Q434 66 350 41 M281 192 Q260 226 274 249 M357 192 Q380 211 364 248 M287 206 C246 147 363 111 366 177" fill="none" stroke="#1b1b1b" stroke-width="1.6"/>
+<path d="M245 286 Q321 267 394 287 L394 293 Q321 275 245 292Z" fill="#bc3928"/>
+</g>
+<clipPath id="inside"><use href="#outline"/></clipPath></defs></svg>
+
 <header class="topbar">
-  <a class="back" href="index.html">← 返回</a>
-  <span class="pagename">目录</span>
+  <div class="catalog-brand">
+    <span class="catalog-brand__identity">
+      <img class="catalog-brand__logo" src="images/logo.png" alt="影脏影腑">
+      <span class="catalog-brand__title" aria-hidden="true"></span>
+    </span>
+    <button class="music-toggle" id="musicToggle" type="button" aria-label="播放背景音乐" aria-describedby="musicStatus">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="music-note" d="M9 18V5l11-2v13M9 18c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Zm11-2c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Z"/><path class="music-pause" d="M9 5v14m6-14v14"/></svg>
+    </button>
+    <audio id="backgroundMusic" data-src="music/catalog-background.REPLACE-ME.mp3" loop preload="none"></audio>
+    <span class="catalog-status" role="status" id="musicStatus"></span>
+  </div>
   <nav class="topnav" aria-label="全站导航">
-    <a href="index.html">首页</a>
-    <a href="pages/account/personal.html">个人</a>
+    <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
+    <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
   </nav>
   <span class="scrollbar" id="scrollbar" aria-hidden="true"></span>
 </header>
 
-<!-- ======================================================================
-     首屏：固定全屏视频 + “月洞门”挖孔幕布
-     幕布是一层径向渐变，中间挖出一个圆窗露出视频，圆窗边缘做了羽化，
-     没有描边，像戏台上的月洞门被灯光晕开。向下滚动时圆窗从右侧移向
-     画面中心并匀速放大，幕布在最后四分之一行程里淡出，露出完整视频。
-     脚本只改写 --hx / --hy / --hr / --co 四个 CSS 变量，不做逐帧重排；
-     所有数值都是 scrollY 的纯函数，所以往回滚一定回到初始圆孔。
-     ====================================================================== -->
 <section class="hero" id="hero">
 
   <!-- 舞台层：固定定位，视频铺满视口，不随页面滚动 -->
@@ -49,16 +83,32 @@
     </video>
     <!-- 压暗层：左侧文案区压暗，保证幕布散尽后文字依然清晰 -->
     <div class="hero-veil"></div>
-    <!-- 幕布：径向渐变挖出圆窗，变量由 catalog.js 写入 -->
-    <div class="hero-curtain" id="heroCurtain"></div>
+    <!-- 不规则开孔在墨色幕布上羽化，视频本身保留原色。 -->
+    <div class="hero-curtain" id="heroCurtain">
+      <svg class="hero-aperture" id="heroAperture" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <filter id="apertureFeather" filterUnits="userSpaceOnUse">
+            <feGaussianBlur id="apertureBlur" />
+          </filter>
+          <mask id="apertureLuminance" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect width="100%" height="100%" fill="white" />
+            <g filter="url(#apertureFeather)">
+              <path id="aperturePath" fill="black"
+                    d="M-.99-.22 C-1.04-.47-.76-.72-.38-.86 C-.04-1.02.34-1.03.59-.85 C.8-.71 1.11-.57 1.09-.29 C1.08.02.98.24.87.48 C.74.79.51.96.14.96 C-.24.97-.49.78-.75.72 C-1.01.66-1.15.43-1.1.19 C-1.07.03-.96-.05-.99-.22 Z" />
+            </g>
+          </mask>
+        </defs>
+        <rect width="100%" height="100%" fill="currentColor" mask="url(#apertureLuminance)" />
+      </svg>
+    </div>
   </div>
 
-  <!-- 文案层：吸顶停住，等幕布散尽后随页面一起滚走 -->
+  <!-- 文案层：吸顶停住，等随页面滚走 -->
   <div class="hero-copy">
 
-    <!-- 左：竖排片名 + 英文片名 + 海报 + 台词老虎机 + 元信息 + 两个药丸按钮 -->
+    <!-- 左：竖排片名 + 英文片名 + 海报 + 元信息 + 两个药丸按钮 -->
     <div class="hero-left">
-      <p class="kicker"><i class="dot"></i>CATALOGUE · 影片目录</p>
+      <p class="kicker"><i class="dot"></i>CATALOG</p>
 
       <div class="hero-title-wrap">
         <h1 class="hero-title" id="filmtitle">霸王别姬</h1>
@@ -71,24 +121,13 @@
         </span>
       </div>
 
-      <!-- 台词老虎机：只露一行，脚本控制上下滚动；放在片名下方当“题词” -->
-      <p class="hero-roller" aria-hidden="true">
-        <span class="roller-view" id="rollerView">
-          <i>我本是男儿郎</i>
-          <i>我本是女娇娥</i>
-          <i>说好了一辈子</i>
-          <i>差一年一个月一天一个时辰</i>
-          <i>不疯魔，不成活</i>
-        </span>
-      </p>
-
       <!-- #filmmeta 会被 common.js 用 data.js 里的片名与简介覆盖 -->
       <p class="hero-meta"><span id="filmmeta">1993 · 陈凯歌 · 171 分钟</span></p>
       <p class="hero-award">Palme d’Or · 戛纳金棕榈奖</p>
 
       <div class="hero-actions">
-        <a class="btn solid" href="#columns">Explore 五个专题</a>
-        <a class="btn ghost" href="#boardSec">话题榜 Board</a>
+        <a class="btn solid" href="#columns">Explore</a>
+        <a class="btn ghost" href="#boardSec">话题榜</a>
       </div>
     </div>
   </div>
@@ -96,213 +135,143 @@
   <!-- 行程：给幕布留出“从小到大”的滚动距离 -->
   <div class="hero-spacer" aria-hidden="true"></div>
 
-  <!-- 幕布散尽后的说明面板：半透明墨黑压在视频上 -->
-  <div class="hero-note">
-    <p class="note-quote">说好了一辈子，差一年、一个月、一天、一个时辰，都不算一辈子。</p>
-    <p class="note-text">本站把一部电影拆成剧情、人物、配乐、画面、台词五个专题，再留一片话题榜给自由讨论。</p>
-    <p class="note-src">台词引自影片《霸王别姬》（1993）；页面图片与视频仅作课程演示，版权归原作者所有。</p>
-  </div>
+  <div class="hero-hold" aria-hidden="true"></div>
 </section>
 
-<!-- ======================================================================
-     专题栏：五张圆角卡片堆叠滚动
-     每张卡 position:sticky 吸顶停住；后一张盖上来时，脚本把前一张
-     缩到 0.94 并压暗，形成层次。卡内左侧是“屏幕”面板，里面跑该专栏
-     专属的纯 CSS 动效（幕表 / 追光 / 唱盘 / 取景框 / 字幕条）。
-     剧照缺失时用 onerror 退回站内已有的图片，保证页面不塌。
-     ====================================================================== -->
+<!-- 专题卡片按顺序堆叠，窗口播放由 javascript/columns/playback.js 管理。 -->
 <section class="stack" id="columns">
 
-  <!-- 区块标题：小标 + 大标题 + 一句说明；.reveal 由脚本在进入视口时加 .in -->
   <header class="stack-head">
-    <p class="kicker"><i class="dot"></i>COLUMNS · 专题栏</p>
-    <h2 class="sec-title reveal">把一部电影，拆成五个入口</h2>
-    <p class="sec-sub">Five doors into one film. 你对哪一面感兴趣，就从哪一面进去。</p>
+    <h2 class="kicker"><i class="dot"></i>Columns</h2>
   </header>
 
   <!-- 五张卡片：--i 决定吸顶位置与层级，脚本据此计算堆叠进度 -->
   <ol class="stack-list" id="stackList">
 
-    <!-- 剧情：卡内动效是“四幕幕表” -->
+    <!-- 剧情 -->
     <li class="stack-item" style="--i:0">
-      <article class="card" data-section="剧情">
+      <article class="card" data-section-id="plot">
         <img class="card-bg" src="images/still-plot.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/bts.jpg'">
         <div class="card-shade" aria-hidden="true"></div>
 
         <div class="card-art" aria-hidden="true">
-          <div class="art art--plot">
-            <!-- 四幕环：一圈进度环 + 四个刻度，中心淡入当前幕的名字 -->
-            <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
-              <circle class="dial-track" cx="100" cy="100" r="80"/>
-              <circle class="dial-prog" cx="100" cy="100" r="80" pathLength="360"/>
-              <line class="tick" x1="100" y1="12" x2="100" y2="28"/>
-              <line class="tick" x1="172" y1="100" x2="188" y2="100"/>
-              <line class="tick" x1="100" y1="172" x2="100" y2="188"/>
-              <line class="tick" x1="12" y1="100" x2="28" y2="100"/>
-            </svg>
-            <span class="acts"><b>ACT I</b><b>ACT II</b><b>ACT III</b><b>ACT IV</b></span>
-          </div>
-          <p class="art-cap">ACT I — IV · 幕表</p>
+          <div class="art motion"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"></svg></div>
         </div>
 
         <div class="card-body">
-          <span class="chip">PLOT</span>
-          <h3 class="card-name">剧情</h3>
-          <p class="card-line">“我本是男儿郎，又不是女娇娥。”</p>
-          <p class="card-text">半个世纪，戏班三起三落。小豆子学戏、改口、成角，戏台上的从一而终，戏台下的身不由己。</p>
-          <a class="card-go" href="pages/columns/plot.html">进入剧情专栏<i>→</i></a>
+          <span class="card-name-en" lang="en">Plot</span>
+          <h3 class="card-name" id="column-plot">剧情</h3>
+          <a class="section-link" href="pages/columns/plot.html" aria-label="进入剧情专题">进入专题<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10H17M11 4L17 10 11 16"/></svg></a>
+          <ul class="card-articles" role="list" aria-labelledby="column-plot">
+            <li class="no-articles">暂未收录</li>
+          </ul>
         </div>
       </article>
     </li>
 
-    <!-- 人物：卡内动效是“两束追光” -->
+    <!-- 人物 -->
     <li class="stack-item" style="--i:1">
-      <article class="card" data-section="人物">
+      <article class="card" data-section-id="role">
         <img class="card-bg" src="images/still-role.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/poster.jpg'">
         <div class="card-shade" aria-hidden="true"></div>
 
         <div class="card-art" aria-hidden="true">
-          <div class="art art--role">
-            <span class="beam beam-a"></span>
-            <span class="beam beam-b"></span>
-            <span class="fig fig-a"></span>
-            <span class="fig fig-b"></span>
-          </div>
-          <p class="art-cap">CAST · 四个人物</p>
+          <div class="art motion"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"><g class="layer" style="--scene:upright" fill="url(#silver)" color="#eee"><use href="#woman" transform="translate(66 -5) rotate(-9 260 260)"/></g>
+<g class="layer" style="--scene:bow" fill="#adadad"><use href="#bowed" transform="rotate(-35 305 228)"/></g>
+<g class="layer" style="--scene:turn" fill="url(#ink)"><use href="#back"/></g></svg></div>
         </div>
 
         <div class="card-body">
-          <span class="chip">ROLE</span>
-          <h3 class="card-name">人物</h3>
-          <p class="card-line">“假霸王，真虞姬。”</p>
-          <p class="card-text">程蝶衣、段小楼、菊仙、袁四爷。同一出戏，四个人唱出了四种活法：有人入戏，有人清醒，有人只想活下去。</p>
-          <a class="card-go" href="pages/columns/role.html">进入人物专栏<i>→</i></a>
+          <span class="card-name-en" lang="en">Characters</span>
+          <h3 class="card-name" id="column-role">人物</h3>
+          <a class="section-link" href="pages/columns/role.html" aria-label="进入人物专题">进入专题<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10H17M11 4L17 10 11 16"/></svg></a>
+          <ul class="card-articles" role="list" aria-labelledby="column-role">
+            <li class="no-articles">暂未收录</li>
+          </ul>
         </div>
       </article>
     </li>
 
-    <!-- 配乐：卡内动效是“唱盘 + 声波条” -->
+    <!-- 配乐 -->
     <li class="stack-item" style="--i:2">
-      <article class="card" data-section="配乐">
+      <article class="card" data-section-id="music">
         <img class="card-bg" src="images/still-music.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/stage.jpg'">
         <div class="card-shade" aria-hidden="true"></div>
 
         <div class="card-art" aria-hidden="true">
-          <div class="art art--music">
-            <span class="disc"></span>
-            <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <p class="art-cap">SCORE · 京胡 × 弦乐</p>
+          <div class="art motion"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"></svg></div>
         </div>
 
         <div class="card-body">
-          <span class="chip">MUSIC</span>
-          <h3 class="card-name">配乐</h3>
-          <p class="card-line">京胡主题九次，从《启幕》到《落幕》。</p>
-          <p class="card-text">赵季平把京剧锣鼓、京胡和西方弦乐缝在一起。《思凡》三次出现，前两次唱错，第三次才唱对。</p>
-          <a class="card-go" href="pages/columns/music.html">进入配乐专栏<i>→</i></a>
+          <span class="card-name-en" lang="en">Music</span>
+          <h3 class="card-name" id="column-music">配乐</h3>
+          <a class="section-link" href="pages/columns/music.html" aria-label="进入配乐专题">进入专题<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10H17M11 4L17 10 11 16"/></svg></a>
+          <ul class="card-articles" role="list" aria-labelledby="column-music">
+            <li class="no-articles">暂未收录</li>
+          </ul>
         </div>
       </article>
     </li>
 
-    <!-- 画面：卡内动效是“取景框 + 光圈” -->
+    <!-- 画面 -->
     <li class="stack-item" style="--i:3">
-      <article class="card" data-section="image">
+      <article class="card" data-section-id="image">
         <img class="card-bg" src="images/still-image.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/stage.jpg'">
         <div class="card-shade" aria-hidden="true"></div>
 
         <div class="card-art" aria-hidden="true">
-          <div class="art art--image">
-            <span class="corner c1"></span><span class="corner c2"></span>
-            <span class="corner c3"></span><span class="corner c4"></span>
-            <span class="iris"></span>
-            <span class="focus"></span>
-            <span class="rec"><i></i>REC</span>
-          </div>
-          <p class="art-cap">FRAME · 暖光与冷光</p>
+          <div class="art motion"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"></svg></div>
         </div>
 
         <div class="card-body">
-          <span class="chip">IMAGE</span>
-          <h3 class="card-name">画面</h3>
-          <p class="card-line">“暖色光的运用主要集中在展现人物关系上。”</p>
-          <p class="card-text">开场是灰暗空间里的一束惨白。戏台是暖的，时代是冷的，镜头替人物说了没说出口的话。</p>
-          <a class="card-go" href="pages/columns/image.html">进入画面专栏<i>→</i></a>
+          <span class="card-name-en" lang="en">Visuals</span>
+          <h3 class="card-name" id="column-image">画面</h3>
+          <a class="section-link" href="pages/columns/image.html" aria-label="进入画面专题">进入专题<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10H17M11 4L17 10 11 16"/></svg></a>
+          <ul class="card-articles" role="list" aria-labelledby="column-image">
+            <li class="no-articles">暂未收录</li>
+          </ul>
         </div>
       </article>
     </li>
 
-    <!-- 台词：卡内动效是“字幕条逐行出现” -->
+    <!-- 台词 -->
     <li class="stack-item" style="--i:4">
-      <article class="card" data-section="line">
+      <article class="card" data-section-id="line">
         <img class="card-bg" src="images/still-line.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/poster.jpg'">
         <div class="card-shade" aria-hidden="true"></div>
 
         <div class="card-art" aria-hidden="true">
-          <div class="art art--line">
-            <span class="quo">“</span>
-            <div class="subs">
-              <i></i><i></i><i></i>
-              <span class="cursor"></span>
-            </div>
-          </div>
-          <p class="art-cap">SUBTITLE · 字幕</p>
+          <div class="art motion"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"></svg></div>
         </div>
 
         <div class="card-body">
-          <span class="chip">LINE</span>
-          <h3 class="card-name">台词</h3>
-          <p class="card-line">“不疯魔，不成活。”</p>
-          <p class="card-text">唱戏得疯魔，不假；可要是活着也疯魔，在这人世上、在这凡人堆里，可怎么活呀。台词是这部电影的骨头。</p>
-          <a class="card-go" href="pages/columns/line.html">进入台词专栏<i>→</i></a>
+          <span class="card-name-en" lang="en">Dialogue</span>
+          <h3 class="card-name" id="column-line">台词</h3>
+          <a class="section-link" href="pages/columns/line.html" aria-label="进入台词专题">进入专题<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10H17M11 4L17 10 11 16"/></svg></a>
+          <ul class="card-articles" role="list" aria-labelledby="column-line">
+            <li class="no-articles">暂未收录</li>
+          </ul>
         </div>
       </article>
     </li>
   </ol>
 </section>
 
-<!-- ======================================================================
-     话题榜：圆角条目
-     列表由 common.js 的 initCatalog 渲染（.bar 里已含序号 .rk、板块标签 .tag、
-     热度条 .heat、讨论条数 .cnt、收藏按钮 .fav）；本页脚本只做四件事：
-     给每行补一段摘要、按板块筛选（JS 下拉菜单）、按最新/最热排序、逐行入场。
-     ====================================================================== -->
 <section class="board-sec" id="boardSec">
   <header class="board-head">
     <div class="board-head-l">
-      <p class="kicker"><i class="dot"></i>OPEN DISCUSSION · 自由交流</p>
-      <h2 class="sec-title reveal">话题榜 <em>Board</em></h2>
-      <p class="sec-sub">不依附任何一篇文章的泛谈。热度按讨论条数计算；收藏只保存在你的浏览器里。</p>
-    </div>
-
-    <div class="board-head-r">
-      <!-- JS 下拉菜单：按板块筛选（药丸形触发器 + 圆角菜单面板） -->
-      <div class="menu" id="secMenu">
-        <button class="menu-btn" type="button" id="secBtn" aria-haspopup="true" aria-expanded="false">
-          <span id="secLabel">全部板块</span><i aria-hidden="true">▾</i>
-        </button>
-        <ul class="menu-list" id="secList" role="menu" hidden></ul>
-      </div>
-      <!-- 分段药丸：排序方式 -->
-      <div class="seg" id="sortSeg" role="group" aria-label="排序方式">
-        <button type="button" data-sort="new" class="is-on">最新</button>
-        <button type="button" data-sort="hot">最热</button>
-      </div>
+      <h2 class="sec-title reveal">话题榜</h2>
+      <p class="sec-sub">不依附任何一篇文章的泛谈。</p>
     </div>
   </header>
-
-  <!-- 话题列表：common.js 会往这里渲染 .bar -->
   <div class="board" id="board"></div>
-
-  <!-- 榜单底部：发起按钮 + 统计说明（条数、当前板块、排序方式由脚本写入） -->
   <div class="board-foot">
     <a class="btn solid" href="pages/discuss/new-topic.html">发起一个话题</a>
-    <p class="board-note" id="boardNote"></p>
   </div>
 </section>
 
@@ -313,18 +282,14 @@
   <p class="cat-foot-meta">YING ZANG YING FU · 影脏影腑 · 电影专题博客与交流社区</p>
 </footer>
 
-<!-- 首屏视频的暂停/播放按钮：只在首屏范围内显示 -->
-<button class="hero-toggle" id="heroToggle" type="button" aria-label="暂停背景视频" aria-pressed="false">
-  <span class="ico-pause" aria-hidden="true"></span>
-</button>
-
-<!-- 脚本加载顺序不能颠倒：
-       1. data.js    提供影片信息与话题数据（window.YZ）
-       2. common.js  渲染顶栏、收藏状态与话题榜的 .bar 结构，并写 #filmtitle / #filmmeta
-       3. catalog.js 在 common.js 渲染好的 DOM 上做增补：拆片名、幕布、轮播、堆叠、筛选排序
-     catalog.js 必须最后加载，否则它拿不到 common.js 渲染出来的榜单行。 -->
-<script src="javascript/data.js"></script>
-<script src="javascript/common.js"></script>
-<script src="javascript/catalog.js?v=6"></script>
+<script src="javascript/data.js?v=articles-1"></script>
+<script src="javascript/common.js?v=catalog-9"></script>
+<script src="javascript/paper.js"></script>
+<script src="javascript/catalog.js?v=10"></script>
+<script src="javascript/columns/plot.js"></script>
+<script src="javascript/columns/music.js"></script>
+<script src="javascript/columns/image.js"></script>
+<script src="javascript/columns/line.js"></script>
+<script src="javascript/columns/playback.js"></script>
 </body>
 </html>
