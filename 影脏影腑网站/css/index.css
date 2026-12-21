@@ -73,7 +73,7 @@ body.home{
   line-height: 0;
   text-decoration: none;
 }
-.logo svg{ display: block; width: 100%; height: auto; }
+.logo img{ display: block; width: 100%; height: auto; }
 .logo:hover{ text-decoration: none; }
 .logo:focus-visible{ outline: 1px solid var(--search-rule-strong); outline-offset: 6px; }
 
@@ -179,7 +179,7 @@ body.home{
 .search:focus-within .perf{ opacity: .85; }
 .search:focus-within .corner{ opacity: .55; }
 
-/* 提交键：保留原来的 go 字，不用图标替代。 */
+/* 提交键：相机快门。 */
 .submit{
   display: grid;
   place-items: center;
@@ -215,21 +215,37 @@ body.home{
   width: 0;
   height: 1px;
   background: var(--search-rule-strong);
-  transition: width 700ms ease-out;
+  transition: width 290ms ease-out;
 }
 body.cut .bar{ width: 100%; }
 
-/* 切镜：一帧白闪，像剪辑点。 */
-.cut-flash{
-  position: fixed;
-  inset: 0;
-  z-index: 9;
-  pointer-events: none;
-  background: var(--search-paper);
-  opacity: 0;
-  transition: opacity 120ms linear;
+/* 取景框对焦、镜头收光，再短促曝光。 */
+.focus-frame,.cut-flash{position:fixed;pointer-events:none;z-index:1001;opacity:0}
+.focus-frame{inset:14vh 12vw;color:#fff9eb}
+.focus-frame i{position:absolute;width:clamp(22px,3vw,48px);aspect-ratio:1;border:solid;border-width:2px 0 0 2px}
+.focus-frame i:nth-child(2){right:0;transform:rotate(90deg)}
+.focus-frame i:nth-child(3){bottom:0;right:0;transform:rotate(180deg)}
+.focus-frame i:nth-child(4){bottom:0;transform:rotate(270deg)}
+.cut-flash{inset:0;background:radial-gradient(ellipse,#fff 20%,#fff9edcc)}
+@media (prefers-reduced-motion:no-preference){
+  .cut .focus-frame{animation:focus-lock 340ms both}
+  .cut .submit circle:first-of-type{transform-origin:14px 12px;animation:iris 310ms both}
+  .cut .cut-flash{animation:shutter 355ms linear both}
+  @keyframes focus-lock{
+    0%{opacity:0;transform:scale(1.28)}
+    52%{opacity:.85;transform:scale(.98)}
+    72%{opacity:1;transform:scale(1)}
+    100%{opacity:0;transform:scale(.96)}
+  }
+  @keyframes iris{65%{transform:scale(1.14)}90%{transform:scale(.15)}}
+  @keyframes shutter{
+    0%,60%{opacity:0;background-color:transparent}
+    79%{opacity:.32;background:#000}
+    80%{opacity:0;background:radial-gradient(ellipse,#fff 20%,#fff9edcc)}
+    94%{opacity:.86}
+    100%{opacity:.62}
+  }
 }
-body.cut .cut-flash{ opacity: .55; transition: opacity 60ms linear; }
 
 /* 未收录提示：接在搜索框正下方，不覆盖画面。 */
 .searchmsg{

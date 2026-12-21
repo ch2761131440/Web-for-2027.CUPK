@@ -11,6 +11,33 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/catalog.css?v=10">
 <link rel="stylesheet" href="css/columns.css">
+<!-- 只在首页快门触发的首次到达时承接白场。 -->
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    html.camera-arrival::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      pointer-events: none;
+      background: white;
+      animation: develop 155ms ease-out both;
+    }
+    @keyframes develop { from { opacity: .62; } to { opacity: 0; } }
+  }
+</style>
+<script>
+  try {
+    var shotAt = Number(sessionStorage.getItem("yz:cameraCut"));
+    sessionStorage.removeItem("yz:cameraCut");
+    if (Date.now() - shotAt < 5000) {
+      document.documentElement.classList.add("camera-arrival");
+      window.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () { document.documentElement.classList.remove("camera-arrival"); }, 500);
+      });
+    }
+  } catch (e) {}
+</script>
 </head>
 <body data-page="catalog" class="catalog">
 
