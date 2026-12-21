@@ -30,12 +30,26 @@
   }
 
   function playCut(onComplete) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onComplete();
+      return;
+    }
+    var flash = document.querySelector(".cut-flash");
+    function finish() {
+      clearTimeout(fallback);
+      flash.removeEventListener("animationend", finish);
+      try { sessionStorage.setItem("yz:cameraCut", String(Date.now())); } catch (e) {}
+      onComplete();
+    }
+    var fallback = setTimeout(finish, 600);
+    flash.addEventListener("animationend", finish);
     document.body.classList.add("cut");
-    window.setTimeout(function () {
-      document.body.classList.remove("cut");
-    }, 150);
-    window.setTimeout(onComplete, 260);
   }
+
+  window.addEventListener("pageshow", function () {
+    submitting = false;
+    document.body.classList.remove("cut");
+  });
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -52,7 +66,6 @@
     message.textContent = "";
     submitting = true;
     playCut(function () {
-      submitting = false;
       window.location.href = film.catalogPath;
     });
   });
