@@ -1,0 +1,20 @@
+@charset "utf-8";
+@import url("masthead.css");
+/* 专栏和文章阅读页共用。字体文件取自现有目录，避免联网。 */
+@font-face{font-family:ColumnSong;src:url("../../fonts/SourceHanSerifSC-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:ColumnSong;src:url("../../fonts/SourceHanSerifSC-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+/* 将页面颜色限定在专栏的 body，不把样式传给目录的同名元素。 */
+.feature-site{
+  --black:#0d0b0a;--ivory:#f6f1e7;--light:#ece4d4;--muted:#b9b1a2;
+  --fine:rgba(236,228,212,.18);--red:#b4261c;
+  --song:ColumnSong,"Songti SC",SimSun,"Noto Serif CJK SC",serif;
+  --latin:Georgia,"Times New Roman",serif;
+  margin:0;background:var(--black);color:var(--ivory);
+  font:400 16px/1.75 var(--song);text-align:left;
+}
+.feature-site :where(h1,h2,h3,p,figure){margin:0}
+.feature-site :is(img,svg){display:block}
+.feature-site [hidden]{display:none!important}
+.feature-site a:hover{text-decoration:none}
+.feature-site :focus-visible{outline:2px solid currentColor;outline-offset:5px}
+.feature-site :is(a,button){-webkit-tap-highlight-color:transparent;touch-action:manipulation}

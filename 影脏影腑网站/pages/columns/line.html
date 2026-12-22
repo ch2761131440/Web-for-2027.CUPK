@@ -1,30 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<base href="../../">
-<link rel="icon" href="images/logo.png">
-<title>台词专栏 · 影脏影腑</title>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/columns/line.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 保持从站点根目录解析本地资源，可直接离线打开。 -->
+  <base href="../../">
+  <title>台词专栏 · 霸王别姬 · 影脏影腑</title>
+  <link rel="icon" href="images/logo.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/columns/scene.css">
+  <link rel="stylesheet" href="css/columns/line.css">
 </head>
-<body data-page="column" data-column="台词">
-<header class="topbar">
-  <a class="back" href="catalog.html">← 返回</a>
-  <span class="pagename">台词</span>
-  <nav class="topnav" aria-label="全站导航">
-    <a href="index.html">首页</a>
-    <a href="pages/account/personal.html">个人</a>
-  </nav>
-</header>
-
-<!-- 专栏页：本版只保留栏头，文章由组员分工后另起页面 -->
-<main class="columnmain">
-  <h1>台词专栏</h1>
-</main>
-
-<script src="javascript/data.js"></script>
-<script src="javascript/common.js"></script>
+<body id="top" class="feature-site" data-page="column" data-column="台词" data-section="line">
+  <header class="topbar">
+    <div class="mast-actions">
+      <a class="back" href="catalog.html#columns" aria-label="返回《霸王别姬》专题区" title="返回《霸王别姬》专题区">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span>
+      </a>
+      <button type="button" id="openContents" class="contents-key" aria-label="打开目录" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
+      </button>
+    </div>
+    <h1 class="column-title" id="columnTitle"><a href="catalog.html#columns" title="返回《霸王别姬》影片目录">台词专栏</a></h1>
+    <nav class="topnav" aria-label="全站导航">
+      <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
+      <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
+    </nav>
+    <span class="scrollbar" id="scrollbar" aria-hidden="true"></span>
+  </header>
+  <dialog id="contents" aria-label="目录导航">
+    <button type="button" class="contents-key" aria-label="关闭目录" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>收起</span>
+    </button>
+    <nav aria-label="影片与专栏">
+      <a href="catalog.html#hero">影片介绍</a>
+      <a href="catalog.html#columns">五个专题</a>
+      <div class="contents-list">
+        <a href="pages/columns/plot.html">剧情</a>
+        <a href="pages/columns/role.html">人物</a>
+        <a href="pages/columns/music.html">配乐</a>
+        <a href="pages/columns/image.html">画面</a>
+        <a href="pages/columns/line.html" aria-current="page">台词</a>
+      </div>
+      <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
+    </nav>
+  </dialog>
+  <main class="columnmain">
+    <!-- 追光浮尘与帖子独立，显影不跳转。 -->
+    <section id="stage" aria-labelledby="columnTitle">
+      <canvas tabindex="0" id="view" aria-label="追光下的浮尘" aria-describedby="help"></canvas>
+      <p id="help" class="sr">浮尘飘进光束时自动展示台词，悬停圈选一粒浮尘。用方向键选择台词，按回车让浮尘汇聚成剧照，点击画面或按 Esc 返回。触屏点一次读台词，再点一次显影。</p>
+      <p id="current" aria-live="polite" class="sr"></p>
+      <p id="initial" class="sr">正在准备台词画面</p>
+      <noscript>请启用 JavaScript 查看台词互动。</noscript>
+    </section>
+    <!-- 每栏三篇精选，两篇普通图文。 -->
+    <div class="shelf" id="shelf">
+      <section class="featured" aria-labelledby="featuredTitle">
+        <h2 class="section-heading" id="featuredTitle"><span>精选帖子</span></h2>
+        <div class="reel" role="region" aria-roledescription="轮播" aria-label="精选文章">
+          <button type="button" class="turn turn-prev" aria-label="上一张" aria-controls="featuredGrid">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg>
+          </button>
+          <div class="reel-view">
+            <div id="featuredGrid" class="reel-track"></div>
+          </div>
+          <button type="button" class="turn turn-next" aria-label="下一张" aria-controls="featuredGrid">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5"/></svg>
+          </button>
+          <span class="reel-status" aria-live="polite" aria-atomic="true"></span>
+        </div>
+      </section>
+      <!-- 扩展区采用普通图文列表，和精选互斥。 -->
+      <section class="explore" id="explore" aria-labelledby="moreTitle">
+        <div class="more-head"><h2 id="moreTitle">探索更多</h2></div>
+        <div id="moreList"></div>
+      </section>
+      <noscript>请开启 JavaScript 查看本栏文章。</noscript>
+      <p id="empty" class="no-content" hidden>本专栏暂未收录帖子。</p>
+      <footer class="shelf-foot"><span>霸王别姬　/　台词专栏</span><a href="pages/columns/line.html#top" id="up">回到顶部 ↑</a></footer>
+    </div>
+  </main>
+  <!-- 专栏清单先于公共入口载入。 -->
+  <script src="javascript/data.js"></script>
+  <script src="javascript/columns/registry.js"></script>
+  <script src="javascript/common.js"></script>
+  <script src="javascript/columns/masthead.js"></script>
+  <script src="javascript/columns/shelf.js"></script>
+  <script src="javascript/columns/unfold.js"></script>
+  <script src="javascript/columns/dialogue-frames-1.js"></script>
+  <script src="javascript/columns/dialogue-frames-2.js"></script>
+  <script src="javascript/columns/dialogue.js"></script>
 </body>
 </html>

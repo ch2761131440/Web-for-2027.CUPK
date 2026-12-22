@@ -1,21 +1,29 @@
 @charset "utf-8";
-/* 专栏页（画面）：只保留栏头，正文文章由组员分工后填写 */
+/* 画面专栏的裁切参数独立保留，换实拍素材时按人脸位置调整。 */
+/* 正文、导航与交互统一见 scene.css 和 shelf.css。 */
+@import url("shelf.css");
+@import url("stage.css");
+body[data-section="image"] {
+  --face-x: 59.9%;
+  --cast-width: 119%;
+  --mobile-width: 192%;
+  --prop-inset: -6.7%;
+  --narrow-inset: -15%;
+  --backdrop-opacity: 0.65;
+  --backdrop-y: 74.875%;
+  --photo-focus: 50% 45%;
+}
 
-.columnmain{
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: 64px 28px 100px;
+/* 原图按 880 单位标定。每个遮罩只绘制自己的人物，后排肩线延伸到前排下方。 */
+body[data-section="image"] .person:nth-child(1){
+  --cut-left:222;--cut-width:328;
+  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='222 0 328 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M232 300 L265 244 L284 222 Q286 203 301 193 Q311 170 354 161 L367 157 L358 141 Q330 132 336 92 Q336 65 370 52 L378 52 Q392 43 405 44 Q432 43 448 76 Q457 91 448 131 Q467 135 473 151 L492 154 Q536 167 543 300 Z'/></svg>");
 }
-.columnmain h1{
-  margin: 0;
-  padding: 0 0 16px;
-  border-bottom: 1px solid var(--line);
-  font-family: var(--serif);
-  font-size: 54px;
-  line-height: 1.2;
-  font-weight: 700;
+body[data-section="image"] .person:nth-child(2){
+  --cut-left:525;--cut-width:273;
+  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='525 0 273 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M573 166 L600 158 L612 138 L616 136 Q599 116 607 83 L605 77 Q609 59 633 46 Q646 30 663 35 Q694 24 697 53 Q721 59 718 87 L719 100 L709 119 Q702 144 682 158 L700 182 Q747 194 755 220 L787 300  L534 300 L569 177 Z'/></svg>");
 }
-@media (max-width: 720px){
-  .columnmain{ padding: 40px 18px 80px; }
-  .columnmain h1{ font-size: 36px; }
+body[data-section="image"] .person:nth-child(3){
+  --cut-left:358;--cut-width:350;
+  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='358 0 350 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M492 154 L490 150 Q475 154 467 127 Q463 114 471 114 Q458 65 493 38 Q531 14 568 44 Q597 62 585 107 Q597 102 592 129 Q587 147 577 145 L573 166 L573 177 Q642 199 663 221 Q690 242 698 300 L367 300 Q380 247 395 225 Q414 198 492 174 L492 154 Z'/></svg>");
 }

@@ -1,0 +1,80 @@
+/* 只给两幅专栏首屏加载字形，含原有站点字体中缺少的「兮」「妾」等字。 */
+@font-face{
+  font-family:SceneSerif;src:url("fonts/Regular.woff2") format("woff2");
+  font-weight:400;font-display:swap;
+}
+@font-face{
+  font-family:SceneSerif;src:url("fonts/Bold.woff2") format("woff2");
+  font-weight:700;font-display:swap;
+}
+/* 五栏首屏在下沿预留半圆。内容较高时，允许自然滚动到引导位置。 */
+.columnmain{
+  --gutter:38px;
+  --window:calc(100vh - var(--mast-height));
+  --scene-height:calc(var(--window) - var(--gutter));
+}
+@supports (height:100svh){
+  .columnmain{--window:calc(100svh - var(--mast-height))}
+}
+.columnmain > .shelf{padding-top:var(--gutter);scroll-margin-top:var(--mast-height)}
+.chapter-scene,.role-scene{
+  --title-font:SceneSerif,var(--song);
+  --motion:cubic-bezier(.18,.77,.22,1);
+  --stage:max(500px,var(--scene-height));
+  --fade-out:linear-gradient(#000 59%,#000d 71%,#0006 84%,transparent 99%);
+  position:relative;overflow:hidden;isolation:isolate;
+  font-family:var(--title-font);
+  background:linear-gradient(#050404 58%,var(--black) 98%);
+}
+@media(max-width:840px){
+  .chapter-scene,.role-scene{--stage:max(595px,var(--scene-height))}
+}
+@media(max-width:680px){
+  .columnmain{--gutter:33px}
+}
+@media(prefers-reduced-motion:reduce){
+  :is(.chapter-scene,.role-scene) *,
+  :is(.chapter-scene,.role-scene) ::before,
+  :is(.chapter-scene,.role-scene)::before{
+    transition:none!important;animation:none!important
+  }
+}
+
+/* 原标题的两根红线向内合成底部的半轮红日。标题盒始终占原有高度。 */
+#featuredTitle{
+  --gap-x:clamp(17px,2vw,33px);
+  --radius:clamp(24px,2.15vw,33px);
+  --rise:var(--radius);
+  --bend:calc(100% - 100% * var(--flat));
+  --line-length:clamp(45px,6.2vw,110px);
+  --flat:1;--part:1;--ink-in:1;
+  position:relative;width:max-content;margin-inline:auto;
+}
+#featuredTitle::before,#featuredTitle::after{
+  position:absolute;
+  width:calc(var(--radius) + (var(--line-length) - var(--radius)) * var(--flat));
+  height:calc(var(--rise) + (2px - var(--rise)) * var(--flat));
+  bottom:calc(100% - (.75em + 1px) * var(--flat));
+  background:color-mix(in srgb,#bd271c, var(--accent) calc(100% * var(--flat)));
+  pointer-events:none;
+}
+#featuredTitle::before{
+  right:calc(50% - .5px + (50% + var(--gap-x)) * var(--part));
+  border-radius:var(--bend) 0 0 0;
+}
+#featuredTitle::after{
+  left:calc(50% - .5px + (50% + var(--gap-x)) * var(--part));
+  border-radius:0 var(--bend) 0 0;
+}
+#featuredTitle span{
+  color:rgba(246,241,231,var(--ink-in));
+  transform:scale(calc(.58 + .42 * var(--part)));
+}
+#featuredTitle i{
+  position:absolute;top:calc(-.5 * var(--rise));left:50%;z-index:1;
+  width:11px;height:11px;box-sizing:border-box;
+  border:solid #fff4dd;border-width:0 1.5px 1.5px 0;
+  transform:translate(-50%,-50%) rotate(45deg);
+  opacity:max(0,calc(1 - 3 * var(--flat)));pointer-events:none
+}
+@media(max-width:680px){#featuredTitle{--gap-x:14px}}
