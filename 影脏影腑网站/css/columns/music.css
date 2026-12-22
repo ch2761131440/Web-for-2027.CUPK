@@ -1,25 +1,55 @@
 @charset "utf-8";
-/* 配乐专栏的裁切参数独立保留，换实拍素材时按人脸位置调整。 */
-/* 正文、导航与交互统一见 scene.css 和 shelf.css。 */
 @import url("shelf.css");
 @import url("stage.css");
-body[data-section="music"] {
-  --face-x: 61.1%;
-  --cast-width: 130%;
-  --mobile-width: 215%;
-  --prop-inset: -5%;
-  --narrow-inset: -11%;
-  --backdrop-opacity: 0.7;
-  --backdrop-y: 50.0%;
-  --photo-focus: 50% 50%;
+@font-face{font-family:RecordSong;src:url("fonts/Records-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:RecordSong;src:url("fonts/Records-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+/* 首屏高度扣除统一顶栏和下沿的精选引导。 */
+#stage{position:relative;isolation:isolate;background:#090807;height:var(--scene-height);min-height:496px;overflow:hidden}
+@media(max-width:784px){#stage{min-height:553px}}
+#stage+.shelf{--photo-focus:50% 50%;padding-bottom:100px}
+#reader{position:fixed;inset:0 0 calc(59px + env(safe-area-inset-bottom));z-index:80;background:#0d0b0a}
+#reader iframe{display:block;width:100%;height:100%;border:0}
+html.music-reading{overflow:hidden}
+#view,#hits{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hits{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#hits>*{pointer-events:none;position:absolute;display:block;box-sizing:border-box;color:transparent;background:transparent;appearance:none;cursor:pointer;margin:0;border:0;padding:0;outline:none}
+#hits [role=slider],#hits [data-key^=t]{touch-action:pan-y}
+#hits [role=slider]{cursor:ew-resize}
+#hits>*:focus-visible{outline:1.5px solid #f6d59e;outline-offset:-3px}
+#loading{position:absolute;inset:0;display:grid;place-content:center;background:#080706;letter-spacing:5px;color:#ddc395}
+#library{width:min(94vw,570px);padding:26px 30px;border:1px solid #624936;background:#130f0d;color:var(--ivory);font:inherit;max-height:90svh;overflow:auto}
+#library::backdrop{background:#000b;backdrop-filter:blur(5px)}
+#library p{color:#b7aa98;font-size:14px;margin:12px 0 20px}
+#library h2{font-size:23px;letter-spacing:.12em}
+#library button,#mini button{cursor:pointer;border:0;color:inherit;background:none;font:inherit;padding:7px 0}
+#library button:hover,#mini button:hover{color:#efc78b}
+#library #close{float:right;font-size:22px;line-height:1;padding:6px 8px}
+#library #reset{margin-top:12px;color:#dfbf91;font-size:14px}
+#library .item{display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid #f9dfb825;padding:9px 0;gap:10px}
+#library .pick{color:#d8b884;font-size:14px}
+#library .tune{text-align:left;min-width:0;letter-spacing:.075em}
+#library .tune small{display:block;color:#baa997;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px;letter-spacing:0}
+#library #msg{font:13px Arial,sans-serif;color:#ffaf88}
+#mini{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;gap:19px;justify-content:center;padding:10px 4% calc(10px + env(safe-area-inset-bottom));background:#100d0bf7;border-top:1px solid #c996602b;z-index:90;font-size:15px}
+#mini input{accent-color:#bd372a;width:min(40vw,520px);cursor:pointer;min-width:38px;flex-shrink:1}
+#mini #mini-play{background:#b73125;border-radius:50%;width:38px;height:38px;line-height:20px;flex:none;font-family:Arial,sans-serif}
+#mini button{white-space:nowrap;min-width:32px}
+#mini-time{font:14px var(--latin);color:#dfc395}
+#notice{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);background:#130d09e8;border:1px solid #e1b9746b;padding:8px 18px;z-index:98;text-align:center}
+@media(max-width:699px){
+ #mini{gap:8px;font-size:14px} #mini-time{display:none} #mini input{width:31vw}#library{padding:18px}
 }
+#library{background:#100e0c;margin:auto;overscroll-behavior:contain;max-height:94svh}
+#picks{max-height:min(51svh,480px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#65372f transparent;padding-right:10px}
+#filter{margin:0 0 16px;width:100%;border:1px solid #564235;background:#221b16;font:inherit;border-radius:3px;color:#fff0df;padding:10px 12px;outline-color:#b97b58}
+#library .item[hidden],#hits button[hidden]{display:none!important}
+#library .item[data-current=yes] .tune{color:#ff9173}
+#library .tune{font-family:RecordSong,var(--song)}
+#none{color:#beab96;padding:12px}
+#library p{line-height:1.65}
 
-/* 原图按 880 单位标定。每个遮罩只绘制自己的人物，后排肩线延伸到前排下方。 */
-body[data-section="music"] .person:nth-child(1){
-  --cut-left:255;--cut-width:387;
-  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='255 0 387 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M264 300 L303 221 Q321 189 395 166 Q412 159 418 132 L413 123 Q405 101 400 69 Q401 48 416 40 Q422 24 442 20 Q448 9 460 17 L477 18 Q486 10 500 23 Q521 24 526 53 Q545 65 526 106 L518 111 L517 130 Q520 136 500 161 L501 170 Q523 181 560 198 L581 216 L620 251 L633 300 Z'/></svg>");
-}
-body[data-section="music"] .person:nth-child(2){
-  --cut-left:472;--cut-width:352;
-  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='472 0 352 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M581 216 L601 209 L598 196 Q585 190 582 172 Q576 172 574 163 L568 151 Q544 112 572 75 Q607 46 651 69 Q678 78 676 122 Q681 139 670 158 L663 160 L663 180 Q684 188 693 203 Q783 218 800 272 L814 300  L480 300 Q508 232 581 216 Z'/></svg>");
-}
+#library .credits{font-size:13px;line-height:1.7;color:#bdb1a2;margin:0 0 17px}#library .credits li{margin:7px 0}#library .credits summary{cursor:pointer;color:#e3b886}#library .credits a{color:#f0ca90;text-decoration:underline}#library .credits[open]+#filter~#picks{max-height:23vh}#hits button{pointer-events:none!important}#hits button[role="slider"]{pointer-events:auto!important;touch-action:pan-y}#mini #jump{max-width:27vw;overflow:hidden;text-overflow:ellipsis}#hits button[data-key^="case"]:focus-visible{outline:none}
+@media(max-height:600px){#picks{max-height:39svh}#library p{margin:6px 0}#library{padding:12px}}
+
+#mini,#library{font-family:RecordSong,var(--song)}
+#mini #mini-play{padding:0;text-align:center}
+#library .credits{display:block;letter-spacing:normal}

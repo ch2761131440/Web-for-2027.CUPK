@@ -46,20 +46,11 @@
     </nav>
   </dialog>
   <main class="columnmain">
-    <!-- 第一屏的栏目导语与署名属于栏目自身，不充当帖子或网友发言。 -->
-    <section class="scene" aria-labelledby="sceneTitle">
-      <div class="portraits">
-        <div class="backdrop" aria-hidden="true"></div>
-        <div class="cast" role="img" aria-label="配乐专栏主题横幅">
-          <div class="person"><img width="2172" height="724" fetchpriority="high" src="images/columns/music.webp" alt=""></div>
-          <div class="person"><img width="2172" height="724" fetchpriority="high" src="images/columns/music.webp" alt=""></div>
-        </div>
-      </div>
-      <div class="scene-text">
-        <h2 id="sceneTitle">锣鼓声起</h2>
-        <p>一声锣响，演员亮相。唱腔歇了，谁还在替人物说话？循着京剧唱段、锣鼓点与电影配乐，听一出戏如何穿过半生。</p>
-        <div class="credits">作曲　赵季平　　京剧配唱　温如华</div>
-      </div>
+    <!-- 唱片集与页面导航、文章区分别布局。 -->
+    <section id="stage" aria-label="霸王别姬配乐专栏，46 首曲目与原创合成试听">
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="hits" role="group" aria-label="从七张唱片中选择配乐，点按播放"></div>
+    <div id="loading">霸王别姬　·　配乐<noscript>请使用启用 JavaScript 的浏览器打开</noscript></div>
     </section>
     <!-- 每栏三篇精选，两篇普通图文。 -->
     <div class="shelf" id="shelf">
@@ -88,6 +79,26 @@
       <footer class="shelf-foot"><span>霸王别姬　/　配乐专栏</span><a href="pages/columns/music.html#top" id="up">回到顶部 ↑</a></footer>
     </div>
   </main>
+  <section id="reader" aria-label="配乐文章" hidden></section>
+  <aside id="mini" aria-label="随身播放器" hidden>
+  <button id="jump" title="回到播放器"></button>
+  <input id="mini-seek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+  <span id="mini-time"></span><button id="mini-play" aria-label="播放">▶</button>
+  </aside>
+  <dialog id="library" aria-labelledby="libTitle">
+  <button id="close" aria-label="关闭">×</button><h2 id="libTitle">原声曲目 · 46</h2>
+  <p>悬停时封面向右滑出，点击进入播放。轻点空白处或按 Esc 返回。专栏精选 7 首，这里可检索全部 46 首。音频为原创合成小样，可换入本地音频，刷新后恢复。</p>
+  <details class="credits"><summary>封面与曲目来源</summary><p>本页选取七张图片作为曲目封面。曲序沿用小组曲表，曲名与署名按原曲展示。进度条显示当前音频的实际时长。</p>
+  <ul><li><a target="_blank" rel="noopener noreferrer" href="https://shop.rockmall.com.tw/product_view.php?id=56984">滚石唱片 · 电影原声带</a>　46 使用原声带专辑封面。曲目信息参考此版曲表。</li>
+  <li><a target="_blank" rel="noopener noreferrer" href="https://www.criterion.com/films/34098-farewell-my-concubine">The Criterion Collection</a>　17 采用电影版封面，14、19、34 使用电影剧照。</li>
+  <li><a target="_blank" rel="noopener noreferrer" href="https://filmmovement.com/product/farewell-my-concubine">Film Movement</a>　24 使用发行海报。</li>
+  <li><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=wJtE17n0VIg">滚石唱片 · 李宗盛《不懂》</a>　42 使用官方音乐视频缩略图。</li></ul>
+  <p>七张封面用于区分选曲，并非七个单独发行的实体版本。</p></details>
+  <input type="search" id="filter" placeholder="搜索曲名、曲序或创作者" aria-label="搜索曲名、曲序或创作者"><div id="none" hidden>没有匹配的曲目</div>
+  <div id="picks"></div><button id="reset">恢复全部小样</button><div id="msg" role="status"></div>
+  <input type="file" id="choose" hidden accept="audio/*">
+  </dialog>
+  <div id="notice" role="status" hidden></div>
   <!-- 专栏清单先于公共入口载入。 -->
   <script src="javascript/data.js"></script>
   <script src="javascript/columns/registry.js"></script>
@@ -95,5 +106,6 @@
   <script src="javascript/columns/masthead.js"></script>
   <script src="javascript/columns/shelf.js"></script>
   <script src="javascript/columns/unfold.js"></script>
+  <script src="javascript/columns/records.js"></script>
 </body>
 </html>

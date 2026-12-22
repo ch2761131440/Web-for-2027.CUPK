@@ -1,4 +1,4 @@
-# 影脏影腑 · v11 网站交接
+# 影脏影腑 · v12 网站交接
 
 完整解压，保留目录结构。从 [index.html](index.html) 搜索「霸王别姬」，或直接打开 [catalog.html](catalog.html)。网页可以离线浏览。点击文章的原文出处会访问外部网站。
 
@@ -14,23 +14,23 @@ python -m http.server 8000 --bind 127.0.0.1
 | --- | --- | --- |
 | [剧情](pages/columns/plot.html) | 十章，悬停或点选看梗概与剧照 | 3 篇精选，2 篇探索更多 |
 | [人物](pages/columns/role.html) | 五人群像，点选显示人物及原画 | 3 篇精选，2 篇探索更多 |
-| [配乐](pages/columns/music.html) | 保留 v10.1 的「锣鼓声起」 | 3 篇精选，2 篇探索更多 |
+| [配乐](pages/columns/music.html) | 唱片集，七张封面向右抽出，46 段合成试听 | 3 篇精选，2 篇探索更多 |
 | [画面](pages/columns/image.html) | 保留 v10.1 的「灯影里的戏台」 | 3 篇精选，2 篇探索更多 |
 | [台词](pages/columns/line.html) | 追光浮尘，84 句台词与 30 幅剧照 | 3 篇精选，2 篇探索更多 |
 
-本版保留精选卡片移出后红线残留的修复。配乐的「声入折扇」和试听音频仍在讨论，未纳入工程。台词配图沿用情境配图，部分台词共用相近镜头。
+本版保留精选卡片移出后红线残留的修复。台词配图沿用情境配图，部分台词共用相近镜头。
 
 ### 顶栏和精选帖子
 
 - 五个专栏和 25 篇正式文章共用 [masthead.css](css/columns/masthead.css) 和 [masthead.js](javascript/columns/masthead.js)。左侧为「返回」和「目录」，中央显示所属专栏名，右侧为首页和个人中心。窄屏收为图标。点击栏目名可进入影片目录。
 - 专栏的「返回」指向电影主页的 [五个专题](catalog.html#columns)。文章的「返回」按本篇的专栏和序号定位到原帖，即使直接打开文章也能使用。文章进度线由 [reader.js](javascript/columns/reader.js) 按正文长度计算，评论不计入进度。
-- 电影主页的背景音乐路径仍为占位，专栏和文章均未加入播放按钮。
-- 栏目名移到顶栏后，剧情、人物去掉原横标，台词去掉左上角的「台词」小章，保留说话人的落款。配乐与画面保留各自的主标题和导语。
+- 配乐专栏的播放器独立运行，电影主页的背景音乐路径保持原样。
+- 栏目名移到顶栏后，剧情、人物去掉原横标，台词去掉左上角的「台词」小章，保留说话人的落款。配乐首屏展示当前曲名，画面保留原有标题和导语。
 - 下滚时，首屏下沿的红色半圆展开为「精选帖子」与两侧横线，上滚时收拢。五栏共用 [stage.css](css/columns/stage.css) 和 [unfold.js](javascript/columns/unfold.js)。短屏先显示完整首屏内容，滚到交界处再展开。开启系统的「减少动态效果」后直接切换状态。
 
 ## 公共文章清单
 
-公共脚本中仅 [javascript/data.js](javascript/data.js) 的 `window.YZ.articles` 从空数组改为 25 条记录。保留 [common.js](javascript/common.js)、[catalog.js](javascript/catalog.js)、影片、话题、原模板及原有存储键。这里以第一篇剧情文章为例。
+v12 保留 v11 的公共文章清单，公共脚本没有新增改动。v11 合入时，仅 [javascript/data.js](javascript/data.js) 的 `window.YZ.articles` 从空数组改为 25 条记录。保留 [common.js](javascript/common.js)、[catalog.js](javascript/catalog.js)、影片、话题、原模板及原有存储键。这里以第一篇剧情文章为例。
 
 | 字段 | 实际值 | 用途 |
 | --- | --- | --- |
@@ -44,6 +44,22 @@ python -m http.server 8000 --bind 127.0.0.1
 - 专栏与正文按 `data.js` → `javascript/columns/registry.js` → `common.js` 的顺序加载。专栏清单为同一条记录补充 `slot`、`featured`、封面、摘要和原刊信息。原文日期用 `sourceDate`。后续换路径时同步更新两处清单与文章内的链接。
 - 文章评论区的 `data-page` 与收藏的 `data-fav-key` 共用 `article:fmc-plot-01` 这样的键。评论跳转带评论 ID，文章顶栏返回 `pages/columns/plot.html#slot-1`。原 `pages/columns/article.html` 是旧模板，不计入 25 篇。
 - 保留组员更新的首页、目录和目录动画。特别注意 `javascript/columns/line.js` 属于目录卡片。台词专栏自身使用 `dialogue.js`，两者不能相互覆盖。
+
+## 配乐操作与维护
+
+[唱片集](pages/columns/music.html) 沿用配乐 v3 的七张封面和 46 段合成试听。音频为约 12～16 秒的小样。曲名、创作者及封面用作选曲信息，完整说明见曲库中的「封面与曲目来源」。
+
+1. 悬停封面，当前封面水平向右滑出，另外六张不动。右侧随之显示曲名与介绍。移动端直接点按封面。
+2. 点击封面展开并播放。点按唱片或播放键可暂停、继续，拖动横线可定位进度。点击空白处或按 Esc 收回，播放继续。键盘可用 Tab 聚焦并按 Enter 选择。
+3. 下滚时底部出现随身播放器。点击曲名回到首屏，点击播放键切换暂停。开始试听后打开本栏帖子，可以在阅读、评论和收藏时继续听，点击文章顶栏「返回」回到原先的列表位置。从目录或个人中心单独进入文章时沿用原来的链接和返回定位。
+4. 在专栏按 `/` 打开曲库，按曲名、序号或创作者搜索。点击「换入音频」可临时试听本地文件，点击「恢复全部小样」或刷新页面即可还原。换入的文件只在浏览器中处理。
+
+### 文件对应关系
+
+- [records.js](javascript/columns/records.js) 管理绘制、选片和播放。七张封面按曲序 46、14、17、19、24、34、42 堆叠。首屏只预载这七张，曲库其余配图按需读取。悬停距离由 `layout()` 内的 `pullRight` 控制，`geometry()` 只在水平方向应用该位移。
+- [music.css](css/columns/music.css) 负责首屏、窄屏、曲库和随身播放器。封面中有三张直接复用站内剧照，其余四张在 `images/columns/records/`。字体和许可位于 `css/columns/fonts/Records-*`。
+- 音频位于 `music/records/01.mp3` 至 `46.mp3`。如替换为获授权的音源，请同步更新曲库文案、署名、资源说明和默认时长。播放时进度以实际音频时长为准。
+- [records-reader.js](javascript/columns/records-reader.js) 由五篇配乐文章引用，仅当文章嵌入唱片集阅读区时接管返回。正文和评论区仍使用原来的正式阅读页。修改专栏时请保留目录卡片动画脚本 `javascript/columns/music.js`。
 
 ## 台词操作与维护
 
@@ -67,7 +83,7 @@ python -m http.server 8000 --bind 127.0.0.1
 <details>
 <summary>原工程 v0.5 交接记录，保留备查</summary>
 
-以下为小组早期记录，其中的栏头占位和未完成清单仅描述当时进度。当前专栏状态与数据约定以上方 v11 说明为准。
+以下为小组早期记录，其中的栏头占位和未完成清单仅描述当时进度。当前专栏状态与数据约定以上方 v12 说明为准。
 
 # 影脏影腑 v0.5 交接说明
 
