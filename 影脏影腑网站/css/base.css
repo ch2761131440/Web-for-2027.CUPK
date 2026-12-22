@@ -77,7 +77,7 @@ img{ max-width: 100%; height: auto; border: 0; }
   font-size: 14px;
   color: var(--ink-2);
 }
-.topbar .topnav a:hover{ color: var(--ink); }
+.topbar .topnav a:hover{ color: var(--ink); text-decoration: none; }
 
 .comment .src{
   color: var(--ink-3);

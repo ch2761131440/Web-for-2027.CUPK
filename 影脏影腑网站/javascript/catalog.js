@@ -362,13 +362,13 @@
 // 从卡片标题建立页内导航，按堆叠前的自然位置定位，支持向上回看。
 (function () {
   const panel = document.querySelector('#contents');
-  const trigger = document.querySelector('.topbar .contents-key');
+  const trigger = document.querySelector('.topbar button.contents-key');
   const cards = [...document.querySelectorAll('.stack-item')];
   const list = panel.querySelector('.contents-list');
   cards.forEach(card => {
     const title = card.querySelector('.card-name');
     const link = document.createElement('a');
-    link.href = '#' + title.id;
+    link.href = card.querySelector('.section-link').href;
     link.textContent = title.textContent;
     list.append(link);
   });
@@ -393,12 +393,14 @@
     trigger.setAttribute('aria-expanded','true');
     panel.showModal();
   };
+  window.addEventListener('pagehide', () => { if (panel.open) panel.close(); });
   panel.onclose = () => trigger.setAttribute('aria-expanded','false');
   panel.querySelector('button').onclick = () => panel.close();
   panel.onclick = e => {
     if (e.clientX > panel.getBoundingClientRect().right) panel.close();
   };
   links.forEach((link,i) => link.onclick = e => {
+    if (!link.hash) return; // 专题沿用卡片的独立页面地址和原生链接行为
     e.preventDefault();
     panel.close();
     const target = document.querySelector(link.hash);

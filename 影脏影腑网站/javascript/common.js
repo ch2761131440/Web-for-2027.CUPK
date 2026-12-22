@@ -409,7 +409,25 @@
     var fh = document.getElementById("filmtitle");
     var fm = document.getElementById("filmmeta");
     if (fh) fh.textContent = film.title || "霸王别姬";
-    if (fm) fm.textContent = film.meta || "";
+    if (fm) {
+      fm.textContent = "";
+      [film.year && film.year + " 年", film.director && "导演 " + film.director, film.runtime]
+        .filter(Boolean).forEach(function (value) { fm.appendChild(el("span", null, value)); });
+      if (!fm.children.length) fm.textContent = film.meta || "";
+    }
+
+    // 条长相对于当前最高评论数计算，返回页面时也更新。
+    function updateCounts() {
+      var rows = Array.from(board.querySelectorAll(".bar"));
+      var counts = rows.map(function (row) { return commentsOf(row.dataset.topicId).length; });
+      var max = Math.max.apply(null, counts.concat([1]));
+      rows.forEach(function (row, i) {
+        var heat = row.querySelector(".heat");
+        var ratio = counts[i] / max;
+        heat.style.setProperty("--h", ratio * 100 + "%");
+        heat.setAttribute("aria-label", ratio ? "评论量为本榜最高值的 " + Math.round(ratio * 100) + "%" : "暂无评论");
+      });
+    }
 
     function render() {
       board.textContent = "";
@@ -419,10 +437,6 @@
         board.appendChild(el("p", "empty", "还没有话题。"));
         return;
       }
-
-      /* 热度：按该话题下的讨论条数计算，先求出最大值用于归一化热度条 */
-      var counts = list.map(function (t) { return commentsOf(t.id).length; });
-      var maxCount = Math.max.apply(null, counts.concat([1]));
 
       list.forEach(function (t, i) {
         var bar = el("div", "bar");
@@ -438,12 +452,10 @@
         if (t.body && t.body.length) link.appendChild(el("span", "sm", t.body[0]));
         bar.appendChild(link);
 
-        /* 热度保留真实讨论数，界面只显示归一化条形。 */
+        bar.dataset.topicId = t.id;
         var meta = el("span", "meta");
         var heat = el("span", "heat");
         heat.setAttribute("role", "img");
-        heat.setAttribute("aria-label", "讨论热度");
-        heat.style.setProperty("--h", Math.round(counts[i] / maxCount * 100));
         heat.appendChild(el("i"));
         meta.appendChild(heat);
         bar.appendChild(meta);
@@ -462,6 +474,10 @@
     }
 
     render();
+    updateCounts();
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) updateCounts();
+    });
   }
 
   /* ---------- 个人中心 ---------- */

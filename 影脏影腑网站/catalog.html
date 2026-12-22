@@ -9,8 +9,8 @@
      catalog.css 只在 body.catalog 作用域内生效。目录页不改 base.css，
      而是在 catalog.css 里翻转它的颜色变量，公共组件会自动跟着变成深色。 -->
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/catalog.css?v=11">
-<link rel="stylesheet" href="css/columns.css">
+<link rel="stylesheet" href="css/catalog.css?v=14">
+<link rel="stylesheet" href="css/columns.css?v=2">
 <!-- 只在首页快门触发的首次到达时承接白场。 -->
 <style>
   @media (prefers-reduced-motion: no-preference) {
@@ -78,9 +78,11 @@
 <clipPath id="inside"><use href="#outline"/></clipPath></defs></svg>
 
 <header class="topbar">
+  <div class="catalog-actions">
   <button class="contents-key" aria-label="打开目录" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
   </button>
+  </div>
   <div class="catalog-brand">
     <span class="catalog-brand__identity">
       <img class="catalog-brand__logo" src="images/logo.png" alt="影脏影腑">
@@ -94,7 +96,7 @@
   </div>
   <nav class="topnav" aria-label="全站导航">
     <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
-    <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
+    <a href="pages/account/personal.html?from=catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
   </nav>
   <span class="scrollbar" id="scrollbar" aria-hidden="true"></span>
 </header>
@@ -149,7 +151,6 @@
 
     <!-- 左：竖排片名 + 英文片名 + 海报 + 元信息 + 两个药丸按钮 -->
     <div class="hero-left">
-      <p class="kicker"><i class="dot"></i>CATALOG</p>
 
       <div class="hero-title-wrap">
         <h1 class="hero-title" id="filmtitle">霸王别姬</h1>
@@ -163,8 +164,8 @@
       </div>
 
       <!-- #filmmeta 会被 common.js 用 data.js 里的片名与简介覆盖 -->
-      <p class="hero-meta"><span id="filmmeta">1993 · 陈凯歌 · 171 分钟</span></p>
-      <p class="hero-award">Palme d’Or · 戛纳金棕榈奖</p>
+      <p class="hero-meta"><span id="filmmeta">1993 年　导演 陈凯歌　171 分钟</span></p>
+      <p class="hero-award">戛纳电影节金棕榈奖</p>
 
       <div class="hero-actions">
         <a class="btn solid" href="#columns">Explore</a>
@@ -307,7 +308,7 @@
   <header class="board-head">
     <div class="board-head-l">
       <h2 class="sec-title reveal">话题榜 <em>Board</em></h2>
-      <p class="sec-sub">不依附任何一篇文章的泛谈。</p>
+      <p class="sec-sub">想泛泛聊？来这里</p>
     </div>
   </header>
   <div class="board" id="board"></div>
@@ -323,10 +324,10 @@
   <p class="cat-foot-meta">YING ZANG YING FU · 影脏影腑 · 电影专题博客与交流社区</p>
 </footer>
 
-<script src="javascript/data.js?v=articles-1"></script>
-<script src="javascript/common.js?v=catalog-9"></script>
-<script src="javascript/paper.js"></script>
-<script src="javascript/catalog.js?v=11"></script>
+<script src="javascript/data.js?v=articles-2"></script>
+<script src="javascript/common.js?v=catalog-11"></script>
+<script src="javascript/paper.js?v=2"></script>
+<script src="javascript/catalog.js?v=12"></script>
 <script src="javascript/columns/plot.js"></script>
 <script src="javascript/columns/music.js"></script>
 <script src="javascript/columns/image.js"></script>

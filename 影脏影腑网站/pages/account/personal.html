@@ -7,12 +7,32 @@
 <link rel="icon" href="images/logo.png">
 <title>个人中心 · 影脏影腑</title>
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/account/personal.css">
+<link rel="stylesheet" href="css/account/personal.css?v=2">
 </head>
 <body data-page="personal">
 <!-- 统一顶栏：左上返回，右侧显示当前页面名称 -->
 <header class="topbar">
-  <a class="back" href="index.html">← 返回</a>
+  <a class="back" href="index.html" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span></a>
+  <script>
+    // 本地文件可能没有 referrer，目录入口显式传递来源。只接受站内页面。
+    (() => {
+      const back = document.querySelector('.topbar .back');
+      const root = new URL(document.baseURI);
+      const previous = document.referrer;
+      const fromCatalog = new URLSearchParams(location.search).get('from') === 'catalog';
+      if (fromCatalog) back.href = 'catalog.html';
+      if (!previous || !previous.startsWith(root.href)) return;
+      const path = new URL(previous).pathname.slice(root.pathname.length);
+      if (!/^(index|catalog|pages\/columns\/(plot|role|music|image|line|essays\/[a-z]+-\d+))\.html$/.test(path)) return;
+      if (fromCatalog && path !== 'catalog.html') return;
+      back.href = previous;
+      if (history.length > 1) back.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        history.back();
+      };
+    })();
+  </script>
   <span class="pagename">个人中心</span>
   <nav class="topnav" aria-label="全站导航">
     <a href="index.html">首页</a>

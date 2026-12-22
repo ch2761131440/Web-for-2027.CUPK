@@ -1,6 +1,6 @@
 (() => {
   // Generate small reusable paper surfaces locally, once per material.
-  const stocks=['#e8ebe9','#98bfcc','#e7937e','#35424b','#bad1bf']
+  const stocks=['#dedad2','#c8cece','#d7cbc4','#c7c4bf','#cdd0c8']
   const textures=[]
   function generator(value){
     let seed=19
@@ -72,14 +72,11 @@
     const rnd=generator(article.id+'-'+article.title)
     const stock=(index+['plot','role','music','image','line'].indexOf(article.sectionId))%stocks.length
     const set=(name,value)=>li.style.setProperty('--'+name,value)
-    const n=article.title.length
-    const offset=index===0?1:Math.min(n>17?6:n>11?14:32,Math.max(0,(index*21.7)%35+rnd()*10-4))
-    set('inset',offset.toFixed(1)+'%')
-    set('cant',((rnd()-.5)*(n>15?2.5:5.6)).toFixed(2)+'deg')
-    set('gap',index?Math.round(6+rnd()*10)+'px':'2px')
-    set('pad',Math.round(10+rnd()*4)+'px')
+    // 统一文字起点和行距，保留每张纸的细微倾角与撕边。
+    set('cant',((rnd()-.5)*1.15).toFixed(2)+'deg')
+    set('gap',index?'10px':'2px')
     set('paper',stocks[stock])
-    set('pigment',stock===3?'#fffdfa':'#1c1c1d')
+    set('pigment','#241f1c')
     set('offset',Math.floor(rnd()*80)+'%')
     a.style.setProperty('--edge',edge(rnd,stock))
     a.style.setProperty('--texture',texture(stock))
