@@ -358,3 +358,52 @@
     start();
   }
 })();
+
+// 从卡片标题建立页内导航，按堆叠前的自然位置定位，支持向上回看。
+(function () {
+  const panel = document.querySelector('#contents');
+  const trigger = document.querySelector('.topbar .contents-key');
+  const cards = [...document.querySelectorAll('.stack-item')];
+  const list = panel.querySelector('.contents-list');
+  cards.forEach(card => {
+    const title = card.querySelector('.card-name');
+    const link = document.createElement('a');
+    link.href = '#' + title.id;
+    link.textContent = title.textContent;
+    list.append(link);
+  });
+  const links = [...panel.querySelectorAll('a')];
+  function positions() {
+    const y = el => el.getBoundingClientRect().top + scrollY;
+    let top = y(listOfCards);
+    const stops = cards.map(card => {
+      const style = getComputedStyle(card);
+      const stop = top - Math.max(68, parseFloat(style.top));
+      top += card.offsetHeight + parseFloat(style.marginBottom);
+      return stop;
+    });
+    return [0, y(document.querySelector('#columns')) - 64, ...stops,
+      y(document.querySelector('#boardSec')) - 64];
+  }
+  const listOfCards = document.querySelector('#stackList');
+  trigger.onclick = () => {
+    const stops = positions();
+    const current = stops.reduce((n, y, i) => scrollY + 8 >= y ? i : n, 0);
+    links.forEach((a,i) => i === current ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
+    trigger.setAttribute('aria-expanded','true');
+    panel.showModal();
+  };
+  panel.onclose = () => trigger.setAttribute('aria-expanded','false');
+  panel.querySelector('button').onclick = () => panel.close();
+  panel.onclick = e => {
+    if (e.clientX > panel.getBoundingClientRect().right) panel.close();
+  };
+  links.forEach((link,i) => link.onclick = e => {
+    e.preventDefault();
+    panel.close();
+    const target = document.querySelector(link.hash);
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    window.scrollTo({top:positions()[i], behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+})();
