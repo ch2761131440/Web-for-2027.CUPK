@@ -1,19 +1,25 @@
 # Web-for-2027.CUPK
 web课设协作（陈昊，韩景博，陈燊哲）
 
-## v12 配乐专栏 · 2026 年 12 月 22 日
+## v13 画面专栏 · 2026 年 12 月 22 日
 
-完整解压后，打开 [配乐专栏](影脏影腑网站/pages/columns/music.html) 即可试用。也可以从 [首页](影脏影腑网站/index.html) 搜索「霸王别姬」，进入 [影片目录](影脏影腑网站/catalog.html)，选择配乐。
+完整解压后，打开 [画面专栏](影脏影腑网站/pages/columns/image.html) 即可查看「镜头阵列」。也可以从 [首页](影脏影腑网站/index.html) 搜索「霸王别姬」，在 [电影目录](影脏影腑网站/catalog.html) 进入各个专栏。
 
-本版在带返回键的 v11 上接入「唱片集 v3」。悬停时只有选中的封面水平向右滑出，移开后归位。点击封面展开黑胶并试听。点击空白处或按 Esc 收回封面，音乐继续播放。下滚看帖子时，可用底部播放器控制进度。
+**画面**　从「虞姬入画」开始，左右拖动浏览 16 幅电影画面。松手后阵列减速停稳，左上角的标题、两行文字和底部红点同步切换。左右方向键可逐幅切换。向下滚动进入三篇精选帖和两篇普通图文。
 
-七张封面对应七首精选曲目。按 `/` 检索全部 46 首。工程沿用 v3 的 46 段合成试听小样，每段约 12～16 秒。曲名与署名按原曲展示，音频均为小样。换入本地音频仅在当前页面有效。
+**配乐**　保留 [唱片集](影脏影腑网站/pages/columns/music.html) 的七张封面。悬停时所选封面向右滑出，点击展开黑胶并试听。按 `/` 检索全部 46 段合成试听小样。
 
 ### 给组长的合并说明
 
-- 相对 v11，更新 [配乐页面](影脏影腑网站/pages/columns/music.html) 和 [配乐样式](影脏影腑网站/css/columns/music.css)，新增 [播放器](影脏影腑网站/javascript/columns/records.js) 与 [文章返回处理](影脏影腑网站/javascript/columns/records-reader.js)。五篇配乐文章只增加一行脚本引用，正文、评论与收藏标识均沿用原版。
-- 同步 `影脏影腑网站` 内的 `music/records/`、`images/columns/records/` 和 `css/columns/fonts/Records-*`。其他封面复用工程原图。目录动画脚本 `javascript/columns/music.js` 保持原样。
-- 本次未改动公共脚本。保留 v11 在 [data.js](影脏影腑网站/javascript/data.js) 的 `window.YZ.articles` 中登记的 25 篇文章，每栏五篇。请保留 `id`、`sectionId`、`title`、`url`、`publishedAt` 五个字段，以便目录、个人中心和「回复我的」定位原文。
-- 其余四个专栏、全站导航、精选帖子引导、目录、首页和部署配置沿用 v11。画面栏仍为「灯影里的戏台」。
+本版基于完整 v12。若已合入 v12，网站内只需同步下表中的画面文件和更新后的说明。
 
-操作和联调说明见 [网站 README](影脏影腑网站/README.md)。
+| 文件 | 用途 |
+| --- | --- |
+| [pages/columns/image.html](影脏影腑网站/pages/columns/image.html) | 将静态首屏替换为镜头阵列，沿用原顶栏、返回键和文章区 |
+| [css/columns/image.css](影脏影腑网站/css/columns/image.css) | 首屏尺寸、触控区域与画面字体 |
+| [javascript/columns/frames.js](影脏影腑网站/javascript/columns/frames.js) | 16 幅剧照的取景、说明、绘制与交互 |
+| `css/columns/fonts/Frames-*` | 两个字体子集及许可文件 |
+
+- 16 幅剧照全部复用 v12 站内资源。电影目录的卡片动画由 `javascript/columns/image.js` 处理，请保留该文件。
+- 公共脚本、25 篇正式文章、其余四个专栏、目录和部署配置与 v12 一致。请保留 v11 在 [data.js](影脏影腑网站/javascript/data.js) 的 `window.YZ.articles` 中登记的 25 篇文章，以便个人中心、收藏和「回复我的」定位原文。
+- 从更早的工程合并时，配乐、台词和其他专栏的资源清单及联调方法见 [网站 README](影脏影腑网站/README.md)。

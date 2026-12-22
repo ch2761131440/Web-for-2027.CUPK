@@ -1,29 +1,36 @@
 @charset "utf-8";
-/* 画面专栏的裁切参数独立保留，换实拍素材时按人脸位置调整。 */
-/* 正文、导航与交互统一见 scene.css 和 shelf.css。 */
 @import url("shelf.css");
 @import url("stage.css");
-body[data-section="image"] {
-  --face-x: 59.9%;
-  --cast-width: 119%;
-  --mobile-width: 192%;
-  --prop-inset: -6.7%;
-  --narrow-inset: -15%;
-  --backdrop-opacity: 0.65;
-  --backdrop-y: 74.875%;
-  --photo-focus: 50% 45%;
-}
 
-/* 原图按 880 单位标定。每个遮罩只绘制自己的人物，后排肩线延伸到前排下方。 */
-body[data-section="image"] .person:nth-child(1){
-  --cut-left:222;--cut-width:328;
-  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='222 0 328 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M232 300 L265 244 L284 222 Q286 203 301 193 Q311 170 354 161 L367 157 L358 141 Q330 132 336 92 Q336 65 370 52 L378 52 Q392 43 405 44 Q432 43 448 76 Q457 91 448 131 Q467 135 473 151 L492 154 Q536 167 543 300 Z'/></svg>");
+/* 镜头阵列 v3 的字形子集，授权见 fonts/Frames-OFL.txt。 */
+@font-face{
+  font-family:FrameSong;src:url("fonts/Frames-Regular.otf") format("opentype");
+  font-weight:400;font-display:swap;
 }
-body[data-section="image"] .person:nth-child(2){
-  --cut-left:525;--cut-width:273;
-  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='525 0 273 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M573 166 L600 158 L612 138 L616 136 Q599 116 607 83 L605 77 Q609 59 633 46 Q646 30 663 35 Q694 24 697 53 Q721 59 718 87 L719 100 L709 119 Q702 144 682 158 L700 182 Q747 194 755 220 L787 300  L534 300 L569 177 Z'/></svg>");
+@font-face{
+  font-family:FrameSong;src:url("fonts/Frames-Bold.otf") format("opentype");
+  font-weight:700;font-display:swap;
 }
-body[data-section="image"] .person:nth-child(3){
-  --cut-left:358;--cut-width:350;
-  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='358 0 350 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M492 154 L490 150 Q475 154 467 127 Q463 114 471 114 Q458 65 493 38 Q531 14 568 44 Q597 62 585 107 Q597 102 592 129 Q587 147 577 145 L573 166 L573 177 Q642 199 663 221 Q690 242 698 300 L367 300 Q380 247 395 225 Q414 198 492 174 L492 154 Z'/></svg>");
+body[data-section="image"]{--photo-focus:50% 45%}
+.filmstrip{
+  position:relative;isolation:isolate;overflow:hidden;background:#000;
+  height:var(--scene-height);min-height:401px;
+}
+@media(max-width:734px) and (orientation:portrait){
+  .filmstrip{min-height:488px}
+}
+.filmstrip :is(#view,#hits){
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+}
+.filmstrip #hits{
+  touch-action:pan-y pinch-zoom;cursor:default;user-select:none;
+  -webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;
+}
+.filmstrip #hits:focus-visible{outline:1px solid #a94239;outline-offset:-5px}
+.filmstrip .frame-caption{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+.filmstrip #loading{
+  position:absolute;inset:0;display:grid;place-content:center;
+  background:#000;letter-spacing:.25em;color:#ddc395;
 }
