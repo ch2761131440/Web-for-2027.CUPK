@@ -1,21 +1,212 @@
 @charset "utf-8";
-/* 专栏页（人物）：只保留栏头，正文文章由组员分工后填写 */
+@import url("shelf.css");
+@import url("stage.css");
 
-.columnmain{
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: 64px 28px 100px;
+.role-scene{
+  height:var(--stage);
+  --fade:cubic-bezier(.22,.61,.24,1);
 }
-.columnmain h1{
-  margin: 0;
-  padding: 0 0 16px;
-  border-bottom: 1px solid var(--line);
-  font-family: var(--serif);
-  font-size: 54px;
-  line-height: 1.2;
-  font-weight: 700;
+.stage-set,.role-scene::after,.figure,.player,.role-notes{
+  position:absolute;inset:0;pointer-events:none;
 }
-@media (max-width: 720px){
-  .columnmain{ padding: 40px 18px 80px; }
-  .columnmain h1{ font-size: 36px; }
+.stage-set{
+  background:
+    linear-gradient(0deg,#080404 0%,transparent 60%,#05030377),
+    radial-gradient(ellipse 61% 65% at 50% 44%,#5e221885,#160c0b99 69%,#070505ef),
+    url("../../images/stage.jpg") 50% 38% / cover;
+  mask-image:var(--fade-out);transition:opacity .57s;
+}
+.stage-set::before{
+  content:"";position:absolute;top:7%;width:min(42vw,calc(var(--stage) * .84));aspect-ratio:1;
+  left:50%;transform:translateX(-50%);border-radius:50%;
+  background:linear-gradient(#b42b1fd6,#82160e99 44%,transparent 85%);
+}
+.role-scene::after{
+  content:"";z-index:6;bottom:-2px;
+  background:linear-gradient(transparent 56%,#0a070620 66%,#0c0908a1 80%,var(--black) 98%);
+}
+.players{
+  position:relative;margin:auto;
+  width:min(100%,calc(var(--stage) * 2.02));height:100%;
+}
+.figure{
+  --top-soft:11%;--bottom-soft:73%;
+  --left-soft:15%;--right-soft:84%;
+}
+/* 每人以目光所在位置为锚点。外层统一确定缩放，原帧和蒙版共用整张图的位置。 */
+.still{
+  position:absolute;z-index:var(--layer);
+  left:var(--x);top:var(--y);width:var(--width);
+  transform:translate(calc(-1 * var(--eye-x)),calc(-1 * var(--eye-y)));
+  transition:opacity .46s var(--fade);
+}
+.still img{
+  display:block;width:100%;height:auto;max-width:none;
+  pointer-events:none;user-select:none;-webkit-user-drag:none;
+}
+.still .silhouette{
+  position:absolute;inset:0;
+  /* 每张原帧的底边不同，先淡去各自的衣摆，再统一融入黑场。 */
+  mask-image:var(--cut),linear-gradient(black 62%,transparent 98%),var(--side,linear-gradient(black,black));
+  mask-size:100% 100%;mask-repeat:no-repeat;mask-composite:intersect;
+  filter:grayscale(.94) sepia(.14) brightness(var(--light)) contrast(1.11);
+  transition:opacity .33s,filter .48s;
+}
+.still .full-shot{
+  opacity:0;transition:opacity .35s var(--fade);
+  mask-image:
+    linear-gradient(90deg,transparent,black var(--left-soft),black var(--right-soft),transparent),
+    linear-gradient(transparent,black var(--top-soft),black var(--bottom-soft),transparent);
+  mask-composite:intersect;
+}
+.role-scene.is-active .stage-set{opacity:0}
+.role-scene.is-active .figure:not(.selected) .still{opacity:0}
+.selected .full-shot{opacity:1;transition:opacity .66s var(--fade) .05s}
+.selected .still .silhouette{filter:none;opacity:0;transition:filter .36s,opacity .34s .26s}
+.figure.yu{
+  --x:50%;--y:55.2%;--width:116%;--eye-x:31.45%;--eye-y:50.6%;
+  --layer:5;--hit-width:16%;--hit-height:57%;--hit-y:44%;
+  --left-soft:21%;--top-soft:10%;--light:1.16;
+}
+.yu .silhouette{
+  filter:grayscale(.46) sepia(.07) brightness(1.17) contrast(1.07);
+}
+.figure.king{
+  --x:29.6%;--y:40%;--width:70%;--eye-x:25.5%;--eye-y:30.5%;
+  --layer:3;--hit-width:16.3%;--hit-height:40%;--hit-y:40%;
+  --left-soft:9%;--top-soft:8%;--light:.87;
+}
+.figure.ju{
+  --x:70.4%;--y:41.5%;--width:69%;--eye-x:79%;--eye-y:33%;
+  --layer:3;--hit-width:15.5%;--hit-height:40%;--hit-y:41%;
+  --right-soft:92%;--top-soft:10%;--light:1.09;
+}
+.figure.yuan{
+  --x:85.3%;--y:56%;--width:76%;--eye-x:47%;--eye-y:29%;
+  --layer:1;--hit-width:11.9%;--hit-height:32%;--hit-y:54%;
+  --left-soft:27%;--light:1.13;
+}
+.figure.si{
+  --x:14.5%;--y:56%;--width:68%;--eye-x:42.5%;--eye-y:21%;
+  --layer:1;--hit-width:11.7%;--hit-height:29%;--hit-y:56%;
+  --top-soft:13%;--bottom-soft:59%;--light:.94;
+}
+.king .silhouette{--side:linear-gradient(90deg,transparent 3%,#000 16%)}
+.ju .silhouette{--side:linear-gradient(-90deg,transparent 2%,#000 12%)}
+.si .silhouette{
+  mask-image:var(--cut),linear-gradient(transparent,black 11%,black 44%,transparent 64%);
+  mask-composite:intersect;
+}
+/* 头肩与名字属于同一个按钮，透明部分不遮住旁边的人物。 */
+.player{
+  width:100%;height:100%;padding:0;border:none;color:inherit;
+  background:transparent;z-index:8;font-family:inherit;
+}
+.player>*{position:absolute;left:var(--x);pointer-events:auto;cursor:pointer}
+.hotspot{
+  top:var(--hit-y);width:var(--hit-width);height:var(--hit-height);
+  transform:translate(-50%,-50%);clip-path:ellipse(50% 50%);
+}
+.role-name{
+  bottom:4.5%;transform:translateX(-50%);min-height:44px;
+  line-height:2.6;font-size:clamp(17px,1.48vw,29px);letter-spacing:.15em;
+  padding-left:.15em;white-space:nowrap;color:#d7cbbd;transition:color .24s;
+}
+.yu .role-name{font-weight:700;font-size:clamp(19px,1.68vw,31px);color:#fff4e2}
+.role-name::after{
+  content:"";position:absolute;bottom:0;left:50%;width:1.5em;height:1px;background:#e04034;
+  transform:translateX(-50%) scaleX(0);transition:transform .32s var(--motion);
+}
+.is-active .role-name{color:#a89e95}
+.selected .role-name{color:#fff7ed}
+.selected .role-name::after{transform:translateX(-50%)}
+.feature-site .player:focus-visible{outline:none}
+.player:focus-visible .role-name{outline:1px solid currentColor;outline-offset:3px}
+
+/* 介绍固定在当前镜头的留白处。 */
+.role-notes{z-index:7}
+.bio{
+  position:absolute;top:52%;left:7.25%;width:min(24.4vw,26em);
+  transform:translateY(-50%);font-size:clamp(15px,1.12vw,22px);
+  text-shadow:0 2px 12px #000b;
+  visibility:hidden;opacity:0;transition:opacity .17s,visibility 0s .17s;
+}
+.bio::before{
+  content:"";z-index:-1;position:absolute;inset:-45% -38%;
+  background:radial-gradient(ellipse,#050303de,#07040472 48%,transparent 72%);
+}
+#bio-king,#bio-si{right:6%;left:auto}
+#bio-king,#bio-ju{top:64%}
+#bio-si{top:54%}
+.bio[aria-hidden=false]{visibility:visible;opacity:1;transition:opacity .47s .1s}
+.bio h2{
+  font-size:clamp(41px,min(5vw,calc(var(--stage) * .104)),100px);
+  letter-spacing:.1em;line-height:1.2;
+}
+.actor{
+  display:flex;align-items:center;gap:1em;letter-spacing:.17em;
+  font-size:1.12em;margin:.87em 0 1.1em;color:#f3d8b3;
+}
+.actor::before{content:"";width:2em;height:2px;background:#df392c}
+.bio p{line-height:1.87;letter-spacing:.04em;text-wrap:pretty}
+
+@media(max-width:1000px){
+  .bio{width:28vw;left:5.6%}
+  .bio p{line-height:1.7}
+}
+@media(max-width:840px){
+  .players{width:118%;margin-left:-9%;height:100%}
+  .stage-set::before{width:74vw;top:12%}
+  .figure.yu{--y:41%;--hit-y:36%;--hit-height:36%}
+  .figure.king{--y:33%;--hit-y:33%;--hit-height:25%}
+  .figure.ju{--y:34%;--hit-y:34%;--hit-height:25%}
+  .figure.yuan,.figure.si{--y:41%;--hit-y:41%;--hit-height:21%}
+  .role-name,.yu .role-name{
+    left:var(--name-x);font-size:clamp(14px,2.7vw,20px);
+    display:grid;place-items:center;letter-spacing:.05em;
+    min-width:52px;padding:0;bottom:5%;
+  }
+  .figure.si{--name-x:17%}
+  .figure.king{--name-x:33%}
+  .figure.yu{--name-x:50%}
+  .figure.ju{--name-x:67%}
+  .figure.yuan{--name-x:83%}
+  .role-scene .bio[id]{
+    width:min(89%,510px);left:50%;top:73.5%;right:auto;
+    transform:translate(-50%,-50%);text-align:center;
+  }
+  .bio h2{font-size:31px;display:inline}
+  .actor{display:inline-flex;vertical-align:middle;font-size:16px;margin:0 0 .43em .5em}
+  .bio p{margin-top:.5em}
+  .role-scene::after{background:linear-gradient(transparent 48%,#0d0b0a99 67%,var(--black) 96%)}
+}
+@media(max-width:540px){
+  .role-scene{--stage:max(470px,var(--scene-height))}
+  .figure.yu{--width:139%;--y:44%;--hit-y:41%}
+  .figure.king,.figure.ju{--y:38%;--hit-y:38%}
+  .figure.si,.figure.yuan{--y:46%;--hit-y:46%}
+  .stage-set::before{top:20%}
+  .role-scene .bio[id]{top:70%}
+  .role-name,.yu .role-name{bottom:clamp(4%,calc(22% - 25vw),10%)}
+  .bio p{font-size:14px;line-height:1.62}
+}
+@media(max-width:359px){
+  .role-name,.yu .role-name{font-size:13px;letter-spacing:0}
+}
+
+/* 原剧照的轮廓路径仅用于裁切，画面不绘制描边。 */
+.figure.si{
+  --cut:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 338'><defs><filter id='f'><feGaussianBlur stdDeviation='0.8'/></filter></defs><path filter='url(%23f)' fill='white' d='M145 221 Q135 165 179 145 Q214 129 222 116 L218 94 Q190 85 213 54 L224 27 L237 0 H290 Q304 29 301 60 Q309 70 292 95 Q289 109 274 119 Q294 128 320 116 L344 134 L340 168 L317 224 L260 225 L236 220 L146 225 Z'/></svg>");
+}
+.figure.king{
+  --cut:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 540'><defs><filter id='f'><feGaussianBlur stdDeviation='1.4'/></filter></defs><path filter='url(%23f)' fill='white' d='M0 375 Q30 349 71 326 Q100 299 151 284 Q157 283 158 277 L165 248 Q166 244 161 242 Q140 226 131 192 Q111 95 171 54 Q211 27 277 45 Q323 62 339 107 L349 135 Q382 159 367 169 L361 176 Q370 192 367 209 Q375 218 367 224 Q382 252 359 264 Q331 278 316 292 Q313 296 321 320 Q372 342 398 540 L0 540 Z'/></svg>");
+}
+.figure.yu{
+  --cut:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1422 800'><defs><filter id='f'><feGaussianBlur stdDeviation='1.65'/></filter></defs><path filter='url(%23f)' fill='white' d='M97 800 Q125 635 184 575 Q233 541 257 536 Q303 520 315 491 Q303 445 314 402 L329 377 Q307 368 321 346 Q343 345 355 292 L355 177 Q336 142 354 133 Q370 109 399 123 Q426 129 413 159 Q435 152 444 177 Q457 177 466 191 Q510 201 536 219 L540 243 L534 295 L529 327 Q529 362 517 385 Q522 401 510 422 L495 466 Q491 473 489 481 L482 485 Q484 522 457 517 Q473 529 507 537 Q556 549 575 615 L648 800 Z'/></svg>");
+}
+.figure.ju{
+  --cut:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 540'><defs><filter id='f'><feGaussianBlur stdDeviation='1.4'/></filter></defs><path filter='url(%23f)' fill='white' d='M586 540 Q640 409 709 374 L757 340 Q754 308 738 303 Q695 306 690 286 L691 276 L684 264 L689 255 L682 246 L686 231 Q666 228 676 214 L692 184 L690 135 Q658 79 735 63 Q839 18 878 85 Q894 112 907 183 Q933 241 902 255 L919 295 L912 298 Q934 345 921 373 Q974 432 1000 540 Z'/></svg>");
+}
+.figure.yuan{
+  --cut:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1681 900'><defs><filter id='f'><feGaussianBlur stdDeviation='2.2'/></filter></defs><path filter='url(%23f)' fill='white' d='M501 530 Q552 448 592 437 Q662 398 702 382 Q707 379 704 371 Q668 320 676 235 Q672 121 744 82 Q833 43 881 114 Q899 146 901 199 Q936 189 917 247 Q904 278 888 275 L886 303 Q917 335 981 371 Q1183 484 1176 900 L679 900 L576 761 L496 664 Z'/></svg>");
 }

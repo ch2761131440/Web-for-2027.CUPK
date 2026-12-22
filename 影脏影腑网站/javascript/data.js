@@ -33,7 +33,33 @@ window.YZ = {
 
   // 已发布文章。id 必须唯一且持久，sectionId 使用 sections 的 id。
   // url 相对于站点根目录，publishedAt 使用 YYYY-MM-DD；有正式文章页后再录入。
-  articles: [],
+  articles: [
+    {"id": "fmc-plot-01", "sectionId": "plot", "title": "《霸王别姬》电影浅析", "url": "pages/columns/essays/plot-01.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-plot-02", "sectionId": "plot", "title": "关于《霸王别姬》", "url": "pages/columns/essays/plot-02.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-plot-03", "sectionId": "plot", "title": "原著好，但还不够好，陈凯歌的改编确实该吹一辈子。", "url": "pages/columns/essays/plot-03.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-plot-04", "sectionId": "plot", "title": "在《霸王别姬》中，为何段小楼在被日军抓捕时宁死不屈，却在后期动乱中不惜出卖蝶衣菊仙以求自保？", "url": "pages/columns/essays/plot-04.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-plot-05", "sectionId": "plot", "title": "虞兮奈若何", "url": "pages/columns/essays/plot-05.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-role-01", "sectionId": "role", "title": "戏即人生——浅谈《霸王别姬》中程蝶衣的人物形象", "url": "pages/columns/essays/role-01.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-role-02", "sectionId": "role", "title": "菊仙小姐的角色很有层次感", "url": "pages/columns/essays/role-02.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-role-03", "sectionId": "role", "title": "《霸王别姬》的段小楼到底有没有爱过程蝶衣，还是对他只有兄弟情？", "url": "pages/columns/essays/role-03.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-role-04", "sectionId": "role", "title": "站在时间的岸边—《霸王别姬》", "url": "pages/columns/essays/role-04.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-role-05", "sectionId": "role", "title": "李碧华比陈凯歌是残忍多了。", "url": "pages/columns/essays/role-05.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-music-01", "sectionId": "music", "title": "聲影紀事作曲家：紅燈趙季平", "url": "pages/columns/essays/music-01.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-music-02", "sectionId": "music", "title": "說的是一輩子：《霸王別姬》中的程蝶衣及其戲曲選段", "url": "pages/columns/essays/music-02.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-music-03", "sectionId": "music", "title": "胡说霸王别姬", "url": "pages/columns/essays/music-03.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-music-04", "sectionId": "music", "title": "別說我不懂，人生沒有你會不同。|《霸王別姬》之三：當愛已成往事", "url": "pages/columns/essays/music-04.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-music-05", "sectionId": "music", "title": "往事如烟，无处祭奠", "url": "pages/columns/essays/music-05.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-image-01", "sectionId": "image", "title": "影片解读 |《霸王别姬》里的小“心思”，你真的看到了吗", "url": "pages/columns/essays/image-01.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-image-02", "sectionId": "image", "title": "《霸王别姬》与精神分析理论", "url": "pages/columns/essays/image-02.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-image-03", "sectionId": "image", "title": "浅析电影《霸王别姬》中光线的作用", "url": "pages/columns/essays/image-03.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-image-04", "sectionId": "image", "title": "陈凯歌的90年代电影论之《霸王别姬》《风月》", "url": "pages/columns/essays/image-04.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-image-05", "sectionId": "image", "title": "顶级手稿！他的手稿让无数经典得以诞生《霸王别姬》《卧虎藏龙》……", "url": "pages/columns/essays/image-05.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-line-01", "sectionId": "line", "title": "《霸王别姬》|风华绝代张国荣，不疯魔，不成活", "url": "pages/columns/essays/line-01.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-line-02", "sectionId": "line", "title": "人得自个儿成全自个儿", "url": "pages/columns/essays/line-02.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-line-03", "sectionId": "line", "title": "电影小说的简单比较", "url": "pages/columns/essays/line-03.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-line-04", "sectionId": "line", "title": "人家是霸王別姬，而到你這裡成了姬別霸王─觀【霸王別姬】25周年修復版", "url": "pages/columns/essays/line-04.html", "publishedAt": "2026-12-21"},
+    {"id": "fmc-line-05", "sectionId": "line", "title": "经典文艺片电影《霸王别姬》剧本台词文稿整理（节选）", "url": "pages/columns/essays/line-05.html", "publishedAt": "2026-12-21"}
+  ],
 
   topics: [
     {

@@ -1,0 +1,237 @@
+@charset "utf-8";
+/* 全幅横幅不受下面的文章栏宽限制。字层与两层布景分开。 */
+.scene{
+  position:relative;isolation:isolate;display:flex;align-items:center;
+  min-height:var(--scene-height);
+}
+.portraits{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;container-type:size}
+/* 五张空景纵向排列。分别裁出需要的单幅场景。 */
+.backdrop{
+  position:absolute;top:-2.5%;right:var(--prop-inset);width:112%;width:max(112%,220cqh);height:105%;
+  background:url("../../images/columns/sets.webp") no-repeat 100% var(--backdrop-y) / 100% 510%;
+  opacity:var(--backdrop-opacity);filter:saturate(.8);
+  mask-image:linear-gradient(180deg,#000 58%,transparent 88%)
+}
+/* 静态人物和布景沿用原有的构图坐标。 */
+.cast{
+  position:absolute;left:64%;top:54%;width:var(--cast-width);width:min(var(--cast-width),315cqh);aspect-ratio:3;
+  translate:calc(-1 * var(--face-x)) -50%;
+  mask-image:linear-gradient(0deg,transparent 0%,#000 20%);
+}
+.person{
+  position:absolute;top:0;height:100%;overflow:hidden;
+  left:calc(100% * var(--cut-left) / 880);width:calc(100% * var(--cut-width) / 880);
+  -webkit-mask:var(--profile) center / 100% 100% no-repeat;
+  mask:var(--profile) center / 100% 100% no-repeat
+}
+/* 从同一张横幅取各自的区间。图片来自同一个本地文件，适配窗口时不重新取图。 */
+.person img{
+  position:absolute;top:0;left:calc(-100% * var(--cut-left) / var(--cut-width));
+  width:calc(88000% / var(--cut-width));max-width:none;height:100%
+}
+.portraits::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(6,5,5,.93),rgba(8,7,6,.80) 22%,rgba(8,7,6,.5) 33%,transparent 48%),
+             linear-gradient(0deg,var(--black) 0%,rgba(13,11,10,.93) 7%,rgba(13,11,10,.43) 21%,transparent 44%),
+             linear-gradient(180deg,rgba(0,0,0,.25),transparent 27%);
+}
+.scene-text{padding:clamp(28px,4vw,90px) 0;margin-left:6%;width:min(29%,620px)}
+.scene h2{font:700 clamp(31px,3.18vw,68px)/1.4 var(--song);letter-spacing:.065em;margin:.42em 0 .53em;text-wrap:balance}
+.scene p{max-width:min(25em,94%);color:var(--light);font-size:clamp(15px,1.14vw,23px);letter-spacing:.035em;line-height:1.95;text-wrap:pretty}
+.credits{margin-top:1.65em;color:var(--muted);font-size:clamp(12px,.92vw,17px);line-height:1.96;letter-spacing:.025em}
+
+/* 精选区与「探索更多」对齐。两侧按钮占据原有留白。 */
+.shelf{
+  --accent:#e04034;--hot:#ff6355;--gap:clamp(18px,1.8vw,34px);
+  --curve:cubic-bezier(.2,.75,.24,1);
+  width:min(87%,1520px);margin:auto;padding:clamp(36px,3.7vw,76px) 0 50px
+}
+.section-heading{
+  display:flex;justify-content:center;gap:clamp(17px,2vw,33px);align-items:center;
+  font-size:clamp(24px,2.04vw,36px);letter-spacing:.15em;line-height:1.5
+}
+.section-heading::before,.section-heading::after{
+  content:"";height:2px;width:clamp(45px,6.2vw,110px);background:var(--accent);border-radius:2px
+}
+.reel{
+  --pad:calc(var(--gap)*.7);--button:clamp(42px,3.65vw,62px);
+  --offset:clamp(31px,3.25vw,70px);--radius:clamp(12px,1.15vw,20px);
+  position:relative;margin-top:clamp(10px,1.2vw,25px)
+}
+/* 两侧补出抬升空间，切换时额外的衔接帧不进入焦点顺序。 */
+.reel-view{
+  overflow:hidden;overflow:clip;margin-inline:calc(-1 * var(--pad));padding:26px 0 17px;
+  touch-action:pan-y pinch-zoom;overflow-anchor:none
+}
+.reel-track{
+  width:calc((100% - 2 * var(--pad) - 2 * var(--gap)) / 3);position:relative;
+  margin:auto;display:flex;gap:var(--gap);align-items:stretch
+}
+/* 共用同一格确定行高，位置只由平移决定，切换时无需挪动布局。 */
+.reel:not(.static) .reel-track{display:grid;grid-template-columns:100%}
+.reel:not(.static) .entry{grid-area:1/1}
+.reel-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.entry{flex:0 0 100%;min-width:0;position:relative;scroll-margin-top:120px;transform-origin:center 32%}
+.card-link{
+  display:block;position:relative;isolation:isolate;height:100%;border-radius:var(--radius);
+  -webkit-user-drag:none;user-select:none;
+  transform:translate3d(0,0,0);transition:transform .35s var(--curve)
+}
+.frame{
+  display:block;aspect-ratio:1.62;position:relative;isolation:isolate;overflow:hidden;
+  background:#1f1a15;border-radius:var(--radius)
+}
+.frame img,.row-art{
+  width:100%;height:100%;object-fit:cover;object-position:var(--photo-focus,center);-webkit-user-drag:none
+}
+.frame img{position:absolute;inset:0}
+/* 专栏的两种入口都使用一张照片。恢复原色与展开文字分开处理。 */
+.frame img,.row-art{filter:grayscale(1);transition:filter .48s ease,transform .73s var(--curve)}
+.entry.revealed .frame img,.card-link:is(:focus-visible,:active) img,.row:is(:focus-visible,:active) .row-art{filter:none}
+@media(hover:hover){
+  .reel:not(.is-moving) .card-link:hover img,.row:hover .row-art{filter:none}
+}
+.peek{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+  gap:8px;padding:6% 7%;color:#fffaf3;
+  background:linear-gradient(0deg,rgba(0,0,0,.91),rgba(0,0,0,.62) 42%,rgba(0,0,0,.02) 96%);
+  opacity:0;transition:opacity .29s ease
+}
+.peek span{
+  display:block;transform:translateY(8px);transition:transform .4s var(--curve);
+  font-size:clamp(14px,1.09vw,19px);line-height:1.72;text-shadow:0 1px 5px #0009
+}
+.peek b{font:500 clamp(12px,.94vw,16px)/1.55 var(--sans);color:#ff9388}
+.entry h3,.row h3{
+  font-size:clamp(19px,1.41vw,26px);letter-spacing:.035em;line-height:1.6;
+  overflow-wrap:anywhere;transition:color .24s ease;text-wrap:balance
+}
+.entry h3{margin:17px 0 7px}
+.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font:13px/1.7 var(--sans)}
+.meta i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55}
+.touch-summary{display:none}
+.touch-summary,.row-summary{font-size:15px;line-height:1.8;color:#ded7cc;margin:7px 0 10px;max-width:47em}
+/* 轮播只在主动操作时移动，圆形箭头始终对准图像的中线。 */
+.turn{
+  display:grid;place-items:center;position:absolute;top:var(--arrow-y,40%);z-index:4;
+  transform:translate(-50%,-50%);width:var(--button);height:var(--button);padding:0;
+  color:#c9c1b6;background:rgba(245,232,218,.13);border:0;border-radius:50%;cursor:pointer;
+  transition:background .22s,color .22s,box-shadow .25s,scale .22s;
+  box-shadow:inset 0 0 0 1px rgba(249,238,225,.12),0 2px 14px #0005
+}
+.turn-prev{left:calc(-1 * var(--offset))}
+.turn-next{left:calc(100% + var(--offset))}
+.turn svg{width:53%;height:53%;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.turn:focus-visible{outline:2px solid var(--hot);outline-offset:4px}
+.turn:is(:active,:focus-visible){background:var(--accent);color:white;box-shadow:0 0 0 2px #100c0a,0 0 0 4px var(--accent)}
+@media(hover:hover){
+  .turn:hover{background:var(--accent);color:white;box-shadow:0 0 0 3px var(--black),0 0 0 5px var(--accent)}
+}
+.reel.is-moving .entry{pointer-events:none;will-change:transform,opacity}
+.reel.is-dragging .reel-view{cursor:grabbing}
+/* 探索更多保留原有的独立描边。 */
+.row::after{
+  pointer-events:none;content:"";position:absolute;inset:0;z-index:2;
+  border:2px solid var(--accent);border-radius:inherit;opacity:0;transition:opacity .24s ease
+}
+.entry.revealed{z-index:2}
+.entry.revealed .card-link{transform:translate3d(0,-5px,0) scale(1.024)}
+/* 精选帖的红框随简介绘制在图内。移出时立即撤去描边，仅让简介淡出。 */
+.peek{border-radius:inherit;pointer-events:none}
+.entry.revealed .peek{opacity:1;box-shadow:inset 0 0 0 2px var(--accent)}
+.entry.revealed .frame img{transform:scale(1.035)}
+.entry.revealed .peek span{transform:none}
+.entry.revealed h3{color:var(--hot)}
+.feature-site .card-link:focus-visible,.feature-site .row:focus-visible{outline:2px solid var(--hot);outline-offset:4px}
+/* 同栏其余文章只在下方出现。 */
+.explore{margin-top:clamp(42px,4.6vw,88px)}
+.more-head{padding-bottom:24px;border-bottom:1px solid var(--fine)}
+.more-head h2{font-size:clamp(23px,1.93vw,33px);letter-spacing:.12em}
+.row{
+  display:grid;position:relative;align-items:center;grid-template-columns:clamp(130px,14vw,222px) minmax(0,1fr) auto;
+  gap:clamp(20px,2.4vw,42px);padding:24px 0;margin-block:6px;scroll-margin-top:76px;
+  transition:transform .32s var(--curve),background-color .28s;isolation:isolate;border-radius:14px
+}
+.row::after{inset:0 -16px;border-width:1.5px}
+.row::before{content:"";position:absolute;inset:auto 0 -3px;height:1px;background:var(--fine);transition:opacity .22s}
+.row-art{aspect-ratio:1.9;height:auto;border-radius:12px}
+.row .meta{margin-top:8px}
+.row-arrow{font:26px/1 var(--latin);margin-right:2vw;transition:transform .24s,color .24s}
+.row-art[src$="im3-3.jpg"]{object-position:50% 24%}
+.row-art[src*="p51-w"]{object-position:50% 95%}
+.row:focus-visible h3,.row:focus-visible .row-arrow{color:var(--hot)}
+@media(hover:hover){
+  .row:hover{transform:translateY(-3px) scale(1.009)}
+  .row:hover::after{opacity:1}
+  .row:hover::before{opacity:0}
+  .row:hover h3,.row:hover .row-arrow,.shelf-foot a:hover{color:var(--hot)}
+  .row:hover .row-arrow{transform:translate(3px,-3px)}
+}
+.shelf-foot,.no-content{font:13px/1.8 var(--sans);color:var(--muted)}
+.shelf-foot{display:flex;justify-content:space-between;gap:12px;padding:32px 0 0}
+.shelf-foot a{white-space:nowrap}
+.no-content{padding:48px 0;text-align:center}
+.reel.static .reel-track{width:100%;justify-content:center;transform:none}
+.reel.static .entry{flex-basis:min(90%,470px)}
+/* 缩窄至平板时仍完整显示简介。手机留出左右相邻照片的局部。 */
+@media(min-width:901px) and (max-width:1100px){
+  .scene-text{margin-left:5.2%;width:30%;padding-block:16px}
+  .scene p{font-size:14px;line-height:1.78}
+  .credits{margin-top:1em}
+  .frame{aspect-ratio:1.32}
+  .peek{padding:5% 6%;gap:5px}
+  .peek span{font-size:14px;line-height:1.6}
+  .entry h3{font-size:18px}
+}
+@media(max-width:900px){
+  .scene{flex-direction:column;align-items:stretch;justify-content:center}
+  .portraits{position:relative;flex:1 0 auto;height:min(77vw,560px)}
+  .cast{left:50%;top:57%;width:var(--mobile-width)}
+  .backdrop{right:var(--narrow-inset);width:135%;width:max(135%,220cqh)}
+  .portraits::after{
+    background:linear-gradient(0deg,var(--black),rgba(13,11,10,.82) 9%,transparent 38%),
+               linear-gradient(180deg,rgba(0,0,0,.24),transparent 28%)
+  }
+  .scene-text{width:auto;padding:0 0 12px;margin:-3vw 6% 0}
+  .scene h2{font-size:clamp(28px,5vw,40px);margin:.25em 0 .32em}
+  .scene p{max-width:38em}
+  .credits{margin-top:1.05em;font-size:13px}
+  .shelf{padding-top:48px;--gap:16px}
+  .reel{--offset:0px;--button:40px}
+  /* 以实际栏宽推回两侧的 6.5% 留白，避免把垂直滚动条计入宽度。 */
+  .reel-view{margin-inline:calc(-100% * 6.5 / 87);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .reel-track{width:min(72vw,540px)}
+  .entry h3{font-size:21px}
+  .meta{font-size:12px;gap:8px}
+  .row h3{font-size:18px}
+  .reel.static .reel-track{display:grid;width:80%}
+}
+@media(max-width:680px){
+  .shelf{--gap:13px}
+  .reel-track{width:78vw}
+  .reel{--button:36px;--radius:14px}
+  .reel-view{padding-top:19px}
+  .entry h3{margin:12px 0 4px;font-size:20px}
+  .touch-summary{font-size:14px}
+  .section-heading{gap:14px}
+  .row{grid-template-columns:28% minmax(0,1fr) 17px;gap:12px;padding:18px 0}
+  .row::after{inset:0 -9px}
+  .row-art{aspect-ratio:1.25;border-radius:10px}
+  .row h3{font-size:16px}
+  .row-summary{font-size:13px;line-height:1.75}
+  .row .meta{font-size:11px;gap:6px;margin-top:4px}
+  .row-arrow{margin:0;font-size:19px}
+  .more-head{padding-bottom:14px}
+  .shelf-foot{font-size:11px}
+}
+@media(max-width:480px){.reel{--offset:-1.7vw}.reel-view{mask-image:none}}
+@media(hover:none),(max-width:680px){
+  /* 窄屏简介在图下显示，图内仅保留选中描边。 */
+  .entry .peek{background:none}
+  .entry .peek > *{display:none}
+  .touch-summary{display:block}
+}
+@media(prefers-reduced-motion:reduce){
+  .entry *,.turn,.row,.row *,.row::after{transition:none!important}
+  .card-link,.entry.revealed .card-link,.entry.revealed .frame img,.row:hover{transform:none}
+}

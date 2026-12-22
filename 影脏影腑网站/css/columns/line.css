@@ -1,21 +1,14 @@
 @charset "utf-8";
-/* 专栏页（台词）：只保留栏头，正文文章由组员分工后填写 */
-
-.columnmain{
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: 64px 28px 100px;
+@import url("shelf.css");
+@import url("stage.css");
+/* 本地字体含 84 句台词和人物印章的字形。首屏留出网站顶栏，下面沿用专栏帖子区。 */
+@font-face{font-family:DialogueSerif;src:url("fonts/Dialogue.otf") format("opentype");font-display:swap}
+#stage{
+  position:relative;isolation:isolate;overflow:hidden;background:#050405;
+  height:var(--scene-height);min-height:280px;
+  mask-image:linear-gradient(#000 90%,transparent 100%)
 }
-.columnmain h1{
-  margin: 0;
-  padding: 0 0 16px;
-  border-bottom: 1px solid var(--line);
-  font-family: var(--serif);
-  font-size: 54px;
-  line-height: 1.2;
-  font-weight: 700;
-}
-@media (max-width: 720px){
-  .columnmain{ padding: 40px 18px 80px; }
-  .columnmain h1{ font-size: 36px; }
-}
+#view{display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom;user-select:none;-webkit-tap-highlight-color:transparent}
+#view:focus-visible{outline-offset:-4px}
+#stage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#initial:not(.sr){position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}

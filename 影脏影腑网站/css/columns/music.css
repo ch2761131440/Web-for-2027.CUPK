@@ -1,21 +1,25 @@
 @charset "utf-8";
-/* 专栏页（配乐）：只保留栏头，正文文章由组员分工后填写 */
+/* 配乐专栏的裁切参数独立保留，换实拍素材时按人脸位置调整。 */
+/* 正文、导航与交互统一见 scene.css 和 shelf.css。 */
+@import url("shelf.css");
+@import url("stage.css");
+body[data-section="music"] {
+  --face-x: 61.1%;
+  --cast-width: 130%;
+  --mobile-width: 215%;
+  --prop-inset: -5%;
+  --narrow-inset: -11%;
+  --backdrop-opacity: 0.7;
+  --backdrop-y: 50.0%;
+  --photo-focus: 50% 50%;
+}
 
-.columnmain{
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: 64px 28px 100px;
+/* 原图按 880 单位标定。每个遮罩只绘制自己的人物，后排肩线延伸到前排下方。 */
+body[data-section="music"] .person:nth-child(1){
+  --cut-left:255;--cut-width:387;
+  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='255 0 387 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M264 300 L303 221 Q321 189 395 166 Q412 159 418 132 L413 123 Q405 101 400 69 Q401 48 416 40 Q422 24 442 20 Q448 9 460 17 L477 18 Q486 10 500 23 Q521 24 526 53 Q545 65 526 106 L518 111 L517 130 Q520 136 500 161 L501 170 Q523 181 560 198 L581 216 L620 251 L633 300 Z'/></svg>");
 }
-.columnmain h1{
-  margin: 0;
-  padding: 0 0 16px;
-  border-bottom: 1px solid var(--line);
-  font-family: var(--serif);
-  font-size: 54px;
-  line-height: 1.2;
-  font-weight: 700;
-}
-@media (max-width: 720px){
-  .columnmain{ padding: 40px 18px 80px; }
-  .columnmain h1{ font-size: 36px; }
+body[data-section="music"] .person:nth-child(2){
+  --cut-left:472;--cut-width:352;
+  --profile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='472 0 352 293.333' preserveAspectRatio='none'><defs><filter id='f'><feGaussianBlur stdDeviation='1.05'/></filter></defs><path filter='url(%23f)' fill='white' d='M581 216 L601 209 L598 196 Q585 190 582 172 Q576 172 574 163 L568 151 Q544 112 572 75 Q607 46 651 69 Q678 78 676 122 Q681 139 670 158 L663 160 L663 180 Q684 188 693 203 Q783 218 800 272 L814 300  L480 300 Q508 232 581 216 Z'/></svg>");
 }
