@@ -155,7 +155,22 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   font-weight: 600;
 }
 .btn.solid:hover{ background: #d9d0bd; border-color: #d9d0bd; color: var(--jin-dk); }
-.btn.ghost:hover{ background: rgba(236, 228, 212, .12); border-color: var(--jin); }
+/* 悬停时字色必须显式写回象牙白：base.css 的 .btn:hover 会把字色翻成 var(--wall)，
+   而目录页把 --wall 翻成了墨黑，幽灵按钮悬停时文字就会和底色混在一起看不见。 */
+.btn.ghost:hover{
+  background: rgba(236, 228, 212, .12);
+  border-color: var(--jin);
+  color: var(--jin-hi);
+}
+.btn.ghost:hover .btn-en{ color: var(--jin); }
+/* 按钮里的英文与跳转目标处（话题榜标题 .sec-title em）的 Board 用同一套字体 */
+.btn-en{
+  font-family: var(--en);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: .08em;
+  color: var(--jin);
+}
 
 .chip{
   display: inline-flex;
@@ -980,7 +995,8 @@ body.catalog .topbar svg{
 .card-articles a::after{
   background:var(--paper) var(--texture) var(--offset) center/330px 102px;
 }
-.card-articles a:is(:hover,:focus-visible){color:var(--pigment);translate:0 -2px;text-decoration:underline;text-underline-offset:4px}
+/* 悬停/聚焦剪报标签时只变字色和上移 2px，不加下划线（任务要求：标签悬停不显示横线） */
+.card-articles a:is(:hover,:focus-visible){color:var(--pigment);translate:0 -2px;text-decoration:none}
 .no-articles{font:400 16px/1.6 var(--cn);letter-spacing:.08em;color:#e0dedb;text-shadow:0 1px 6px #100d0b}
 @media(max-width:600px){
   .card-body .section-link{min-width:112px;padding:0 12px;font-size:14px}
