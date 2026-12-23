@@ -7,11 +7,25 @@
   var key = 'yzTour';
   var seen = 'yzTourSeen';
   var target, advance;
-  var start = document.createElement('button');
+  var start = find('#tour-start') || document.createElement('button');
   start.id = 'tour-start';
   start.textContent = '网页演示';
   if (home) document.body.appendChild(start);
+  // 存储不可用时仍能在本页开始演示。
+  function available(storage) {
+    var memory = {};
+    return {
+      getItem: function (key) { try { return storage().getItem(key); } catch (e) { return memory[key] || null; } },
+      setItem: function (key,value) { memory[key] = value; try { storage().setItem(key,value); } catch (e) {} },
+      removeItem: function (key) { delete memory[key]; try { storage().removeItem(key); } catch (e) {} }
+    };
+  }
+  var sessionStorage = available(function () { return window.sessionStorage; });
+  var localStorage = available(function () { return window.localStorage; });
 
+  var light = document.createElement('div');
+  light.id = 'tour-light';
+  light.setAttribute('aria-hidden','true');
   var note = document.createElement('div');
   note.id = 'tour-note';
   note.hidden = true;
@@ -39,9 +53,12 @@
     if (!sessionStorage.getItem(key)) return;
     clearTimeout(timer);
     sessionStorage.setItem(paused,'yes');
-    note.hidden = start.hidden = true;
+    note.hidden = true;
+    start.hidden = false;
+    sizeWatch.disconnect();
+    light.remove();
     target = null;
-    resume.hidden = false;
+    resume.hidden = !!home;
   }
   resume.firstChild.onclick = function () {
     sessionStorage.removeItem(paused);
@@ -55,7 +72,9 @@
     if (!note.hidden && !target) collapse();
   });
   function welcome() {
-    start.hidden = true;
+    start.hidden = false;
+    sizeWatch.disconnect();
+    light.remove();
     target = null;
     document.body.appendChild(note);
     note.classList.add('welcome');
@@ -75,6 +94,13 @@
     if (!target.isConnected) return collapse();
     var box = target.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight) return collapse();
+    // 亮区跟随按钮，遮罩不接管鼠标事件。
+    var pad = 6;
+    light.style.left = box.left - pad + 'px';
+    light.style.top = box.top - pad + 'px';
+    light.style.width = box.width + pad * 2 + 'px';
+    light.style.height = box.height + pad * 2 + 'px';
+    light.style.borderRadius = (box.height > 100 ? 24 : box.height / 2 + pad) + 'px';
     var x = box.left + box.width / 2;
     var left = Math.max(12, Math.min(x - note.offsetWidth / 2, innerWidth - note.offsetWidth - 12));
     var above = box.bottom + note.offsetHeight + 40 > innerHeight;
@@ -85,18 +111,22 @@
     note.style.setProperty('--tip', Math.max(15,Math.min(note.offsetWidth-15,x-left+(above ? -6 : 6))) + 'px');
   }
 
+  var sizeWatch = new ResizeObserver(position);
   function hint(selector, text, action) {
+    sizeWatch.disconnect();
     note.classList.remove('welcome');
     next.textContent = '下一步';
     target = find(selector);
     if (!target) return finish();
+    sizeWatch.observe(target);
+    sizeWatch.observe(note);
     advance = action;
     next.hidden = !action;
     exit.textContent = action === finish ? '完成' : '退出';
     if (action === finish) next.hidden = true;
     note.hidden = false;
     idle();
-    (panel && panel.open ? panel : document.body).appendChild(note);
+    (panel && panel.open ? panel : document.body).append(light, note);
     note.querySelector('span').textContent = text;
     var rect = target.getBoundingClientRect();
     if (rect.top < 0 || rect.bottom > innerHeight)
@@ -112,6 +142,8 @@
     sessionStorage.removeItem(saved);
     document.querySelectorAll('.tour-sample').forEach(function (el) { el.remove(); });
     if (find('#sampleSave')) location.replace('pages/columns/role.html#shelf');
+    sizeWatch.disconnect();
+    light.remove();
     target = null;
     note.hidden = true;
     start.hidden = false;
@@ -188,7 +220,7 @@
     if (step === 'welcome') return welcome();
     chapter('找到电影');
     if (home) {
-      start.hidden = true;
+      start.hidden = false;
       hint('#filmSearch','输入「霸王别姬」，点相机进入电影目录。');
     } else if (menu) {
       chapter('电影目录');
@@ -227,7 +259,7 @@
       if (step === 'read') {
         sessionStorage.setItem(key,'board');
         hint('.back','返回电影目录，去看看大家的讨论。');
-      } else if (find('.player')) hint('.player','鼠标移到人物上，就能读到角色介绍。',posts);
+      } else if (find('.yu .hotspot')) hint('.yu .hotspot','把鼠标移到程蝶衣的头像上，看看角色介绍。',posts);
       else posts();
     } else if (find('.members-table')) personal();
     else if (find('.back')) hint('.back','点这里返回上一页。');
@@ -247,6 +279,8 @@
 
   });
   start.onclick = function () {
+    sessionStorage.removeItem(paused);
+    resume.hidden = true;
     sessionStorage.removeItem(saved);
     sessionStorage.setItem(key,'welcome');
     show();
@@ -260,7 +294,7 @@
       }
       if (sessionStorage.getItem(key)) show();
       else finish();
-    } catch (error) { start.hidden = true; note.hidden = true; }
+    } catch (error) { start.hidden = false; note.hidden = true; }
   });
   if (find('#sortBtn')) find('#sortBtn').addEventListener('click',function () {
     if (target === find('#sortBtn')) write();
@@ -306,11 +340,12 @@
   }
   // 用户选择别的入口时让出页面，不阻止链接、表单或浏览器返回。
   document.addEventListener('click',function (e) {
-    if (note.hidden || note.contains(e.target) || resume.contains(e.target)) return;
+    if (note.hidden || note.contains(e.target) || resume.contains(e.target) || start.contains(e.target)) return;
     idle();
     if (!target) return collapse();
     if (target.contains(e.target)) return;
     if (e.target.closest('#composer, #composeVeil, #commentTrigger, #composeFab, #sortList, #favMenu, #favFilterBtn, .contents-key, #musicToggle, #filmSearch, #sampleSave')) return;
+    if (e.target.closest('#tour-start')) return;
     if (e.target.closest('a,button,input,textarea,select')) collapse();
   },true);
   document.addEventListener('keydown',function (e) {

@@ -8,12 +8,17 @@ button.site-music {
 .site-music.is-playing { background:#821f29 }
 .site-music:not(.is-playing) path:last-child,.site-music.is-playing path:first-child {display:none}
 
-/* 跟目录侧栏同色的纸签 */
+/* 用亮区外的阴影压暗页面，保留原按钮的颜色。 */
+#tour-light {
+  position:fixed; z-index:999; pointer-events:none;
+  box-shadow:0 0 0 2px #ffffffdb,0 0 0 150vmax rgba(5,7,12,.68);
+}
+#tour-light:has(+ #tour-note[hidden]) {display:none}
 #tour-start, #tour-note {
   position:fixed; z-index:1000; box-sizing:border-box;
   font:19px/1.5 "Kaiti SC",STKaiti,KaiTi,serif;
-  color:#30221d; background:#f5ecdc; letter-spacing:.025em;
-  box-shadow:0 6px 20px #20100933,0 1px 3px #21100d22;
+  color:#20242b; background:#f2f4f6; letter-spacing:.025em;
+  box-shadow:0 10px 34px #060a1638;
 }
 #tour-start {
   left:24px; bottom:24px; padding:6px 18px;
@@ -21,12 +26,12 @@ button.site-music {
 }
 #tour-note {
   width:max-content; max-width:calc(100vw - 24px);
-  display:flex; align-items:center; gap:14px; border-radius:3px;
-  text-align:left; padding:13px 18px; isolation:isolate;
+  display:flex; align-items:center; gap:14px; border-radius:28px;
+  text-align:left; padding:15px 23px; isolation:isolate;
 }
 #tour-note::before {
   content:""; position:absolute; inset:0; border-radius:inherit;
-  background:url(../assets/search-grain.png); opacity:.15; mix-blend-mode:multiply;
+  background:url(../assets/search-grain.png); opacity:.055; mix-blend-mode:multiply;
   pointer-events:none; z-index:-1;
 }
 #tour-note span {max-width:15em; min-width:0}
@@ -36,7 +41,7 @@ button.site-music {
 }
 #tour-note button {
   padding:4px 0; border:0; background:none; white-space:nowrap;
-  cursor:pointer; color:#69584e; font:14px/1.6 "Songti SC",serif;
+  cursor:pointer; color:#535a65; font:14px/1.6 "Songti SC",serif;
 }
 #tour-note button:first-of-type {color:#821f29; font-weight:700}
 #tour-note button:hover {text-decoration:underline}
@@ -47,8 +52,8 @@ button.site-music {
 #tour-note.above svg {top:100%; transform:translateX(-50%) rotate(180deg)}
 #tour-note.welcome {
   left:50% !important; top:50% !important; transform:translate(-50%,-50%);
-  width:460px; padding:36px 38px; flex-wrap:wrap; justify-content:start;
-  gap:22px; box-shadow:0 16px 55px #17080366,0 0 0 100vmax #15080566;
+  width:460px; border-radius:36px; padding:36px 38px; flex-wrap:wrap; justify-content:start;
+  gap:22px; box-shadow:0 16px 55px #17080366,0 0 0 100vmax #06080db3;
 }
 #tour-note.welcome span {max-width:none; width:100%;white-space:pre-line;line-height:1.85}
 #tour-note.welcome span::before {
@@ -65,7 +70,7 @@ button.site-music {
 #tourRead {display:block; width:fit-content; margin:16px 0; font-size:22px}
 #tourFound {width:fit-content}
 @media(max-width:540px){
-  #tour-note {font-size:16px; padding:10px 12px;gap:10px}
+  #tour-note {font-size:16px; padding:12px 17px;gap:10px}
   #tour-note.welcome {padding:24px}
 }
 
@@ -89,7 +94,9 @@ button.site-music {
 #tour-note button {pointer-events:auto}
 #tour-resume {
   position:fixed; bottom:16px; left:16px; z-index:68; display:flex;
-  background:#f5ecdc; border-radius:24px; box-shadow:0 2px 12px #16090930;
+  background:#f2f4f6; border-radius:24px; box-shadow:0 2px 12px #16090930;
 }
 #tour-resume[hidden] {display:none}
 #tour-resume button {font:16px/1.5 "Kaiti SC",KaiTi,serif; background:none; color:#731721; border:0; cursor:pointer; padding:7px 12px}
+
+body:has(.role-scene.is-active) #tour-light { opacity:.18 }
