@@ -7,10 +7,21 @@
   var key = 'yzTour';
   var seen = 'yzTourSeen';
   var target, advance;
-  var start = document.createElement('button');
+  var start = find('#tour-start') || document.createElement('button');
   start.id = 'tour-start';
   start.textContent = '网页演示';
   if (home) document.body.appendChild(start);
+  // 存储不可用时仍能在本页开始演示。
+  function available(storage) {
+    var memory = {};
+    return {
+      getItem: function (key) { try { return storage().getItem(key); } catch (e) { return memory[key] || null; } },
+      setItem: function (key,value) { memory[key] = value; try { storage().setItem(key,value); } catch (e) {} },
+      removeItem: function (key) { delete memory[key]; try { storage().removeItem(key); } catch (e) {} }
+    };
+  }
+  var sessionStorage = available(function () { return window.sessionStorage; });
+  var localStorage = available(function () { return window.localStorage; });
 
   var note = document.createElement('div');
   note.id = 'tour-note';
@@ -39,7 +50,9 @@
     if (!sessionStorage.getItem(key)) return;
     clearTimeout(timer);
     sessionStorage.setItem(paused,'yes');
-    note.hidden = start.hidden = true;
+    note.hidden = true;
+    start.hidden = false;
+    if (home) { resume.hidden = true; return; }
     target = null;
     resume.hidden = false;
   }
@@ -55,7 +68,7 @@
     if (!note.hidden && !target) collapse();
   });
   function welcome() {
-    start.hidden = true;
+    start.hidden = false;
     target = null;
     document.body.appendChild(note);
     note.classList.add('welcome');
@@ -188,7 +201,7 @@
     if (step === 'welcome') return welcome();
     chapter('找到电影');
     if (home) {
-      start.hidden = true;
+      start.hidden = false;
       hint('#filmSearch','输入「霸王别姬」，点相机进入电影目录。');
     } else if (menu) {
       chapter('电影目录');
@@ -247,6 +260,8 @@
 
   });
   start.onclick = function () {
+    sessionStorage.removeItem(paused);
+    resume.hidden = true;
     sessionStorage.removeItem(saved);
     sessionStorage.setItem(key,'welcome');
     show();
@@ -260,7 +275,7 @@
       }
       if (sessionStorage.getItem(key)) show();
       else finish();
-    } catch (error) { start.hidden = true; note.hidden = true; }
+    } catch (error) { start.hidden = false; note.hidden = true; }
   });
   if (find('#sortBtn')) find('#sortBtn').addEventListener('click',function () {
     if (target === find('#sortBtn')) write();
@@ -306,11 +321,12 @@
   }
   // 用户选择别的入口时让出页面，不阻止链接、表单或浏览器返回。
   document.addEventListener('click',function (e) {
-    if (note.hidden || note.contains(e.target) || resume.contains(e.target)) return;
+    if (note.hidden || note.contains(e.target) || resume.contains(e.target) || start.contains(e.target)) return;
     idle();
     if (!target) return collapse();
     if (target.contains(e.target)) return;
     if (e.target.closest('#composer, #composeVeil, #commentTrigger, #composeFab, #sortList, #favMenu, #favFilterBtn, .contents-key, #musicToggle, #filmSearch, #sampleSave')) return;
+    if (e.target.closest('#tour-start')) return;
     if (e.target.closest('a,button,input,textarea,select')) collapse();
   },true);
   document.addEventListener('keydown',function (e) {
