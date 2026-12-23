@@ -439,7 +439,7 @@
     "sourceTitle": "人得自个儿成全自个儿",
     "sourceUrl": "https://book.douban.com/review/1988013/",
     "sourcePartial": false,
-    "cover": "images/columns/shot-7-17.webp",
+    "cover": "images/columns/stills/im5-1.jpg",
     "previewImage": "images/columns/stills/im5-1.jpg",
     "url": "pages/columns/essays/line-02.html",
     "cardTitle": "人得自个儿成全自个儿"

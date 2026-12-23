@@ -17,8 +17,4 @@
   panel.addEventListener("click", e => {
     if (e.target.closest("a") || e.clientX > panel.getBoundingClientRect().right) panel.close();
   });
-  // 让浏览器处理对话框的 Esc，避免同时关闭已选中的章节或剧照。
-  panel.addEventListener("keydown", e => {
-    if (e.key === "Escape") e.stopPropagation();
-  });
 })();
