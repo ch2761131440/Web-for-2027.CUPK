@@ -1,10 +1,5 @@
 @charset "utf-8";
-/* ==========================================================================
-   搜索页（首页）—— 2026-12-20 整合版
-   背景为拍摄台上的底片、录音带与线圈，右侧留出一束光；站名与搜索是页面主体。
-   home.js 负责搜索提交和切镜时机，这里定义切镜的视觉效果。
-   ========================================================================== */
-
+/* 首页布局和快门动画 */
 html{ height: 100%; }
 body.home{
   --search-paper: #f6f4ef;
@@ -113,7 +108,7 @@ body.home{
   pointer-events: none;
   opacity: .10;
   mix-blend-mode: screen;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("../assets/search-grain.png");
   background-size: 160px 160px;
 }
 
@@ -142,10 +137,11 @@ body.home{
   border-style: solid;
   border-width: 0;
 }
-.corner.tl{ top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; transform: translate(-3px, -3px); }
-.corner.tr{ top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; transform: translate(3px, -3px); }
-.corner.bl{ bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; transform: translate(-3px, 3px); }
-.corner.br{ bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; transform: translate(3px, 3px); }
+/* 两条边拼成一个角，位置跟着搜索框 */
+.corner.tl, .corner.tr{ top:-4px; border-top-width:1px }
+.corner.bl, .corner.br{ bottom:-4px; border-bottom-width:1px }
+.corner.tl, .corner.bl{ left:-4px; border-left-width:1px }
+.corner.tr, .corner.br{ right:-4px; border-right-width:1px }
 
 .search input{
   position: relative;
@@ -278,14 +274,7 @@ body.cut .bar{ width: 100%; }
 @font-face {
   font-family: "Noto Serif SC";
   src: url("../assets/fonts/notoserif-400.woff2?v=3") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Noto Serif SC";
-  src: url("../assets/fonts/notoserif-400.woff2?v=3") format("woff2");
-  font-weight: 700;
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }

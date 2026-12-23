@@ -1,9 +1,7 @@
 @charset "utf-8";
 /* 影片目录页。专题动画的样式在 columns.css 中。 */
 
-/* --------------------------------------------------------------------------
-   0. 本地字体：思源宋体子集（只含本站用字 + GB2312 一级汉字）
-   -------------------------------------------------------------------------- */
+/* 0. 本地字体：思源宋体子集（只含本站用字 + GB2312 一级汉字） */
 @font-face{
   font-family: "Source Han Serif SC";
   src: url("../fonts/SourceHanSerifSC-Regular.woff2") format("woff2");
@@ -19,9 +17,7 @@
   font-display: swap;
 }
 
-/* --------------------------------------------------------------------------
-   1. 变量：颜色、字体、圆角、滚动进度
-   -------------------------------------------------------------------------- */
+/* 1. 变量：颜色、字体、圆角、滚动进度 */
 body.catalog{
   /* —— 墨黑：页面底色与三层抬升 —— */
   --mo:    #0d0b0a;
@@ -77,9 +73,7 @@ body.catalog button:focus-visible{
   outline-offset: 4px;
 }
 
-/* --------------------------------------------------------------------------
-   2. 顶栏：半透明墨黑 + 毛玻璃，底部一条 2px 朱红进度线
-   -------------------------------------------------------------------------- */
+/* 2. 顶栏：半透明墨黑 + 毛玻璃，底部一条 2px 朱红进度线 */
 body.catalog .topbar{
   position: fixed;
   left: 0; right: 0; top: 0;
@@ -106,9 +100,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   transform: scaleX(var(--scroll, 0));
 }
 
-/* --------------------------------------------------------------------------
-   3. 通用小部件：英文小标、药丸按钮、药丸标签
-   -------------------------------------------------------------------------- */
+/* 3. 通用小部件：英文小标、药丸按钮、药丸标签 */
 .kicker{
   display: flex;
   align-items: center;
@@ -218,9 +210,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
               transform .7s cubic-bezier(.3, 0, 0, 1);
 }
 
-/* --------------------------------------------------------------------------
-   4. 首屏：吸顶视频 + 不规则羽化幕布 + 竖排片名
-   -------------------------------------------------------------------------- */
+/* 4. 首屏：吸顶视频 + 不规则羽化幕布 + 竖排片名 */
 .hero{
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -242,7 +232,6 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   --hx: 78%;
   --hy: 50%;
   --hr: 36vmin;
-  --feather: 6vmin;
 }
 .hero-video{
   width: 100%; height: 100%;
@@ -261,27 +250,15 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
                             rgba(13,11,10,0) 66%, rgba(13,11,10,.82) 100%);
 }
 
-/* 深色幕布的开孔用 SVG 亮度蒙版，羽化和暗角分层保留。 */
-.hero-curtain{
-  position: absolute;
-  inset: 0;
-  opacity: 1;
-  will-change: opacity;
-}
+/* 图片中间透明，四周补上和背景一样的深色 */
+.hero-curtain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .hero-aperture{
-  display: block;
-  width: 100%;
-  height: 100%;
-  color: var(--mo);
+  position:absolute;left:0;top:0;width:900px;height:900px;max-width:none;
+  outline:2px solid var(--mo);box-shadow:0 0 0 180vmax var(--mo);
+  transform:translate(78vw,50vh) translate(-50%,-50%) scale(.9);
 }
 
-/* 海报：放在竖排片名和右侧圆窗之间的空处（Criterion 收藏版封面，1288×1600）。
-   占位盒 .hero-poster-box 是 flex 子项：align-self:stretch 让它被拉伸到这一行的
-   高度（也就是竖排片名的高度），width:0 让它自己不占位、也不会把这一行撑高；
-   海报绝对定位在盒子里，height:100% + width:auto，宽度按 1288/1600 自动反推 ——
-   所以海报的长度始终和片名差不多长。它落在文案层里、位置在圆窗左侧，
-   永远不会盖住挖孔里的视频。
-   滚动时脚本只写 --po（不透明度）和 --ps（缩放）：边放大边淡出。 */
+/* 海报和竖排片名一样高 */
 .hero-poster-box{
   position: relative;
   flex: 0 0 auto;
@@ -294,7 +271,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   left: 0; top: 0;
   /* 高度 = 片名高度（占位盒被 flex 拉伸成片名那么高），
      但不超过 26vw 换算过来的高度：窗口窄一点时海报自动收小，
-     不会伸进右侧的圆窗里 */
+     不会伸进右侧的窗口里 */
   height: min(100%, calc(26vw * 1600 / 1288));
   /* 宽度 = 片名高度 × 1288/1600。片名是竖排四个字，
      每个字占 1em 字号 + .16em 字距，所以片名高度 = 4.64 × 字号 */
@@ -395,9 +372,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 /* 行程：给幕布留出“从小到大”的滚动距离 */
 .hero-spacer{grid-area:2 / 1; height:100vh}
 
-/* --------------------------------------------------------------------------
-   5. 专题栏：五张圆角卡片堆叠
-   -------------------------------------------------------------------------- */
+/* 5. 专题栏：五张圆角卡片堆叠 */
 .stack{
   position: relative;
   z-index: 1;
@@ -538,9 +513,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 .card-go i{ font-style: normal; transition: transform .3s ease; }
 .card-go:hover i{ transform: translateX(4px); }
 
-/* --------------------------------------------------------------------------
-   7. 话题榜：下拉菜单、分段药丸、圆角条目
-   -------------------------------------------------------------------------- */
+/* 7. 话题榜：下拉菜单、分段药丸、圆角条目 */
 .board-sec{
   position: relative;
   z-index: 1;
@@ -784,9 +757,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 }
 .empty{ color: var(--jin-lo); padding: 26px 0; }
 
-/* --------------------------------------------------------------------------
-   8. 页脚
-   -------------------------------------------------------------------------- */
+/* 8. 页脚 */
 .cat-foot{
   position: relative;
   z-index: 1;
@@ -805,9 +776,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   color: var(--jin-mid);
 }
 
-/* --------------------------------------------------------------------------
-   9. 响应式
-   -------------------------------------------------------------------------- */
+/* 9. 响应式 */
 @media (max-width: 1180px){
   /* 窄一点就回到“标题在上、摘要在下”：再并排，摘要列会被挤成一条窄缝 */
   .bar .hit{ grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -823,9 +792,9 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
 
 @media (max-width: 760px){
   body.catalog .topbar{ padding: 14px 20px; }
-  /* 窄屏把圆窗往左收一点，否则会被右边缘切掉一半 */
+  /* 窄屏把窗口往左收一点，否则会被右边缘切掉一半 */
   .hero-stage{ --hx: 70%; --hr: 30vmin; }
-  /* 窄屏没有“片名与圆窗之间的空处”，海报直接隐藏，不去挡挖孔里的视频 */
+  /* 窄屏没有“片名与窗口之间的空处”，海报直接隐藏，不去挡挖孔里的视频 */
   .hero-poster-box{ display: none; }
   .hero-copy{
     grid-template-columns: minmax(0, 1fr);
@@ -848,9 +817,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
   .bar .heat{ width: 96px; }
 }
 
-/* --------------------------------------------------------------------------
-   10. 减少动态效果：全部动效降级为静态终态
-   -------------------------------------------------------------------------- */
+/* 10. 减少动态效果：全部动效降级为静态终态 */
 @media (prefers-reduced-motion: reduce){
   .reveal{ opacity: 1; transform: none; }
   .bar{ opacity: 1; transform: none; }
@@ -982,32 +949,39 @@ body.catalog .topbar svg{
 }
 .card-articles li:not(.no-articles){
   width:fit-content;max-width:100%;
-  margin:var(--gap) 0 0;position:relative;
+  margin:10px 0 0;position:relative;
 }
 .card-articles li+li::before{
   content:"";position:absolute;
-  top:calc(var(--gap) * -.5);left:6%;width:84%;height:1px;
+  top:-5px;left:6%;width:84%;height:1px;
   background:rgb(255 255 255 / 17%);
 }
 .card-articles a{
   display:block;position:relative;isolation:isolate;
   padding:10px 21px;min-height:46px;
-  color:var(--pigment);text-shadow:none;letter-spacing:.022em;
+  color:#241f1c;text-shadow:none;letter-spacing:.022em;
   overflow-wrap:anywhere;text-wrap:pretty;
   transform:rotate(var(--cant));
-  filter:drop-shadow(0 2px 1px #0005);
   transition:translate .2s ease;
 }
-.card-articles a::before,.card-articles a::after{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
-  clip-path:var(--edge);
+/* 只拉伸纸张，标题仍然可以换行 */
+.card-articles li:first-child{margin-top:2px}
+.card-articles a span{
+  display:block;position:relative;z-index:1;
+  font:700 clamp(17px,1.37vw,22px)/1.48 var(--cn);
+  color:#241f1c;
 }
-.card-articles a::before{background:#f6f5ef;transform:translate(.4px,1.1px)}
-.card-articles a::after{
-  background:var(--paper) var(--texture) var(--offset) center/330px 102px;
+.card-articles a::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:var(--paper-image) center/100% 100% no-repeat;
 }
-/* 悬停/聚焦剪报标签时只变字色和上移 2px，不加下划线（任务要求：标签悬停不显示横线） */
-.card-articles a:is(:hover,:focus-visible){color:var(--pigment);translate:0 -2px;text-decoration:none}
+.card-articles li:nth-child(5n+1) a{--paper-image:url("../images/catalog/paper0.png");--cant:-0.35deg}
+.card-articles li:nth-child(5n+2) a{--paper-image:url("../images/catalog/paper1.png");--cant:0.26deg}
+.card-articles li:nth-child(5n+3) a{--paper-image:url("../images/catalog/paper2.png");--cant:-0.15deg}
+.card-articles li:nth-child(5n+4) a{--paper-image:url("../images/catalog/paper3.png");--cant:0.37deg}
+.card-articles li:nth-child(5n+5) a{--paper-image:url("../images/catalog/paper4.png");--cant:-0.22deg}
+.card-articles a:is(:hover,:focus-visible){color:#241f1c;translate:0 -2px;text-decoration:underline;text-underline-offset:4px}
+
 .no-articles{font:400 16px/1.6 var(--cn);letter-spacing:.08em;color:#e0dedb;text-shadow:0 1px 6px #100d0b}
 @media(max-width:600px){
   .card-body .section-link{min-width:112px;padding:0 12px;font-size:14px}
@@ -1105,3 +1079,6 @@ html:has(#contents[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   body.catalog :is(.contents-key,.topnav a,.music-toggle,.btn,.section-link,.linkbtn.fav){transition:none;translate:none!important;transform:none}
 }
+
+/* 跳转时给顶栏留位置 */
+#columns, #boardSec{scroll-margin-top:64px}
