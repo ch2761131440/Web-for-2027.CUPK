@@ -1,6 +1,7 @@
 /* 专栏文章只在专栏页读取，沿用组内独立文章链接。 */
 (function () {
   "use strict";
+  // 读取 body 上的 data-section，五栏共用此文件。
   const section = document.body.dataset.section;
   const reel = document.querySelector(".reel");
   const viewport = reel.querySelector(".reel-view");
@@ -9,265 +10,152 @@
   const prev = reel.querySelector(".turn-prev");
   const next = reel.querySelector(".turn-next");
   const live = reel.querySelector(".reel-status");
-  const items = (window.YZ?.articles || [])
-    .filter(a => a.sectionId === section && a.title && /^pages\/[\w/-]+\.html$/.test(a.url))
-    .sort((a,b) => Number(!!b.featured)-Number(!!a.featured) || a.slot-b.slot);
+  // 每篇文章来自同一份清单。按栏目筛选，再按原始位置编号排序。
+  const items = [];
+  for (const article of window.YZ.articles || []) {
+    if (article.sectionId !== section || !article.title) continue;
+    // 只接收本工程 pages 目录下的相对路径。
+    if (/^pages\/[\w/-]+\.html$/.test(article.url)) items.push(article);
+  }
+  items.sort(function (a, b) {
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    return a.slot - b.slot;
+  });
+  // 只把有真实链接的精选卡片放入数组，补位副本另外生成。
   const slides = [];
   const small = matchMedia("(max-width:900px)");
   const reduce = matchMedia("(prefers-reduced-motion:reduce)");
-  let moving = false;
 
-  function node(tag,cls,text) {
+  // 用 textContent 放置标题和摘要，避免把文章文字当作标签。
+  function node(tag, cls, text) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
+    // 同一方法也能生成没有文字的图片容器。
     if (text) el.textContent = text;
     return el;
   }
-  function image(path,cls) {
-    const el = node("img",cls);
-    el.src = /^images\/[\w/-]+\.(?:jpe?g|webp|png)$/i.test(path) ? path : "images/still-"+section+".jpg";
+  // 缺图时沿用本栏默认剧照，下方普通文章的封面延后加载。
+  function image(path, cls) {
+    const el = node("img", cls);
+    el.src = /^images\/[\w/-]+\.(?:jpe?g|webp|png)$/i.test(path) ? path : "images/still-" + section + ".jpg";
     el.alt = "";
+    // 封面只作展示，禁止把图片拖出页面。
     el.draggable = false;
     el.decoding = "async";
     if (cls === "row-art") el.loading = "lazy";
     return el;
   }
-  function caption(a,featured) {
-    const el=node("div","caption");
-    const meta=node("div","meta");
-    el.append(node("h3","",a.cardTitle || a.title),node("p",featured ? "touch-summary":"row-summary",a.summary));
-    [a.kind,a.sourceDate?.slice(0,4)].filter(Boolean).forEach((text,i)=>{
-      if (i) meta.append(node("i"));
-      meta.append(node("span","",text));
-    });
-    el.append(meta);
-    return el;
+  // 两类入口都只在封面旁列出标题，精选摘要由图片内的遮罩显示。
+  function caption(item) {
+    return node("h3", "caption", item.cardTitle || item.title);
   }
-  // 短暂经过不立即展开摘要，焦点移到卡片上时则直接展示简介。
-  function watch(entry,link) {
-    let timer;
-    function hide() {
-      clearTimeout(timer);
-      entry.classList.remove("revealed");
-    }
-    link.addEventListener("pointerenter",event=>{
-      if (event.pointerType!=="mouse" || moving) return;
-      timer=setTimeout(()=>{
-        if (!moving && !entry.inert && link.matches(":hover")) entry.classList.add("revealed");
-      },105);
-    });
-    link.addEventListener("pointerleave",hide);
-    link.addEventListener("blur",hide);
-    link.addEventListener("focus",()=>{
-      if (!moving && link.matches(":focus-visible")) entry.classList.add("revealed");
-    });
-    link.addEventListener("keydown",e=>{ if (e.key==="Escape") hide(); });
-  }
-  items.forEach((item,index)=>{
+  // 前三篇精选进入轮播，其他文章进入“探索更多”。
+  items.forEach(function (item, index) {
     const featured = item.featured && slides.length < 3;
-    const link=node("a",featured ? "card-link":"row");
-    link.href=item.url;
-    const id="slot-"+(item.slot || index+1);
+    const link = node("a", featured ? "card-link" : "row");
+    link.href = item.url;
+    // 序号供文章的返回链接使用，不随轮播顺序改变。
+    const id = "slot-" + (item.slot || index + 1);
     if (featured) {
-      const entry=node("article","entry");
-      entry.id=id;
-      link.draggable=false;
-      link.setAttribute("aria-label",item.title+"　"+item.summary);
-      const frame=node("div","frame");
-      const peek=node("div","peek");
-      peek.append(node("span","",item.summary),node("b","","阅读图文 →"));
-      // 这张原封面为黑白剧照，列表使用同一篇已配好的彩色预览图。
-      const cover=item.cover==="images/columns/shot-7-17.webp" ? item.previewImage : item.cover;
-      frame.append(image(cover,"first"),peek);
-      link.append(frame,caption(item,true));
+      const entry = node("article", "entry");
+      entry.id = id;
+      link.draggable = false;
+      link.setAttribute("aria-label", item.title + "　" + item.summary);
+      // 图片和遮罩放在同一个圆角容器内，避免红框超出。
+      const frame = node("div", "frame");
+      const peek = node("div", "peek");
+      peek.append(node("span", "", item.summary), node("b", "", "阅读图文 →"));
+      frame.append(image(item.cover, "first"), peek);
+      link.append(frame, caption(item));
       entry.append(link);
-      watch(entry,link);
       slides.push(entry);
     } else {
-      link.id=id;
-      const arrow=node("span","row-arrow","↗");
-      arrow.setAttribute("aria-hidden","true");
-      link.append(image(item.cover,"row-art"),caption(item,false),arrow);
+      // 普通文章直接使用链接作为返回位置，无须额外的卡片容器。
+      link.id = id;
+      const arrow = node("span", "row-arrow", "↗");
+      arrow.setAttribute("aria-hidden", "true");
+      link.append(image(item.cover, "row-art"), caption(item), arrow);
       more.append(link);
     }
   });
-  document.querySelector(".featured").hidden=!slides.length;
-  document.querySelector(".explore").hidden=!more.children.length;
-  document.getElementById("empty").hidden=!!items.length;
+  // 某栏没有文章时，隐藏空标题和轮播按钮。
+  document.querySelector(".featured").hidden = !slides.length;
+  document.querySelector(".explore").hidden = !more.children.length;
+  document.getElementById("empty").hidden = !!items.length;
 
+  // 从文章返回时，根据 #slot-序号 定位原帖，并把对应精选帖放在中间。
   const target = /^#slot-\d+$/.test(location.hash) ? location.hash.slice(1) : "";
-  const selected = slides.findIndex(s=>s.id===target);
-  if (slides.length===3) startReel();
+  const selected = slides.findIndex(s => s.id === target);
+  if (slides.length === 3) startReel();
   else {
     // 内容不足时直接列出已有文章，不出现无效轮播。
     reel.classList.add("static");
-    prev.hidden=next.hidden=true;
+    prev.hidden = next.hidden = true;
     track.append(...slides);
   }
-  if (target) document.getElementById(target)?.scrollIntoView({block:"center"});
+  if (target) document.getElementById(target)?.scrollIntoView({block: "center"});
 
+  // 一次移动一格。横排顺序为「补位、左、中、右、补位」。
   function startReel() {
-    const count=slides.length;
-    const wrap=i=>((i%count)+count)%count;
-    let center=selected>=0 ? selected : (small.matches ? 0 : 1);
-    // 位置以一格卡片为单位，速度以格/秒为单位，与设备的刷新率无关。
-    let position=center, velocity=0, goal=center, pitch=1;
-    let frameId=0, lastTime=0, drag=null, preventClick=false, followFocus=false;
+    // 桌面三张并排，初始居中第二张。手机优先从第一张开始读。
+    let center = selected >= 0 ? selected : (small.matches ? 0 : 1);
 
-    // 每篇只创建一张无焦点的替身。它负责同一张卡片从另一侧露出的部分。
-    const pairs=slides.map(slide=>{
-      const edge=slide.cloneNode(true);
+    // 两端的副本只填补移动时露出的空隙，不能带重复的文章编号。
+    function copy(card) {
+      const edge = card.cloneNode(true);
       edge.removeAttribute("id");
-      edge.className="entry edge";
-      edge.inert=true;
-      edge.setAttribute("aria-hidden","true");
       edge.querySelector("a").removeAttribute("href");
-      return [slide,edge].map(el=>({el,caption:el.querySelector(".caption")}));
-    });
-    track.append(...slides, ...pairs.map(pair=>pair[1].el));
+      // inert 使副本不响应鼠标，也不会被 Tab 选中。
+      edge.inert = true;
+      return edge;
+    }
 
-    function place(card,d) {
-      const distance=Math.min(1,Math.abs(d));
-      card.el.style.transform="translate3d("+(d*pitch)+"px,0,0) scale("+(1-.034*distance)+")";
-      card.el.style.opacity=1-(small.matches ? .48 : .12)*distance;
-      // 手机只显示居中的摘要，滑动时随卡片位置交接。
-      card.caption.style.opacity=small.matches ? Math.max(0,1-distance*1.6) : "";
+    // 换屏幕尺寸时，按钮仍对准图片中央。
+    function align() {
+      const photo = slides[center].querySelector(".frame");
+      // 箭头对准图片中线，不计下方标题。
+      const top = parseFloat(getComputedStyle(viewport).paddingTop);
+      reel.style.setProperty("--arrow-y", (top + photo.offsetHeight / 2) + "px");
+      // 手机一次只读中间一张，旁边两张保留预览。
+      slides.forEach((card, i) => card.inert = small.matches && i !== center);
     }
-    function paint() {
-      pairs.forEach(([real,edge],i)=>{
-        const delta=i-position;
-        const d=delta-count*Math.round(delta/count);
-        place(real,d);
-        place(edge,d<0 ? d+count : d-count);
-      });
+
+    // 真实链接始终只有三张。取余使第一张与第三张相邻。
+    function arrange() {
+      const left = slides[(center + 2) % 3];
+      const middle = slides[center];
+      const right = slides[(center + 1) % 3];
+      // 左端补上最右一篇，右端补上最左一篇。
+      track.replaceChildren(copy(right), left, middle, right, copy(left));
+      align();
     }
-    function measure() {
-      pitch=track.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap);
-      const picture=slides[center].querySelector(".frame");
-      const padding=parseFloat(getComputedStyle(viewport).paddingTop);
-      reel.style.setProperty("--arrow-y",(padding+picture.offsetHeight/2)+"px");
-      paint();
-    }
-    function syncLinks() {
-      // 只在停稳后同步 Tab 键顺序。轮播过程没有节点创建、删除或测量。
-      const first=slides[wrap(center-1)];
-      const last=slides[wrap(center+1)];
-      if (track.firstElementChild===slides[center]) track.prepend(first);
-      else if (track.firstElementChild===last) track.insertBefore(last,slides[center].nextSibling);
-      slides.forEach((el,i)=>el.inert=small.matches && i!==center);
-    }
-    function begin() {
-      if (moving) return;
-      moving=true;
-      reel.classList.add("is-moving");
-      slides.forEach(el=>el.classList.remove("revealed"));
-    }
-    function finish() {
-      center=wrap(goal);
-      position=goal=center;
-      velocity=0;
-      paint();
-      syncLinks();
-      moving=false;
-      reel.classList.remove("is-moving");
-      if (followFocus) slides[center].querySelector("a").focus({preventScroll:true});
-      followFocus=false;
-      live.textContent=(center+1)+" / "+count+"　"+slides[center].querySelector("h3").textContent;
-    }
-    // 临界阻尼的解析解。输入只改变落点，正在运行的同一帧循环保留位置和速度。
-    function tick(now) {
-      frameId=0;
-      const dt=Math.max(0,(now-lastTime)/1000);
-      lastTime=now;
-      const omega=14, offset=position-goal;
-      const k=velocity+omega*offset;
-      const decay=Math.exp(-omega*dt);
-      position=goal+(offset+k*dt)*decay;
-      velocity=(velocity-omega*k*dt)*decay;
-      if (reduce.matches || (Math.abs(position-goal)<.001 && Math.abs(velocity)<.02)) {
-        finish();
-        return;
-      }
-      paint();
-      frameId=requestAnimationFrame(tick);
-    }
-    function glide(to) {
-      goal=to;
-      begin();
+
+    // 点箭头后先突出下一张。平移结束再调整顺序，画面不会跳回起点。
+    function move(direction) {
+      if (reel.dataset.move) return;
+      slides[center].classList.remove("center");
+      center = (center + direction + 3) % 3;
+      slides[center].classList.add("center");
+
+      // 系统要求减少动画时直接更新，正常情况下由 CSS 移动一格。
       if (reduce.matches) {
-        cancelAnimationFrame(frameId);
-        frameId=0;
-        finish();
-      } else if (!frameId) {
-        lastTime=performance.now();
-        frameId=requestAnimationFrame(tick);
+        arrange();
+      } else {
+        reel.dataset.move = direction === 1 ? "next" : "prev";
       }
+      live.textContent = (center + 1) + " / 3　" + slides[center].querySelector("h3").textContent;
     }
-    function shift(dir) {
-      if (drag) return;
-      // 单击恰好一格。连点只按眼前位置和同向速度向前看，绝不累计点击次数。
-      const ahead=Math.min(.44,Math.max(0,dir*velocity)*.085);
-      glide(Math.round(position+dir*(1+ahead)));
-    }
-    prev.addEventListener("click",()=>shift(-1));
-    next.addEventListener("click",()=>shift(1));
-    reel.addEventListener("keydown",e=>{
-      if (e.key!=="ArrowLeft" && e.key!=="ArrowRight") return;
-      e.preventDefault();
-      if (e.repeat || drag) return;
-      followFocus=!!e.target.closest(".card-link");
-      shift(e.key==="ArrowRight" ? 1 : -1);
-    });
 
-    // 横向拖动可在滑行中途接手。纵向操作仍由页面处理。
-    viewport.addEventListener("pointerdown",e=>{
-      if (!e.isPrimary || e.button!==0 || drag) return;
-      preventClick=moving;
-      drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,locked:false};
-    });
-    viewport.addEventListener("pointermove",e=>{
-      if (!drag || e.pointerId!==drag.id) return;
-      const dx=drag.x-e.clientX, dy=drag.y-e.clientY;
-      if (!drag.locked) {
-        if (Math.max(Math.abs(dx),Math.abs(dy))<7) return;
-        if (Math.abs(dy)>Math.abs(dx)) { drag=null; return; }
-        viewport.setPointerCapture(e.pointerId);
-        cancelAnimationFrame(frameId);
-        frameId=0;
-        drag.locked=true;
-        drag.start=position;
-        velocity=0;
-        followFocus=false;
-        begin();
-        reel.classList.add("is-dragging");
-      }
-      const nextPosition=drag.start+dx/pitch;
-      const dt=Math.max(1,e.timeStamp-drag.time);
-      const speed=(nextPosition-position)*1000/dt;
-      velocity+=(speed-velocity)*(1-Math.exp(-dt/45));
-      velocity=Math.max(-8,Math.min(8,velocity));
-      position=nextPosition;
-      drag.time=e.timeStamp;
-      paint();
-    });
-    function endDrag(e) {
-      if (!drag || e.pointerId!==drag.id) return;
-      const start=drag;
-      drag=null;
-      if (!start.locked) return;
-      reel.classList.remove("is-dragging");
-      preventClick=true;
-      // 甩手时保留末段速度；手指停住再松开时只就近对齐。
-      velocity*=e.type==="pointerup" ? Math.exp(-Math.max(0,e.timeStamp-start.time)/65) : 0;
-      glide(Math.round(position+velocity*.17));
-    }
-    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>viewport.addEventListener(type,endDrag));
-    viewport.addEventListener("click",e=>{
-      if (preventClick && e.detail) { e.preventDefault(); preventClick=false; }
-    },true);
-    small.addEventListener("change",()=>{ syncLinks(); measure(); });
-    syncLinks();
-    measure();
-    new ResizeObserver(measure).observe(track);
+    // 只接收轨道自身的过渡事件，忽略卡片内部的变色和缩放。
+    track.ontransitionend = track.ontransitioncancel = function (e) {
+      if (e.target !== track || !reel.dataset.move) return;
+      delete reel.dataset.move;
+      arrange();
+    };
+    prev.onclick = function () { move(-1); };
+    next.onclick = function () { move(1); };
+    window.addEventListener("resize", align);
+    slides[center].classList.add("center");
+    arrange();
   }
 })();

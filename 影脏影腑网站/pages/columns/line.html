@@ -43,15 +43,31 @@
         <a href="pages/columns/image.html">画面</a>
         <a href="pages/columns/line.html" aria-current="page">台词</a>
       </div>
-      <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
+      <a href="catalog.html#boardSec">话题榜 Board</a>
     </nav>
   </dialog>
   <main class="columnmain">
-    <section id="stage" class="swap-stage" tabindex="0" aria-label="电影台词" aria-describedby="lineHelp">
-      <div id="rail" aria-hidden="true"></div>
+    <section id="stage" class="line-stage" aria-label="电影台词">
+      <!-- 每组两列，从右往左读。b 标出红字，字号在四档中选一档。 -->
+      <div id="rail" aria-hidden="true">
+        <div class="quote large"><span class="phrase">一辈子</span><span class="phrase">就是<b>一辈子</b></span></div>
+        <div class="quote largest"><span class="phrase">不<b>疯魔</b></span><span class="phrase">不成活</span></div>
+        <div class="quote large"><span class="phrase">你是真虞姬</span><span class="phrase">我乃<b>假</b>霸王</span></div>
+        <div class="quote medium"><span class="phrase">我本是<b>男儿郎</b></span><span class="phrase">又不是女娇娥</span></div>
+        <div class="quote medium"><span class="phrase">我本是<b>女娇娥</b></span><span class="phrase">又不是男儿郎</span></div>
+        <div class="quote large"><span class="phrase">他们怎么</span><span class="phrase">成的<b>角儿</b>啊</span></div>
+        <div class="quote medium"><span class="phrase">人 得自个儿</span><span class="phrase"><b>成全</b>自个儿</span></div>
+        <div class="quote small"><span class="phrase">师哥</span><span class="phrase">我准送你这把<b>剑</b></span></div>
+        <div class="quote large"><span class="phrase">一笑万古春</span><span class="phrase">一啼万古<b>愁</b></span></div>
+        <div class="quote medium"><span class="phrase">不到园林</span><span class="phrase">怎知<b>春色</b>如许</span></div>
+        <div class="quote largest"><span class="phrase">师哥</span><span class="phrase">你<b>别走</b></span></div>
+        <div class="quote large"><span class="phrase">又不上台</span><span class="phrase">要<b>剑</b>干什么</span></div>
+        <div class="quote large"><span class="phrase">娘 <b>手冷</b></span><span class="phrase">水都冻冰了</span></div>
+        <div class="quote medium"><span class="phrase">不关师哥的事</span><span class="phrase">您打<b>我</b></span></div>
+        <div class="quote largest"><span class="phrase">错了</span><span class="phrase">又<b>错了</b></span></div>
+        <div class="quote largest"><span class="phrase">蝶衣</span><span class="phrase"><b>小豆子</b></span></div>
+      </div>
       <div id="dots" role="group" aria-label="切换台词"></div>
-      <p id="lineHelp" class="sr-only">左右拖动、点选圆点或使用方向键切换台词。点当前圆点可重播。</p>
-      <p id="current" class="sr-only" aria-live="off" aria-atomic="true"></p>
       <noscript>请启用 JavaScript 查看台词互动。</noscript>
     </section>
     <!-- 每栏三篇精选，两篇普通图文。 -->
@@ -78,7 +94,6 @@
       </section>
       <noscript>请开启 JavaScript 查看本栏文章。</noscript>
       <p id="empty" class="no-content" hidden>本专栏暂未收录帖子。</p>
-      <footer class="shelf-foot"><span>霸王别姬　/　台词专栏</span><a href="pages/columns/line.html#top" id="up">回到顶部 ↑</a></footer>
     </div>
   </main>
   <!-- 专栏清单先于公共入口载入。 -->

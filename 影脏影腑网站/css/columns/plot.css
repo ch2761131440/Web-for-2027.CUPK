@@ -34,6 +34,18 @@
   -webkit-text-stroke:.016em currentColor;
   transition:opacity .24s,color .18s,-webkit-text-stroke-color .21s;
 }
+/* 章号以章名左端为基准，不占用目录的排版宽度。 */
+.chapter em{
+  position:absolute;right:calc(100% + .76em);top:50%;
+  font-size:.56em;font-style:normal;font-weight:400;letter-spacing:.09em;
+  line-height:1.25;color:#ffe6c7;-webkit-text-stroke:0;
+  opacity:0;transform:translate(-.4em,-50%);
+  transition:opacity .15s,transform .23s var(--motion);
+}
+.chapter[aria-pressed=true] em{
+  transform:translate(0,-50%);opacity:1;
+  transition:opacity .22s .06s,transform .32s var(--motion) .04s;
+}
 .chapter::before{
   content:"";pointer-events:none;position:absolute;
   top:0;bottom:0;left:50%;width:100vw;
@@ -43,8 +55,8 @@
 .chapter[aria-pressed=true]::before{
   opacity:1;transform:translateX(-50%);transition:opacity .1s,transform .37s var(--motion);
 }
-.chapter-scene.is-active .chapter[aria-pressed=false] span{opacity:0}
-.chapter-scene.is-active .chapter.neighbor[aria-pressed=false] span{
+.chapter-scene.is-active .chapter[aria-pressed=false]:not(:focus-visible) span{opacity:0}
+.chapter-scene.is-active .chapter.neighbor[aria-pressed=false]:not(:focus-visible) span{
   opacity:1;color:rgba(255,247,230,.2);
   -webkit-text-stroke:clamp(.7px,.068vw,1.3px) rgba(255,248,233,.78);
   filter:drop-shadow(0 1px 5px #050302b5);
@@ -53,7 +65,7 @@
 .feature-site .chapter:focus-visible{outline:none}
 .chapter:focus-visible span{outline:1px solid #f7eee1b0;outline-offset:5px}
 @supports not (-webkit-text-stroke:1px black){
-  .chapter-scene.is-active .chapter.neighbor[aria-pressed=false] span{color:#f8eedaab}
+  .chapter-scene.is-active .chapter.neighbor[aria-pressed=false]:not(:focus-visible) span{color:#f8eedaab}
 }
 
 /* 剧照从选中行向上下展开。切换时，旧照片在下层逐渐隐去。 */
@@ -86,62 +98,28 @@
 #act-8 img{--focus:50% 0}
 #act-9 img{--focus:68% 48%}
 #act-10 img{--focus:51% 45%}
-.act-copy{
-  position:absolute;left:6.1%;width:min(26vw,25em);
-  font-size:clamp(16px,1.17vw,24px);color:#fff6e8;
-  opacity:0;transform:translateY(8px);transition:opacity .12s;
-  text-shadow:0 1px 9px #000a;
-}
-.upper .act-copy{top:9%}
-.lower .act-copy{bottom:9%}
-.right .act-copy{right:6.1%;left:auto}
-.act[aria-hidden=false] .act-copy{
-  transform:none;opacity:1;transition:opacity .28s .08s,transform .4s var(--motion) .08s;
-}
-.act-copy h2{
-  display:flex;gap:.62em;align-items:center;
-  font-size:1.74em;line-height:1.4;letter-spacing:.09em;margin-bottom:.54em;
-}
-.act-copy h2::before{content:"";background:#d44735;width:1.15em;height:2px}
-.act-copy p{line-height:1.93;letter-spacing:.045em;text-wrap:pretty;color:#f4eee5}
-@media(max-width:1030px){
-  .act-copy{left:4.5%;font-size:15px}
-  .right .act-copy{right:4.5%}
-}
+
+/* 窄屏居中排列十章，最长的章名左边也留出章号宽度。 */
 @media(max-width:840px){
   .chapter-scene{
-    --row:clamp(38px,calc((var(--stage) - 204px) / 10),64px);
-    --type:clamp(18px,min(5.8vw,calc(var(--row) * .63)),39px);
-    padding:48px 0 156px;
+    --row:clamp(38px,calc(var(--stage) * .084),64px);
+    --type:min(5.65vw,calc(var(--row) * .63),39px);
+    padding:32px 0;
   }
   .chapter{letter-spacing:.035em}
-  .chapter-scene.is-active .chapter.neighbor[aria-pressed=false] span{
+  .chapter em{right:calc(100% + .55em);letter-spacing:.055em}
+  .chapter-scene.is-active .chapter.neighbor[aria-pressed=false]:not(:focus-visible) span{
     -webkit-text-stroke-width:.65px;color:#fff9ee3d;
   }
   .act-art::after{
-    background:linear-gradient(0deg,#050404 0,#050404e0 14%,#04030319 50%,#0504044a),
+    background:linear-gradient(0deg,#050404 0,#04030319 48%,#0504044a),
       radial-gradient(ellipse 75% 23% at 50% var(--origin,50%),#02010194,transparent);
   }
   #act-1 img{height:100%}
   #act-4 img{height:135%;--focus:55% 0}
   #act-5 img{height:105%}
   #act-6 img{height:127%}
-  .act .act-copy{
-    inset:auto 0 0;width:min(87%,500px);height:156px;
-    display:flex;flex-direction:column;justify-content:center;margin:auto;
-  }
-  .act-copy h2{font-size:1.28em;margin-bottom:.36em}
-  .act-copy p{line-height:1.65;letter-spacing:.015em}
 }
-@media(max-width:370px){
-  .act .act-copy{font-size:14px;width:90%}
-}
-/* 短屏收紧目录的行距，给末章摘要和底部的半圆留出位置。 */
 @media(max-width:680px) and (max-height:682px){
-  .chapter-scene{
-    --stage:max(470px,var(--scene-height));
-    --row:calc((var(--stage) - 186px) / 10);
-    padding:39px 0 147px;
-  }
-  .act .act-copy{height:147px}
+  .chapter-scene{--stage:max(470px,var(--scene-height))}
 }

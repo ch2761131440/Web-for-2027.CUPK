@@ -47,50 +47,44 @@
     </nav>
   </dialog>
   <main class="columnmain">
-    <!-- 封面是普通按钮。移动图片时，按钮的选中范围保持不变。 -->
-    <section id="stage" aria-label="七张唱片，按斜杠键检索全部曲目">
+    <!-- 歌名写在图片的 alt 中，署名写在 data-credit 中，换行代表另起一列。 -->
+    <section id="stage" aria-label="七张配乐封面">
       <div class="art">
         <div class="stack">
-          <button class="sleeve" data-number="46" aria-label="播放 当爱已成往事" style="top:-42.3%;z-index:7">
-            <img src="images/columns/records/46.jpg" alt="" draggable="false" style="object-position:50% 24%">
-          </button>
-          <button class="sleeve" data-number="14" aria-label="播放 粉墨登场" style="top:-28.2%;z-index:6">
-            <img src="images/still-image.jpg" alt="" draggable="false" style="object-position:50% 24%">
-          </button>
-          <button class="sleeve" data-number="17" aria-label="播放 霸王别姬" style="top:-14.1%;z-index:5">
-            <img src="images/columns/records/17.jpg" alt="" draggable="false" style="object-position:50% 24%">
-          </button>
-          <button class="sleeve" data-number="19" aria-label="播放 一辈子" style="top:0%;z-index:4">
-            <img src="images/still-role.jpg" alt="" draggable="false" style="object-position:50% 24%">
-          </button>
-          <button class="sleeve" data-number="24" aria-label="播放 贵妃醉酒" style="top:14.1%;z-index:3">
-            <img src="images/columns/records/24.jpg" alt="" draggable="false" style="object-position:50% 93%">
-          </button>
-          <button class="sleeve" data-number="34" aria-label="播放 牡丹亭" style="top:28.2%;z-index:2">
-            <img src="images/still-music.jpg" alt="" draggable="false" style="object-position:32% 24%">
-          </button>
-          <button class="sleeve" data-number="42" aria-label="播放 不懂" style="top:42.3%;z-index:1">
-            <img src="images/columns/records/42.jpg" alt="" draggable="false" style="object-position:98% 24%">
-          </button>
+          <div class="sleeve" style="top:-42.3%;z-index:7"
+               data-credit="词曲　李宗盛&#10;演唱　林忆莲、李宗盛">
+            <img src="images/columns/records/46.jpg" alt="当爱已成往事" draggable="false" style="object-position:50% 24%">
+          </div>
+          <div class="sleeve" style="top:-28.2%;z-index:6"
+               data-credit="作曲　赵季平">
+            <img src="images/still-image.jpg" alt="粉墨登场" draggable="false" style="object-position:50% 24%">
+          </div>
+          <div class="sleeve" style="top:-14.1%;z-index:5"
+               data-credit="词曲　黄郁、李宗盛&#10;演唱　李宗盛">
+            <img src="images/columns/records/42.jpg" alt="不懂" draggable="false" style="object-position:98% 24%">
+          </div>
+          <div class="sleeve" style="top:0%;z-index:4"
+               data-credit="作曲　赵季平">
+            <img src="images/still-role.jpg" alt="一辈子" draggable="false" style="object-position:50% 24%">
+          </div>
+          <div class="sleeve" style="top:14.1%;z-index:3"
+               data-credit="剧目　贵妃醉酒">
+            <img src="images/columns/records/24.jpg" alt="贵妃醉酒" draggable="false" style="object-position:50% 93%">
+          </div>
+          <div class="sleeve" style="top:28.2%;z-index:2"
+               data-credit="昆曲 · 牡丹亭《游园》">
+            <img src="images/still-music.jpg" alt="牡丹亭" draggable="false" style="object-position:32% 24%">
+          </div>
+          <div class="sleeve" style="top:42.3%;z-index:1"
+               data-credit="剧目　霸王别姬">
+            <img src="images/columns/records/17.jpg" alt="霸王别姬" draggable="false" style="object-position:50% 24%">
+          </div>
         </div>
-        <!-- 展开后，唱片与封面共用一个播放按钮。 -->
-        <button id="album" aria-label="暂停">
-          <span class="vinyl" aria-hidden="true"></span>
-          <img id="jacket" src="images/columns/records/46.jpg" alt="">
-        </button>
       </div>
       <div class="track-info">
         <h2 id="trackName">当爱已成往事</h2>
-        <p id="credit">词曲　李宗盛　　演唱　林忆莲、李宗盛</p>
-        <p id="notes">两个人的对唱，唱着同一段往事。<br>一个人劝对方忘记，一个人还在追问。</p>
-        <!-- 播放控件只在首屏展开唱片时显示。 -->
-        <div id="controls">
-          <input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="播放进度">
-          <span id="elapsed">00:00</span><span id="duration">00:00</span>
-          <button id="play" aria-label="播放"></button>
-        </div>
+        <p id="credit">词曲　李宗盛&#10;演唱　林忆莲、李宗盛</p>
       </div>
-      <audio id="recordSample" preload="none"></audio>
     </section>
     <!-- 每栏三篇精选，两篇普通图文。 -->
     <div class="shelf" id="shelf">
@@ -116,263 +110,8 @@
       </section>
       <noscript>请开启 JavaScript 查看本栏文章。</noscript>
       <p id="empty" class="no-content" hidden>本专栏暂未收录帖子。</p>
-      <footer class="shelf-foot"><span>霸王别姬　/　配乐专栏</span><a href="pages/columns/music.html#top" id="up">回到顶部 ↑</a></footer>
     </div>
   </main>
-  <dialog id="library" aria-labelledby="libTitle">
-  <button id="close" aria-label="关闭">×</button><h2 id="libTitle">原声曲目 · 46</h2>
-  <p>悬停时封面向右滑出，点击进入播放。轻点空白处或按 Esc 返回。专栏精选 7 首，这里可检索全部 46 首。音频为原创合成小样，可换入本地音频，刷新后恢复。</p>
-  <details class="credits"><summary>封面与曲目来源</summary><p>本页选取七张图片作为曲目封面。曲序沿用小组曲表，曲名与署名按原曲展示。进度条显示当前音频的实际时长。</p>
-  <ul><li><a target="_blank" rel="noopener noreferrer" href="https://shop.rockmall.com.tw/product_view.php?id=56984">滚石唱片 · 电影原声带</a>　46 使用原声带专辑封面。曲目信息参考此版曲表。</li>
-  <li><a target="_blank" rel="noopener noreferrer" href="https://www.criterion.com/films/34098-farewell-my-concubine">The Criterion Collection</a>　17 采用电影版封面，14、19、34 使用电影剧照。</li>
-  <li><a target="_blank" rel="noopener noreferrer" href="https://filmmovement.com/product/farewell-my-concubine">Film Movement</a>　24 使用发行海报。</li>
-  <li><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=wJtE17n0VIg">滚石唱片 · 李宗盛《不懂》</a>　42 使用官方音乐视频缩略图。</li></ul>
-  <p>七张封面用于区分选曲，并非七个单独发行的实体版本。</p></details>
-  <input type="search" id="filter" placeholder="搜索曲名、曲序或创作者" aria-label="搜索曲名、曲序或创作者"><div id="none" hidden>没有匹配的曲目</div>
-  <!-- 每一行保存一首曲目的音频地址、封面和署名。 -->
-  <div id="picks">
-    <div class="item">
-      <button class="tune" data-src="music/records/01.mp3" data-cover="images/columns/stills/im5-3.jpg"
-              data-credit="作曲　赵季平">01　<span>启幕</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/02.mp3" data-cover="images/columns/shot-9-85.webp"
-              data-credit="作曲　赵季平">02　<span>断指</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/03.mp3" data-cover="images/columns/essays/still-011.jpg"
-              data-credit="作曲　赵季平">03　<span>冬夜</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/04.mp3" data-cover="images/columns/stills/im5-1.jpg"
-              data-credit="作曲　赵季平">04　<span>识情</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/05.mp3" data-cover="images/columns/shot-7-17.webp"
-              data-credit="作曲　赵季平">05　<span>喊嗓（童年）</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/06.mp3" data-cover="images/columns/stills/im4-2.jpg"
-              data-credit="作曲　赵季平">06　<span>午后</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/07.mp3" data-cover="images/stage.jpg"
-              data-credit="作曲　赵季平">07　<span>门外</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/08.mp3" data-cover="images/bts.jpg"
-              data-credit="作曲　赵季平">08　<span>逃</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/09.mp3" data-cover="images/columns/essays/still-006.jpg"
-              data-credit="作曲　赵季平">09　<span>升帐</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/10.mp3" data-cover="images/columns/shot-7-17.webp"
-              data-credit="作曲　赵季平">10　<span>通罚</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/11.mp3" data-cover="images/columns/stills/p14-7.jpg"
-              data-credit="作曲　赵季平">11　<span>春葬</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/12.mp3" data-cover="images/columns/shot-3-25.webp"
-              data-credit="作曲　赵季平">12　<span>变</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/13.mp3" data-cover="images/bts.jpg"
-              data-credit="作曲　赵季平">13　<span>念词</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/14.mp3" data-cover="images/still-image.jpg"
-              data-shape="square" data-notes="锣鼓一响，帘子分开。&#10;台下的两个人，从这一刻起成了霸王和虞姬。"
-              data-credit="作曲　赵季平">14　<span>粉墨登场</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/15.mp3" data-cover="images/columns/essays/still-012.jpg"
-              data-credit="作曲　赵季平">15　<span>拾婴</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/16.mp3" data-cover="images/columns/stills/im5-1.jpg"
-              data-credit="作曲　赵季平">16　<span>喊嗓（少年）</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/17.mp3" data-cover="images/columns/records/17.jpg"
-              data-shape="poster" data-notes="同一出戏，唱过许多座戏台。&#10;台上的霸王与虞姬，台下的小楼与蝶衣。"
-              data-credit="剧目　霸王别姬">17　<span>霸王别姬</span><small>京剧选段 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/18.mp3" data-cover="images/columns/stills/p14-8.jpg"
-              data-credit="作曲　赵季平">18　<span>镇中岁月</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/19.mp3" data-cover="images/still-role.jpg"
-              data-shape="square" data-notes="戏有散场的时候。&#10;蝶衣想把台上那一刻，留到一辈子。"
-              data-credit="作曲　赵季平">19　<span>一辈子</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/20.mp3" data-cover="images/columns/essays/still-170.jpg"
-              data-credit="作曲　赵季平">20　<span>决心</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/21.mp3" data-cover="images/columns/shot-8-15.webp"
-              data-credit="作曲　赵季平">21　<span>赴宴</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/22.mp3" data-cover="images/columns/stills/im6-4.jpg"
-              data-credit="作曲　赵季平">22　<span>醉酒</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/23.mp3" data-cover="images/columns/shot-11-96.webp"
-              data-credit="作曲　赵季平">23　<span>送剑</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/24.mp3" data-cover="images/columns/records/24.jpg"
-              data-shape="poster" data-notes="百花亭里，等来的是一场空。&#10;酒杯一举，醉意里藏着未说出口的失落。"
-              data-credit="剧目　贵妃醉酒">24　<span>贵妃醉酒</span><small>京剧选段 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/25.mp3" data-cover="images/columns/shot-5-16.webp"
-              data-credit="作曲　赵季平">25　<span>泣婚</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/26.mp3" data-cover="images/columns/essays/still-015.jpg"
-              data-credit="作曲　赵季平">26　<span>点妆</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/27.mp3" data-cover="images/columns/stills/im4-2.jpg"
-              data-credit="作曲　赵季平">27　<span>和好</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/28.mp3" data-cover="images/columns/stills/r53-5.jpg"
-              data-credit="作曲　赵季平">28　<span>灵堂</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/29.mp3" data-cover="images/columns/stills/p51-w9.jpg"
-              data-credit="作曲　赵季平">29　<span>成角</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/30.mp3" data-cover="images/columns/stills/p14-11.jpg"
-              data-credit="作曲　赵季平">30　<span>心瘁</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/31.mp3" data-cover="images/columns/shot-9-85.webp"
-              data-credit="作曲　赵季平">31　<span>失婴</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/32.mp3" data-cover="images/columns/stills/im1-1.jpg"
-              data-credit="作曲　赵季平">32　<span>交心</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/33.mp3" data-cover="images/columns/stills/im5-0.jpg"
-              data-credit="作曲　赵季平">33　<span>判决</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/34.mp3" data-cover="images/still-music.jpg"
-              data-shape="square" data-notes="一扇园门打开，春色忽然近了。&#10;昆曲的水磨腔，给这部电影留下一段柔软的光。"
-              data-credit="昆曲 · 牡丹亭《游园》">34　<span>牡丹亭</span><small>昆曲选段 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/35.mp3" data-cover="images/columns/essays/still-130.jpg"
-              data-credit="作曲　赵季平">35　<span>大街</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/36.mp3" data-cover="images/columns/stills/r30-5.webp"
-              data-credit="作曲　赵季平">36　<span>入怀</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/37.mp3" data-cover="images/columns/stills/c9.jpg"
-              data-credit="作曲　赵季平">37　<span>点戏衣</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/38.mp3" data-cover="images/columns/stills/still0.jpg"
-              data-credit="作曲　赵季平">38　<span>旧地重游</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/39.mp3" data-cover="images/columns/essays/still-157.jpg"
-              data-credit="作曲　赵季平">39　<span>文革</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/40.mp3" data-cover="images/columns/stills/p51-w2.jpg"
-              data-credit="作曲　赵季平">40　<span>斗争</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/41.mp3" data-cover="images/columns/stills/r42-2.jpg"
-              data-credit="作曲　赵季平">41　<span>无爱</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/42.mp3" data-cover="images/columns/records/42.jpg"
-              data-shape="wide" data-notes="独唱响起，戏台退到远处。&#10;有些话绕了大半生，还是没能说给对方听。"
-              data-credit="词曲　黄郁、李宗盛　　演唱　李宗盛">42　<span>不懂</span><small>黄郁、李宗盛 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/43.mp3" data-cover="images/columns/essays/still-011.jpg"
-              data-credit="作曲　赵季平">43　<span>重逢</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/44.mp3" data-cover="images/columns/stills/p14-9.jpg"
-              data-credit="作曲　赵季平">44　<span>自刎</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/45.mp3" data-cover="images/columns/stills/p21-w10.jpg"
-              data-credit="作曲　赵季平">45　<span>落幕</span><small>赵季平 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-    <div class="item">
-      <button class="tune" data-src="music/records/46.mp3" data-cover="images/columns/records/46.jpg"
-              data-shape="square" data-notes="两个人的对唱，唱着同一段往事。&#10;一个人劝对方忘记，一个人还在追问。"
-              data-credit="词曲　李宗盛　　演唱　林忆莲、李宗盛">46　<span>当爱已成往事</span><small>李宗盛 · <em>合成小样</em></small></button>
-      <button class="pick">换入音频</button>
-    </div>
-  </div>
-  <button id="reset">恢复全部小样</button><div id="msg" role="status"></div>
-  <input type="file" id="choose" hidden accept="audio/*">
-  </dialog>
-  <div id="notice" role="status" hidden></div>
   <!-- 专栏清单先于公共入口载入。 -->
   <script src="javascript/data.js"></script>
   <script src="javascript/columns/registry.js"></script>
