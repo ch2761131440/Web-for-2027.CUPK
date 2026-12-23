@@ -187,48 +187,6 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
-  function initMusic() {
-    var audio = $("#backgroundMusic");
-    var button = $("#musicToggle");
-    var status = $("#musicStatus");
-    var source = audio.dataset.src;
-    var playPending = false;
-
-    function sync() {
-      button.classList.toggle("is-playing", !audio.paused);
-      button.setAttribute("aria-label", audio.paused ? "播放背景音乐" : "暂停背景音乐");
-    }
-
-    function play() {
-      if (playPending) return;
-      playPending = true;
-      audio.play().then(function () {
-        status.textContent = "";
-      }).catch(function (error) {
-        status.textContent = error.name === "NotAllowedError"
-          ? "点击音乐按钮播放。"
-          : "背景音乐暂时无法播放。";
-      }).finally(function () {
-        playPending = false;
-        sync();
-      });
-    }
-
-    audio.addEventListener("play", sync);
-    audio.addEventListener("pause", sync);
-    button.addEventListener("click", function () {
-      if (audio.paused) {
-        play();
-      } else {
-        audio.pause();
-      }
-    });
-
-    // 背景音乐取 music/catalog-background.mp3；浏览器拦截自动播放时，点一下按钮即可开始
-    audio.src = source;
-    play();
-  }
-
   var ticking = false;
 
   function onScroll() {
@@ -250,7 +208,7 @@
     renderCardArticles();
     initBoard();
     initReveal();
-    initMusic();
+
 
     measure();
     measureStack();

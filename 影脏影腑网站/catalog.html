@@ -9,7 +9,7 @@
      catalog.css 只在 body.catalog 作用域内生效。目录页不改 base.css，
      而是在 catalog.css 里翻转它的颜色变量，公共组件会自动跟着变成深色。 -->
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/catalog.css?v=18">
+<link rel="stylesheet" href="css/catalog.css?v=19">
 <link rel="stylesheet" href="css/columns.css?v=2">
 <!-- 只在首页快门触发的首次到达时承接白场。 -->
 <style>
@@ -38,6 +38,7 @@
     }
   } catch (e) {}
 </script>
+<link rel="stylesheet" href="css/tour.css">
 </head>
 <body data-page="catalog" class="catalog">
 
@@ -177,7 +178,7 @@
   <ol class="stack-list" id="stackList">
 
     <!-- 剧情 -->
-    <li class="stack-item" style="--i:0">
+    <li class="stack-item" id="card-plot" style="--i:0">
       <article class="card" data-section-id="plot">
         <img class="card-bg" src="images/still-plot.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/bts.jpg'">
@@ -199,7 +200,7 @@
     </li>
 
     <!-- 人物 -->
-    <li class="stack-item" style="--i:1">
+    <li class="stack-item" id="card-role" style="--i:1">
       <article class="card" data-section-id="role">
         <img class="card-bg" src="images/still-role.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/poster.jpg'">
@@ -223,7 +224,7 @@
     </li>
 
     <!-- 配乐 -->
-    <li class="stack-item" style="--i:2">
+    <li class="stack-item" id="card-music" style="--i:2">
       <article class="card" data-section-id="music">
         <img class="card-bg" src="images/still-music.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/stage.jpg'">
@@ -245,7 +246,7 @@
     </li>
 
     <!-- 画面 -->
-    <li class="stack-item" style="--i:3">
+    <li class="stack-item" id="card-image" style="--i:3">
       <article class="card" data-section-id="image">
         <img class="card-bg" src="images/still-image.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/stage.jpg'">
@@ -267,7 +268,7 @@
     </li>
 
     <!-- 台词 -->
-    <li class="stack-item" style="--i:4">
+    <li class="stack-item" id="card-line" style="--i:4">
       <article class="card" data-section-id="line">
         <img class="card-bg" src="images/still-line.jpg" alt="" loading="lazy"
              onerror="this.onerror=null;this.src='images/poster.jpg'">
@@ -313,11 +314,14 @@
 
 <script src="javascript/data.js?v=topics-3"></script>
 <script src="javascript/common.js?v=catalog-12"></script>
-<script src="javascript/catalog.js?v=course-2"></script>
+<script src="javascript/catalog.js?v=global-course-2"></script>
 <script src="javascript/columns/plot.js"></script>
 <script src="javascript/columns/music.js"></script>
 <script src="javascript/columns/image.js"></script>
 <script src="javascript/columns/line.js"></script>
 <script src="javascript/columns/playback.js"></script>
+
+<script src="javascript/soundtrack.js"></script>
+<script src="javascript/tour.js"></script>
 </body>
 </html>

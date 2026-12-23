@@ -1083,3 +1083,6 @@ html:has(#contents[open]){overflow:hidden}
 
 /* 跳转时给顶栏留位置 */
 #columns, #boardSec{scroll-margin-top:64px}
+
+/* 返回时给前面已经吸顶的卡片留出位置 */
+.stack-item[id] { scroll-margin-top: max(68px, min(calc(96px + var(--i) * 24px), calc(100vh - var(--card-h, 0px) - 16px))); }
