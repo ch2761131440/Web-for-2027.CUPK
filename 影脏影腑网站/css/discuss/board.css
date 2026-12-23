@@ -33,6 +33,41 @@ body.feature-site{
 }
 
 /* --------------------------------------------------------------------------
+   1.5 顶部装饰照片：暗调横条，圆角与榜单同宽，四边压进墨黑
+   -------------------------------------------------------------------------- */
+.board-top{
+  position:relative;
+  isolation:isolate;
+  margin:0 0 clamp(22px,3.2vh,32px);
+  aspect-ratio:16/6.4;              /* 宽银幕比例：1040 宽时约 416 高，比 16/5 更舒展 */
+  max-height:min(48vh,440px);        /* 矮窗口里不再往下长 */
+  border:1px solid var(--hair);
+  border-radius:28px;
+  overflow:hidden;
+  background:var(--black);
+  animation:board-top-in .9s cubic-bezier(.3,0,0,1) both;
+}
+.board-top img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 44%;          /* 取中段：胶片条、印相纸与波形纸条都在这一带 */
+  filter:brightness(.92);            /* 略压一档：它是衬底，不该抢榜单的视线 */
+}
+/* 四周压暗：照片的亮边收进墨黑，像从页面里长出来，而不是贴上去的一块 */
+.board-top::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(13,11,10,.55) 0%, rgba(13,11,10,0) 24%,
+                           rgba(13,11,10,0) 56%, rgba(13,11,10,.82) 100%),
+    radial-gradient(120% 95% at 50% 50%, rgba(13,11,10,0) 52%, rgba(13,11,10,.62) 100%);
+}
+@keyframes board-top-in{ from{ opacity:0; transform:translateY(18px); } }
+
+/* --------------------------------------------------------------------------
    2. 排序下拉：药丸触发器 + 圆角面板（目录页话题榜的同一套样式）
    -------------------------------------------------------------------------- */
 .board-toolbar{
@@ -525,6 +560,7 @@ body.feature-site{
   .bar .heat{ width:88px; }
 
   .board-foot{ padding-bottom:110px; }
+  .board-top{ aspect-ratio:16/7; border-radius:20px; }
   .compose-fab, .composer{ --fab:56px; --fab-x:20px; --fab-y:20px; }
   .is-composing .composer{ height:min(470px, calc(100vh - var(--fab-y) * 2 - 24px)); }
   .f-title{ padding:24px 60px 0 22px; }
@@ -533,6 +569,7 @@ body.feature-site{
 }
 
 @media (prefers-reduced-motion:reduce){
+  .board-top,
   .compose-fab, .composer, .composer-x, .composer .ico path,
   .composer > :not(.composer-x), .compose-veil,
   .bar, .bar .heat i, .bar.enter, .bar.is-new::before,

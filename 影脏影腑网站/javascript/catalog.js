@@ -256,10 +256,11 @@
         if (card.getBoundingClientRect().top <= top + 8) current = list.children[i];
       });
     }
-    if (document.getElementById('boardSec').getBoundingClientRect().top <= 72) current = panel.querySelector('a[href="#boardSec"]');
+    // 话题榜已改为独立页面，滚到榜区时不再高亮目录里的任何一项
+    if (document.getElementById('boardSec').getBoundingClientRect().top <= 72) current = null;
     var previous = panel.querySelector('[aria-current]');
     if (previous) previous.removeAttribute('aria-current');
-    current.setAttribute('aria-current', 'location');
+    if (current) current.setAttribute('aria-current', 'location');
   }
   trigger.onclick = () => {
     markCurrent();

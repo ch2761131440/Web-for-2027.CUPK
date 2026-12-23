@@ -1005,6 +1005,19 @@
     }
   }
 
+  /* ---------- 返回键：从哪页点进来就回哪页；直接打开、没有上一页时才走 href 指定的页面 ---------- */
+  function initSmartBack() {
+    var back = document.querySelector(".topbar .back");
+    if (!back || back.onclick || window.top !== window) return;
+    // 本地 file:// 打开时浏览器不带 referrer，所以只看当前标签页有没有上一页
+    if (history.length < 2) return;
+    back.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.back();
+    });
+  }
+
   /* ---------- 启动 ---------- */
   function init() {
     seed();
@@ -1020,6 +1033,7 @@
     if (page === "article") initArticle();
 
     bindFavClicks();
+    initSmartBack();
     if (document.getElementById("comments")) initComments();
     paintFav();
   }
