@@ -9,7 +9,7 @@
      catalog.css 只在 body.catalog 作用域内生效。目录页不改 base.css，
      而是在 catalog.css 里翻转它的颜色变量，公共组件会自动跟着变成深色。 -->
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/catalog.css?v=17">
+<link rel="stylesheet" href="css/catalog.css?v=18">
 <link rel="stylesheet" href="css/columns.css?v=2">
 <!-- 只在首页快门触发的首次到达时承接白场。 -->
 <style>
@@ -91,7 +91,7 @@
     <button class="music-toggle" id="musicToggle" type="button" aria-label="播放背景音乐" aria-describedby="musicStatus">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="music-note" d="M9 18V5l11-2v13M9 18c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Zm11-2c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Z"/><path class="music-pause" d="M9 5v14m6-14v14"/></svg>
     </button>
-    <audio id="backgroundMusic" data-src="music/catalog-background.REPLACE-ME.mp3" loop preload="none"></audio>
+    <audio id="backgroundMusic" data-src="music/catalog-background.mp3" loop preload="none"></audio>
     <span class="catalog-status" role="status" id="musicStatus"></span>
   </div>
   <nav class="topnav" aria-label="全站导航">
@@ -313,7 +313,7 @@
 
 <script src="javascript/data.js?v=topics-3"></script>
 <script src="javascript/common.js?v=catalog-12"></script>
-<script src="javascript/catalog.js?v=course-1"></script>
+<script src="javascript/catalog.js?v=course-2"></script>
 <script src="javascript/columns/plot.js"></script>
 <script src="javascript/columns/music.js"></script>
 <script src="javascript/columns/image.js"></script>

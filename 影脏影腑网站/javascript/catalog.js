@@ -192,7 +192,6 @@
     var button = $("#musicToggle");
     var status = $("#musicStatus");
     var source = audio.dataset.src;
-    var configured = source && !source.includes("REPLACE-ME");
     var playPending = false;
 
     function sync() {
@@ -218,22 +217,16 @@
     audio.addEventListener("play", sync);
     audio.addEventListener("pause", sync);
     button.addEventListener("click", function () {
-      if (!configured) {
-        status.textContent = "背景音乐素材待替换。";
-      } else if (audio.paused) {
+      if (audio.paused) {
         play();
       } else {
         audio.pause();
       }
     });
 
-    if (configured) {
-      audio.src = source;
-      play();
-    } else {
-      button.title = "背景音乐素材待替换。";
-      status.textContent = button.title;
-    }
+    // 背景音乐取 music/catalog-background.mp3；浏览器拦截自动播放时，点一下按钮即可开始
+    audio.src = source;
+    play();
   }
 
   var ticking = false;

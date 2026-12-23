@@ -980,7 +980,8 @@ body.catalog .topbar svg{
 .card-articles li:nth-child(5n+3) a{--paper-image:url("../images/catalog/paper2.png");--cant:-0.15deg}
 .card-articles li:nth-child(5n+4) a{--paper-image:url("../images/catalog/paper3.png");--cant:0.37deg}
 .card-articles li:nth-child(5n+5) a{--paper-image:url("../images/catalog/paper4.png");--cant:-0.22deg}
-.card-articles a:is(:hover,:focus-visible){color:#241f1c;translate:0 -2px;text-decoration:underline;text-underline-offset:4px}
+/* 悬停/聚焦只提色并上移 2px：纸纹标签上加下划线会割断纸条的贴纸感，必须显式写 none 压掉 base.css 的 a:hover */
+.card-articles a:is(:hover,:focus-visible){color:#241f1c;translate:0 -2px;text-decoration:none}
 
 .no-articles{font:400 16px/1.6 var(--cn);letter-spacing:.08em;color:#e0dedb;text-shadow:0 1px 6px #100d0b}
 @media(max-width:600px){
