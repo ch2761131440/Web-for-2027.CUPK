@@ -11,7 +11,7 @@
        board.css 只管本页的榜单行、排序下拉与撰写按钮。 -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/columns/scene.css">
-  <link rel="stylesheet" href="css/discuss/board.css">
+  <link rel="stylesheet" href="css/discuss/board.css?v=3">
 <link rel="stylesheet" href="css/tour.css">
 </head>
 <body id="top" class="feature-site" data-page="board">
@@ -53,6 +53,11 @@
   </dialog>
 
   <main class="boardmain">
+    <!-- 顶部装饰：胶片条与印相纸的暗调横条，与榜单同宽同圆角 -->
+    <figure class="board-top" aria-hidden="true">
+      <img src="images/discuss/board-top.jpg" alt="" decoding="async">
+    </figure>
+
     <!-- 排序下拉：按钮 + 列表，开关与选中态全部由 common.js 控制 -->
     <div class="board-toolbar">
       <div class="menu">
