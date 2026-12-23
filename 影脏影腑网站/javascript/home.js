@@ -7,50 +7,58 @@
   var message = document.getElementById("searchMsg");
   var submitting = false;
 
+  // 片名中间多打空格也能搜到
   function normalize(value) {
     return value.replace(/\s+/g, "").toLowerCase();
   }
 
   function findFilm(query) {
+    var films = window.YZ.films;
     var match = null;
-    var matchLength = 0;
+    var longest = 0;
 
-    // 保留收录片名包含在查询中的匹配方式。多项命中时优先更长的片名或别名。
-    window.YZ.films.forEach(function (film) {
-      [film.title].concat(film.aliases || []).forEach(function (name) {
-        var key = normalize(name);
-        if (key.length > matchLength && query.indexOf(key) >= 0) {
+    for (var i = 0; i < films.length; i++) {
+      var film = films[i];
+      var names = [film.title].concat(film.aliases || []);
+      // 同时搜到长短两个片名时，优先用长的
+      for (var j = 0; j < names.length; j++) {
+        var name = normalize(names[j]);
+        if (name.length > longest && query.includes(name)) {
           match = film;
-          matchLength = key.length;
+          longest = name.length;
         }
-      });
-    });
-
+      }
+    }
     return match;
   }
 
-  function playCut(onComplete) {
+  function openCatalog(path) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      onComplete();
+      location.href = path;
       return;
     }
+
+    // 等闪光结束再换页。动画没播放时也能跳转
     var flash = document.querySelector(".cut-flash");
-    function finish() {
-      clearTimeout(fallback);
-      flash.removeEventListener("animationend", finish);
-      try { sessionStorage.setItem("yz:cameraCut", String(Date.now())); } catch (e) {}
-      onComplete();
-    }
-    var fallback = setTimeout(finish, 600);
-    flash.addEventListener("animationend", finish);
+    var timer = setTimeout(finish, 600);
+    flash.onanimationend = finish;
     document.body.classList.add("cut");
+
+    function finish() {
+      clearTimeout(timer);
+      flash.onanimationend = null;
+      try { sessionStorage.setItem("yz:cameraCut", Date.now()); } catch (e) {}
+      location.href = path;
+    }
   }
 
+  // 从目录返回时把快门复位
   window.addEventListener("pageshow", function () {
     submitting = false;
     document.body.classList.remove("cut");
   });
 
+  // 回车和点击相机都提交这个表单
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (submitting) return;
@@ -65,9 +73,7 @@
 
     message.textContent = "";
     submitting = true;
-    playCut(function () {
-      window.location.href = film.catalogPath;
-    });
+    openCatalog(film.catalogPath);
   });
 
   input.addEventListener("input", function () {

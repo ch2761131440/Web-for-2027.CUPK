@@ -128,21 +128,7 @@
     <div class="hero-veil"></div>
     <!-- 不规则开孔在墨色幕布上羽化，视频本身保留原色。 -->
     <div class="hero-curtain" id="heroCurtain">
-      <svg class="hero-aperture" id="heroAperture" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <filter id="apertureFeather" filterUnits="userSpaceOnUse">
-            <feGaussianBlur id="apertureBlur" />
-          </filter>
-          <mask id="apertureLuminance" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-            <rect width="100%" height="100%" fill="white" />
-            <g filter="url(#apertureFeather)">
-              <path id="aperturePath" fill="black"
-                    d="M-.99-.22 C-1.04-.47-.76-.72-.38-.86 C-.04-1.02.34-1.03.59-.85 C.8-.71 1.11-.57 1.09-.29 C1.08.02.98.24.87.48 C.74.79.51.96.14.96 C-.24.97-.49.78-.75.72 C-1.01.66-1.15.43-1.1.19 C-1.07.03-.96-.05-.99-.22 Z" />
-            </g>
-          </mask>
-        </defs>
-        <rect width="100%" height="100%" fill="currentColor" mask="url(#apertureLuminance)" />
-      </svg>
+      <img class="hero-aperture" src="images/catalog/window.png" alt="">
     </div>
   </div>
 
@@ -327,8 +313,7 @@
 
 <script src="javascript/data.js?v=topics-3"></script>
 <script src="javascript/common.js?v=catalog-12"></script>
-<script src="javascript/paper.js?v=2"></script>
-<script src="javascript/catalog.js?v=12"></script>
+<script src="javascript/catalog.js?v=course-1"></script>
 <script src="javascript/columns/plot.js"></script>
 <script src="javascript/columns/music.js"></script>
 <script src="javascript/columns/image.js"></script>

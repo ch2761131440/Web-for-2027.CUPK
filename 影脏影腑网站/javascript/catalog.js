@@ -2,19 +2,14 @@
 (function () {
   "use strict";
 
-  /* ---------- 小工具 ---------- */
+  // 下面经常要找页面元素，先简写一下
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) {
     return Array.prototype.slice.call((root || document).querySelectorAll(sel));
   }
   function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
 
-  /* ==========================================================================
-     1. 片名拆字：把 #filmtitle 拆成单字 span，CSS 用 --i 做错峰入场
-     --------------------------------------------------------------------------
-     common.js 会在 DOMContentLoaded 时把 #filmtitle 的文字重写成 data.js 里的
-     片名，所以这一步必须放在 DOMContentLoaded 之后做，否则 span 会被整段覆盖。
-     ========================================================================== */
+  // 等片名填好后，再拆成单字做入场动画
   function splitTitle() {
     var h1 = $("#filmtitle");
     if (!h1) return;
@@ -40,91 +35,24 @@
   var filmTitle = $("#filmtitle");
   var brand = $(".catalog-brand__identity");
   var copy = $(".hero-left");
-  var aperture = $("#heroAperture");
-  var aperturePath = $("#aperturePath");
-  var featherFilter = $("#apertureFeather");
-  var featherBlur = $("#apertureBlur");
+  var windowPic = $(".hero-aperture");
   var video = $("#heroVideo");
+  var origin = {};
 
-  /* 起点：单位一并读出来，窄屏断点换了写法也不用改脚本 */
-  var origin = { hx: 78, hy: 50, hr: 26, feather: 6, u: "%", ru: "vmin" };
-  /* 终点半径：刚好把视口四个角露出为止（对角线一半 + 羽化宽度） */
-  var rMax = 110;
-
-
-  function readVar(el, name, fallback) {
-    if (!el) return { v: fallback, u: "" };
-    var raw = (window.getComputedStyle(el).getPropertyValue(name) || "").trim();
-    var m = raw.match(/^(-?[\d.]+)\s*([a-z%]*)$/i);
-    return m ? { v: parseFloat(m[1]), u: m[2] } : { v: fallback, u: "" };
-  }
-
+  // 窗口从右边开始，最后移到屏幕中间
   function measure() {
-    if (!stage) return;
-    var hx = readVar(stage, "--hx", 78);
-    var hy = readVar(stage, "--hy", 50);
-    var hr = readVar(stage, "--hr", 26);
-    var fe = readVar(stage, "--feather", 6);
-    origin.hx = hx.v; origin.hy = hy.v; origin.hr = hr.v; origin.feather = fe.v;
-    origin.u = hx.u || "%";
-    origin.ru = hr.u || "vmin";
-
-    /* 终点半径换算成与 --hr 相同的单位 */
-    var vminPx = Math.min(window.innerWidth, window.innerHeight) || 1;
-    var halfDiag = Math.sqrt(window.innerWidth * window.innerWidth +
-                             window.innerHeight * window.innerHeight) / 2;
-    rMax = (halfDiag / vminPx) * 100 + origin.feather + 2;
-    origin.range = Math.max(1,hero.offsetHeight-stage.clientHeight-hold.offsetHeight);
-    origin.vmin = vminPx;
+    var style = getComputedStyle(stage);
+    origin.x = parseFloat(style.getPropertyValue("--hx"));
+    origin.y = parseFloat(style.getPropertyValue("--hy"));
+    var shortSide = Math.min(stage.clientWidth, stage.clientHeight);
+    origin.radius = parseFloat(style.getPropertyValue("--hr")) * shortSide / 100;
+    // 最后要能盖住四个角，所以按对角线算
+    origin.end = Math.hypot(stage.clientWidth, stage.clientHeight) / 2 + shortSide * .08;
+    origin.range = Math.max(1, hero.offsetHeight - stage.clientHeight - hold.offsetHeight);
     origin.titleBottom = filmTitle.getBoundingClientRect().bottom + window.scrollY;
     origin.last = -1;
-    measureAperture(stage.clientWidth, stage.clientHeight, origin.feather * vminPx / 100);
   }
 
-  // 羽化只需要低分辨率的透明度图。保留原 SVG，供不支持 Canvas 滤镜的浏览器使用。
-  var mask = document.createElement("canvas");
-  var ctx = mask.getContext("2d");
-  var outline = ctx && "filter" in ctx && window.Path2D
-    ? new Path2D(aperturePath.getAttribute("d")) : null;
-  if (outline) {
-    mask.className = "hero-aperture";
-    aperture.style.display = "none";
-    curtain.appendChild(mask);
-  }
-  function measureAperture(width, height, featherPx) {
-    origin.width=width;
-    origin.height=height;
-    if(outline){
-      origin.ratio=Math.min(1,480/Math.max(width,height));
-      mask.width=Math.ceil(width*origin.ratio);
-      mask.height=Math.ceil(height*origin.ratio);
-      origin.blur="blur("+(featherPx*.48*origin.ratio)+"px)";
-      origin.color=getComputedStyle(aperture).color;
-      return;
-    }
-    var spread=featherPx*2;
-    aperture.setAttribute("viewBox", "0 0 "+width+" "+height);
-    featherFilter.setAttribute("x",-spread);
-    featherFilter.setAttribute("y",-spread);
-    featherFilter.setAttribute("width",width+2*spread);
-    featherFilter.setAttribute("height",height+2*spread);
-    featherBlur.setAttribute("stdDeviation",featherPx*.48);
-  }
-  function paintHole(x,y,radius){
-    if(!outline){
-      aperturePath.setAttribute("transform","translate("+x+" "+y+") scale("+radius+")");
-      return;
-    }
-    ctx.fillStyle=origin.color;
-    ctx.fillRect(0,0,mask.width,mask.height);
-    ctx.save();
-    var k=origin.ratio;
-    ctx.setTransform(radius*k,0,0,radius*k,x*k,y*k);
-    ctx.globalCompositeOperation="destination-out";
-    ctx.filter=origin.blur;
-    ctx.fill(outline);
-    ctx.restore();
-  }
   function updateHero(){
     var scroll=window.scrollY;
     var p=clamp(scroll/origin.range,0,1);
@@ -132,11 +60,13 @@
     if(p===origin.last)return;
     origin.last=p;
     curtain.style.opacity=clamp((1-p)/.28,0,1);
-    if(p<1)paintHole(
-      (origin.hx+(50-origin.hx)*p)*origin.width/100,
-      (origin.hy+(50-origin.hy)*p)*origin.height/100,
-      (origin.hr+(rMax-origin.hr)*p)*origin.vmin/100
-    );
+    // 图片宽 900，开口半径约 300，缩放时以孔的中心对齐
+    var x = origin.x + (50 - origin.x) * p;
+    var y = origin.y + (50 - origin.y) * p;
+    var radius = origin.radius + (origin.end - origin.radius) * p;
+    windowPic.style.transform = "translate(" + x + "vw," + y + "vh) translate(-50%,-50%) scale(" + radius / 300 + ")";
+
+    // 先让片名停一会儿，再慢慢淡出
     var fade=clamp((p-.10)/.65,0,1);
     var opacity=1-fade*fade*(3-2*fade);
     copy.style.opacity=opacity;
@@ -159,12 +89,7 @@
     document.addEventListener("visibilitychange",sync);
   }
 
-  /* ==========================================================================
-     4. 卡片堆叠：后一张接近时，把前一张缩小到 0.94 并压暗
-     --------------------------------------------------------------------------
-     进度 = 1 −（后一张距离它自己吸顶位置还有多远）/（视口底到吸顶位置的行程）。
-     最后一张不参与缩放。全部由 scrollY 决定，往回滚同样可逆。
-     ========================================================================== */
+  // 下一张卡片靠近时，前一张稍微缩小
   var items = $$(".stack-item");
   var tops = [];
 
@@ -211,12 +136,14 @@
         list.appendChild(empty);
         return;
       }
-      entries.forEach(function (article,index) {
+      entries.forEach(function (article) {
         var item = document.createElement("li");
         var link = document.createElement("a");
         link.href = article.url;
-        link.textContent = article.title;
-        window.styleClipping(item,link,article,index);
+        // 文字放在纸面上，标题长了可以换行
+        var title = document.createElement("span");
+        title.textContent = article.title;
+        link.appendChild(title);
         item.appendChild(link);
         list.appendChild(item);
       });
@@ -233,9 +160,7 @@
     });
   }
 
-  /* ==========================================================================
-     6. 顶栏进度线：只改一个 CSS 变量，transform 在合成层完成
-     ========================================================================== */
+  // 顶部红线跟着页面滚动
   function updateProgress() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var p = max > 0 ? clamp(window.pageYOffset / max, 0, 1) : 0;
@@ -243,9 +168,7 @@
     $("#scrollbar").style.setProperty("--scroll", p.toFixed(4));
   }
 
-  /* ==========================================================================
-     7. 区块标题入场 + 视频暂停键
-     ========================================================================== */
+  // 标题进入视口后显示一次
   function initReveal() {
     var els = $$(".reveal");
     if (!els.length) return;
@@ -372,24 +295,23 @@
     link.textContent = title.textContent;
     list.append(link);
   });
-  const links = [...panel.querySelectorAll('a')];
-  function positions() {
-    const y = el => el.getBoundingClientRect().top + scrollY;
-    let top = y(listOfCards);
-    const stops = cards.map(card => {
-      const style = getComputedStyle(card);
-      const stop = top - Math.max(68, parseFloat(style.top));
-      top += card.offsetHeight + parseFloat(style.marginBottom);
-      return stop;
-    });
-    return [0, y(document.querySelector('#columns')) - 64, ...stops,
-      y(document.querySelector('#boardSec')) - 64];
+  // 已经滚过的卡片会吸顶，取最后一张到达吸顶位置的卡片
+  function markCurrent() {
+    var current = panel.querySelector('a[href="#hero"]');
+    if (document.getElementById('columns').getBoundingClientRect().top <= 72) {
+      current = panel.querySelector('a[href="#columns"]');
+      cards.forEach(function (card, i) {
+        var top = parseFloat(getComputedStyle(card).top);
+        if (card.getBoundingClientRect().top <= top + 8) current = list.children[i];
+      });
+    }
+    if (document.getElementById('boardSec').getBoundingClientRect().top <= 72) current = panel.querySelector('a[href="#boardSec"]');
+    var previous = panel.querySelector('[aria-current]');
+    if (previous) previous.removeAttribute('aria-current');
+    current.setAttribute('aria-current', 'location');
   }
-  const listOfCards = document.querySelector('#stackList');
   trigger.onclick = () => {
-    const stops = positions();
-    const current = stops.reduce((n, y, i) => scrollY + 8 >= y ? i : n, 0);
-    links.forEach((a,i) => i === current ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
+    markCurrent();
     trigger.setAttribute('aria-expanded','true');
     panel.showModal();
   };
@@ -399,13 +321,16 @@
   panel.onclick = e => {
     if (e.clientX > panel.getBoundingClientRect().right) panel.close();
   };
-  links.forEach((link,i) => link.onclick = e => {
-    if (!link.hash) return; // 专题沿用卡片的独立页面地址和原生链接行为
-    e.preventDefault();
-    panel.close();
-    const target = document.querySelector(link.hash);
-    target.tabIndex = -1;
-    target.focus({preventScroll:true});
-    window.scrollTo({top:positions()[i], behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  // 站内锚点滚到对应区域，专题链接直接打开新页面
+  panel.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.onclick = function (event) {
+      event.preventDefault();
+      panel.close();
+      var target = document.querySelector(link.hash);
+      target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({behavior:reduce ? 'instant' : 'smooth'});
+    };
   });
 })();
