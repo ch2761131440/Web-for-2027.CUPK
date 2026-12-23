@@ -1,25 +1,25 @@
 # Web-for-2027.CUPK
 web课设协作（陈昊，韩景博，陈燊哲）
 
-## v13 画面专栏 · 2026 年 12 月 22 日
+## v16 专栏整合 · 2026 年 12 月 23 日
 
-完整解压后，打开 [画面专栏](影脏影腑网站/pages/columns/image.html) 即可查看「镜头阵列」。也可以从 [首页](影脏影腑网站/index.html) 搜索「霸王别姬」，在 [电影目录](影脏影腑网站/catalog.html) 进入各个专栏。
+完整解压，打开[网站首页](影脏影腑网站/index.html)搜索「霸王别姬」。也可从[电影目录](影脏影腑网站/catalog.html)进入各栏。
 
-**画面**　从「虞姬入画」开始，左右拖动浏览 16 幅电影画面。松手后阵列减速停稳，左上角的标题、两行文字和底部红点同步切换。左右方向键可逐幅切换。向下滚动进入三篇精选帖和两篇普通图文。
+- [台词](影脏影腑网站/pages/columns/line.html)用两列竖排展示 16 组台词。第二列出现时已带好红字，读完向左移。底部仅保留选句圆点。
+- [画面](影脏影腑网站/pages/columns/image.html)沿用双胶片和原接缝。[配乐](影脏影腑网站/pages/columns/music.html)为七张唱片和 46 段试听，单曲结束不切歌。
+- [剧情](影脏影腑网站/pages/columns/plot.html)和[人物](影脏影腑网站/pages/columns/role.html)保留小组最新版。五个专栏沿用共同的精选帖子引导和 25 篇正式文章。
 
-**配乐**　保留 [唱片集](影脏影腑网站/pages/columns/music.html) 的七张封面。悬停时所选封面向右滑出，点击展开黑胶并试听。按 `/` 检索全部 46 段合成试听小样。
+### 合并记录
 
-### 给组长的合并说明
+底包为小组 12 月 23 日提供的 `Web-for-2027.CUPK-main (1).zip`（`2797732`）。保留首页、电影目录、背景音乐、网页演示、话题榜、个人中心、公共数据及部署配置。此次仅更新专栏相关文件及两份 README。
 
-本版基于完整 v12。若已合入 v12，网站内只需同步下表中的画面文件和更新后的说明。
-
-| 文件 | 用途 |
+| 内容 | 文件位置（相对网站目录） |
 | --- | --- |
-| [pages/columns/image.html](影脏影腑网站/pages/columns/image.html) | 将静态首屏替换为镜头阵列，沿用原顶栏、返回键和文章区 |
-| [css/columns/image.css](影脏影腑网站/css/columns/image.css) | 首屏尺寸、触控区域与画面字体 |
-| [javascript/columns/frames.js](影脏影腑网站/javascript/columns/frames.js) | 16 幅剧照的取景、说明、绘制与交互 |
-| `css/columns/fonts/Frames-*` | 两个字体子集及许可文件 |
+| 台词和标红词 | [dialogue.js](影脏影腑网站/javascript/columns/dialogue.js) 开头的 `quotes` |
+| 双胶片的剧照 | [image.html](影脏影腑网站/pages/columns/image.html) 的两张图片 |
+| 唱片封面与试听 | [music.html](影脏影腑网站/pages/columns/music.html) 的封面和曲库，音频在 `music/records/` |
+| 文章封面、摘要与正文 | [registry.js](影脏影腑网站/javascript/columns/registry.js) 及 `pages/columns/essays/` |
 
-- 16 幅剧照全部复用 v12 站内资源。电影目录的卡片动画由 `javascript/columns/image.js` 处理，请保留该文件。
-- 公共脚本、25 篇正式文章、其余四个专栏、目录和部署配置与 v12 一致。请保留 v11 在 [data.js](影脏影腑网站/javascript/data.js) 的 `window.YZ.articles` 中登记的 25 篇文章，以便个人中心、收藏和「回复我的」定位原文。
-- 从更早的工程合并时，配乐、台词和其他专栏的资源清单及联调方法见 [网站 README](影脏影腑网站/README.md)。
+从小组包手动合并时，五篇配乐文章也要同步，已取消旧的跨页播放器引用。旧版专用文件 `javascript/columns/dialogue-frames-1.js`、`dialogue-frames-2.js`、`records-reader.js` 及 `css/columns/fonts/Frames-*` 不再使用。
+
+文章登记和站内操作见[网站 README](影脏影腑网站/README.md)。原始素材记录见[素材清单](素材清单.md)。

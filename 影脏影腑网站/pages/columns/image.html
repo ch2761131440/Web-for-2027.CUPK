@@ -47,12 +47,13 @@
     </nav>
   </dialog>
   <main class="columnmain">
-    <!-- 画面首屏只负责镜头阵列。导航与精选区保持全站统一。 -->
-    <section id="stage" class="filmstrip" aria-label="霸王别姬画面专栏">
-      <canvas id="view" aria-hidden="true"></canvas>
-      <div id="hits" tabindex="0" role="region" aria-roledescription="轮播" aria-label="左右拖动或使用左右方向键切换电影画面。" aria-describedby="moment"></div>
-      <div id="moment" class="frame-caption" aria-atomic="true" aria-live="polite"></div>
-      <div id="loading">霸王别姬　·　画面<noscript>请开启 JavaScript 查看镜头阵列</noscript></div>
+    <section id="stage" class="face-pair" aria-label="霸王与虞姬，两条平行的斜向胶片">
+      <div class="film-band king">
+        <div class="picture"><img src="images/columns/stills/still6.jpg" alt="望向右方的霸王" draggable="false"></div>
+      </div>
+      <div class="film-band yu">
+        <div class="picture"><img src="images/columns/shot-2-18.webp" alt="望向左方的虞姬" draggable="false"></div>
+      </div>
     </section>
     <!-- 每栏三篇精选，两篇普通图文。 -->
     <div class="shelf" id="shelf">

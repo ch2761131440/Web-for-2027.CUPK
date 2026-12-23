@@ -1,7 +1,9 @@
-Noto Serif CJK subset. Copyright 2010-2012, Google Corporation
- -----------------------------------------------------------
+Noto Serif CJK SC (subsets)
+Copyright: 2010-2012, Google Corporation
+License: SIL-1.1
+ ==========================================================-
  SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
- -----------------------------------------------------------
+ ==========================================================-
  .
  PREAMBLE
  .
@@ -33,7 +35,7 @@ Noto Serif CJK subset. Copyright 2010-2012, Google Corporation
  as distributed by the Copyright Holder(s).
  .
  "Modified Version" refers to any derivative made by adding to,
- deleting, or substituting -- in part or in whole -- any of the
+ deleting, or substituting == in part or in whole == any of the
  components of the Original Version, by changing formats or by porting
  the Font Software to a new environment.
  .
