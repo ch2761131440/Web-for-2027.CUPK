@@ -9,7 +9,7 @@
      catalog.css 只在 body.catalog 作用域内生效。目录页不改 base.css，
      而是在 catalog.css 里翻转它的颜色变量，公共组件会自动跟着变成深色。 -->
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/catalog.css?v=16">
+<link rel="stylesheet" href="css/catalog.css?v=17">
 <link rel="stylesheet" href="css/columns.css?v=2">
 <!-- 只在首页快门触发的首次到达时承接白场。 -->
 <style>
@@ -311,21 +311,22 @@
       <p class="sec-sub">想泛泛聊？来这里</p>
     </div>
   </header>
+  <!-- 只渲染热度前五（common.js），完整榜单与发布入口在独立榜页 -->
   <div class="board" id="board"></div>
   <div class="board-foot">
-    <a class="btn solid" href="pages/discuss/new-topic.html">发起一个话题</a>
+    <a class="btn solid" href="pages/discuss/board.html">全部话题<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10H17M11 4L17 10 11 16"/></svg></a>
   </div>
 </section>
 
 <!-- 页脚：版权与资料来源说明（课程作业必须标出处） -->
 <footer class="cat-foot">
   <p>影片《霸王别姬》（1993，导演陈凯歌）的著作权归其出品方及权利人所有；剧照与海报仅用于课程展示。</p>
-  <p>话题说明与评论文字取自公开影评与百科条目的短引，页面已逐条标注来源。本站为《Web程序设计实践》课程作业，不作商业用途。</p>
+  <p>话题与评论中标注来源的条目取自公开影评与百科条目的短引；未标注来源的为站内讨论。本站为《Web程序设计实践》课程作业，不作商业用途。</p>
   <p class="cat-foot-meta">YING ZANG YING FU · 影脏影腑 · 电影专题博客与交流社区</p>
 </footer>
 
-<script src="javascript/data.js?v=articles-2"></script>
-<script src="javascript/common.js?v=catalog-11"></script>
+<script src="javascript/data.js?v=topics-3"></script>
+<script src="javascript/common.js?v=catalog-12"></script>
 <script src="javascript/paper.js?v=2"></script>
 <script src="javascript/catalog.js?v=12"></script>
 <script src="javascript/columns/plot.js"></script>

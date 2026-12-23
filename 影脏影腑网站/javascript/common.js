@@ -1,6 +1,6 @@
 /* ==========================================================================
    common.js —— 全站公共脚本
-   负责：本地演示数据、目录筛选、收藏、评论与引用、个人中心三个列表。
+   负责：本地演示数据、话题榜（目录页前五 + 独立榜页）、收藏、评论与引用、个人中心三个列表。
    页面只调用 init，不在页面里重复写逻辑。
    ========================================================================== */
 
@@ -399,6 +399,92 @@
     }, 120);
   }
 
+  /* ---------- 话题榜：目录页与独立榜页共用同一套排序、行结构与热度 ---------- */
+
+  // 热度 = 该话题的评论条数。
+  function heatOf(id) { return commentsOf(id).length; }
+
+  // 热度从高到低；热度相同按发布时间从新到旧。
+  function sortByHeat(list) {
+    return list.slice().sort(function (a, b) {
+      var diff = heatOf(b.id) - heatOf(a.id);
+      if (diff) return diff;
+      return a.time < b.time ? 1 : -1;
+    });
+  }
+
+  // 榜页行尾的小图标：评论数前的对话气泡。
+  function bubbleIcon() {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M4 5h16v11H9l-5 4z");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  /* 一条话题：序号 / 标题与摘要 / 热度 / 收藏。
+     整行可点进详情（.hit 的伪元素盖住整行），收藏按钮单独响应。
+     withCount 为真时在热度条右侧附上评论条数。 */
+  function boardRow(t, i, withCount) {
+    var bar = el("div", "bar");
+    /* --i 决定逐行入场的错峰顺序 */
+    bar.style.setProperty("--i", i);
+    bar.dataset.topicId = t.id;
+
+    /* 序号：01、02…… */
+    bar.appendChild(el("span", "rk", (i + 1 < 10 ? "0" : "") + (i + 1)));
+
+    var link = el("a", "hit");
+    link.href = "pages/discuss/topic.html?id=" + encodeURIComponent(t.id);
+    link.appendChild(el("span", "tt", t.title));
+    if (t.body && t.body.length) link.appendChild(el("span", "sm", t.body[0]));
+    bar.appendChild(link);
+
+    var meta = el("span", "meta");
+    var heat = el("span", "heat");
+    heat.setAttribute("role", "img");
+    heat.appendChild(el("i"));
+    meta.appendChild(heat);
+    if (withCount) {
+      var cnt = el("span", "cnt");
+      cnt.appendChild(bubbleIcon());
+      cnt.appendChild(el("b", null, String(heatOf(t.id))));
+      meta.appendChild(cnt);
+    }
+    bar.appendChild(meta);
+
+    var fav = el("button", "linkbtn fav");
+    fav.type = "button";
+    fav.setAttribute("data-fav-key", "topic:" + t.id);
+    fav.setAttribute("data-fav-type", "topic");
+    fav.setAttribute("data-fav-title", t.title);
+    fav.setAttribute("data-fav-source", "影片：" + (D.film && D.film.title ? D.film.title : "霸王别姬"));
+    fav.setAttribute("data-fav-url", "pages/discuss/topic.html?id=" + encodeURIComponent(t.id));
+    bar.appendChild(fav);
+    return bar;
+  }
+
+  /* 条长相对于当前最高评论数计算；返回页面时也更新。 */
+  function paintHeat(board) {
+    var rows = Array.from(board.querySelectorAll(".bar"));
+    var counts = rows.map(function (row) { return heatOf(row.dataset.topicId); });
+    var max = Math.max.apply(null, counts.concat([1]));
+    rows.forEach(function (row, i) {
+      var heat = row.querySelector(".heat");
+      var ratio = counts[i] / max;
+      heat.style.setProperty("--h", ratio * 100 + "%");
+      heat.setAttribute("aria-label", ratio ? "评论量为本榜最高值的 " + Math.round(ratio * 100) + "%" : "暂无评论");
+      var cnt = row.querySelector(".cnt");
+      if (cnt) {
+        cnt.querySelector("b").textContent = String(counts[i]);
+        cnt.setAttribute("aria-label", counts[i] + " 条评论");
+      }
+    });
+  }
+
   /* ---------- 目录页 ---------- */
   function initCatalog() {
     var board = document.getElementById("board");
@@ -416,67 +502,211 @@
       if (!fm.children.length) fm.textContent = film.meta || "";
     }
 
-    // 条长相对于当前最高评论数计算，返回页面时也更新。
-    function updateCounts() {
-      var rows = Array.from(board.querySelectorAll(".bar"));
-      var counts = rows.map(function (row) { return commentsOf(row.dataset.topicId).length; });
-      var max = Math.max.apply(null, counts.concat([1]));
-      rows.forEach(function (row, i) {
-        var heat = row.querySelector(".heat");
-        var ratio = counts[i] / max;
-        heat.style.setProperty("--h", ratio * 100 + "%");
-        heat.setAttribute("aria-label", ratio ? "评论量为本榜最高值的 " + Math.round(ratio * 100) + "%" : "暂无评论");
-      });
+    /* 目录页只留热度前五；完整榜单在独立榜页 pages/discuss/board.html */
+    var list = sortByHeat(allTopics()).slice(0, 5);
+    board.textContent = "";
+    if (!list.length) {
+      board.appendChild(el("p", "empty", "还没有话题。"));
+      return;
     }
+    list.forEach(function (t, i) { board.appendChild(boardRow(t, i, false)); });
+    paintFav();
+    paintHeat(board);
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) paintHeat(board);
+    });
+  }
 
-    function render() {
+  /* ---------- 独立话题榜页 ---------- */
+  function initBoardPage() {
+    var board = document.getElementById("board");
+    if (!board) return;
+
+    /* 排序：热度 / 最新 / 最早。allTopics() 本身按时间从新到旧。 */
+    var SORTS = {
+      heat: { label: "热度", list: function () { return sortByHeat(allTopics()); } },
+      new:  { label: "最新", list: function () { return allTopics(); } },
+      old:  { label: "最早", list: function () { return allTopics().reverse(); } }
+    };
+    var current = "heat";
+
+    /* stagger：每行的入场延迟（毫秒）。首次渲染慢一点，换排序时更快。 */
+    function render(stagger) {
       board.textContent = "";
-      var list = allTopics();
-
+      var list = SORTS[current].list();
       if (!list.length) {
         board.appendChild(el("p", "empty", "还没有话题。"));
         return;
       }
-
       list.forEach(function (t, i) {
-        var bar = el("div", "bar");
-        /* --i 决定逐行入场的错峰顺序 */
-        bar.style.setProperty("--i", i);
-
-        /* 序号：01、02…… */
-        bar.appendChild(el("span", "rk", (i + 1 < 10 ? "0" : "") + (i + 1)));
-
-        var link = el("a", "hit");
-        link.href = "pages/discuss/topic.html?id=" + encodeURIComponent(t.id);
-        link.appendChild(el("span", "tt", t.title));
-        if (t.body && t.body.length) link.appendChild(el("span", "sm", t.body[0]));
-        bar.appendChild(link);
-
-        bar.dataset.topicId = t.id;
-        var meta = el("span", "meta");
-        var heat = el("span", "heat");
-        heat.setAttribute("role", "img");
-        heat.appendChild(el("i"));
-        meta.appendChild(heat);
-        bar.appendChild(meta);
-
-        var fav = el("button", "linkbtn fav");
-        fav.type = "button";
-        fav.setAttribute("data-fav-key", "topic:" + t.id);
-        fav.setAttribute("data-fav-type", "topic");
-        fav.setAttribute("data-fav-title", t.title);
-        fav.setAttribute("data-fav-source", "影片：" + (D.film && D.film.title ? D.film.title : "霸王别姬"));
-        fav.setAttribute("data-fav-url", "pages/discuss/topic.html?id=" + encodeURIComponent(t.id));
-        bar.appendChild(fav);
-        board.appendChild(bar);
+        var row = boardRow(t, i, true);
+        row.style.setProperty("--d", Math.min(i, 12) * stagger + "ms");
+        row.classList.add("enter");
+        board.appendChild(row);
       });
       paintFav();
+      paintHeat(board);
     }
 
-    render();
-    updateCounts();
+    /* ---- 排序下拉：触发器 + 列表，开关全部由脚本控制 ---- */
+    var sortBtn = document.getElementById("sortBtn");
+    var sortList = document.getElementById("sortList");
+    var sortLabel = document.getElementById("sortLabel");
+
+    function setMenu(open) {
+      sortList.hidden = !open;
+      sortBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function setSort(key) {
+      current = key;
+      sortLabel.textContent = SORTS[key].label;
+      Array.prototype.forEach.call(sortList.querySelectorAll("button"), function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-sort") === key);
+      });
+      render(22);
+    }
+    sortBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setMenu(sortList.hidden);
+    });
+    sortList.addEventListener("click", function (e) {
+      var item = e.target.closest("button[data-sort]");
+      if (!item) return;
+      setMenu(false);
+      setSort(item.getAttribute("data-sort"));
+    });
+    document.addEventListener("click", function () { setMenu(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setMenu(false);
+    });
+
+    /* ---- 撰写：右下角圆形按钮，点击后变形为编辑框 ---- */
+    var fab = document.getElementById("composeFab");
+    var veil = document.getElementById("composeVeil");
+    var form = document.getElementById("composer");
+    var closeBtn = document.getElementById("composerClose");
+    var title = document.getElementById("tTitle");
+    var body = document.getElementById("tBody");
+    var count = document.getElementById("tCount");
+    var scrollbar = 0;
+
+    function setComposing(on) {
+      document.body.classList.toggle("is-composing", on);
+      fab.setAttribute("aria-expanded", on ? "true" : "false");
+      form.setAttribute("aria-hidden", on ? "false" : "true");
+      /* 打开时锁住页面滚动，并补上滚动条消失的那点宽度，避免整页横向抖一下 */
+      if (on) {
+        scrollbar = window.innerWidth - document.documentElement.clientWidth;
+        document.documentElement.style.overflow = "hidden";
+        if (scrollbar) document.body.style.paddingRight = scrollbar + "px";
+      } else {
+        document.documentElement.style.overflow = "";
+        document.body.style.paddingRight = "";
+      }
+    }
+    function openComposer() {
+      setComposing(true);
+      /* 等编辑框长开再落焦，避免光标在变形途中闪 */
+      setTimeout(function () { title.focus(); }, 420);
+    }
+    function closeComposer() {
+      setComposing(false);
+      fab.focus();
+    }
+
+    fab.addEventListener("click", openComposer);
+    closeBtn.addEventListener("click", closeComposer);
+    veil.addEventListener("click", closeComposer);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.body.classList.contains("is-composing")) closeComposer();
+    });
+
+    /* Tab 在编辑框内循环，不会跑到被遮住的页面上；Ctrl / ⌘ + Enter 直接发布 */
+    form.addEventListener("keydown", function (e) {
+      if (e.key === "Tab") {
+        var stops = Array.prototype.slice.call(form.querySelectorAll("button, input, textarea"));
+        var first = stops[0], last = stops[stops.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { cancelable: true }));
+      }
+    });
+
+    function updateCount() {
+      var n = (title.value || "").length;
+      count.textContent = n + " / 60";
+      count.classList.toggle("on", n > 0);
+    }
+    title.addEventListener("input", function () {
+      title.removeAttribute("aria-invalid");
+      updateCount();
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var t = (title.value || "").trim();
+      if (!t) {
+        /* 标题为空：抖一下并把光标放回去，不弹文字提示 */
+        title.setAttribute("aria-invalid", "true");
+        form.classList.remove("is-shake");
+        void form.offsetWidth;            // 强制重排，让动画可以连续重播
+        form.classList.add("is-shake");
+        title.focus();
+        return;
+      }
+
+      var topic = {
+        id: uid("u_"),
+        title: t,
+        author: NICK,
+        time: nowStr(),
+        body: (body.value || "").split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean)
+      };
+      var mine = read(K.topics, []);
+      mine.unshift(topic);
+      write(K.topics, mine);
+
+      title.value = "";
+      body.value = "";
+      updateCount();
+      closeComposer();
+
+      /* 留在本页：切到“最新”，让新话题出现在榜首并亮一下 */
+      setSort("new");
+      setTimeout(function () {
+        var row = board.querySelector('[data-topic-id="' + topic.id + '"]');
+        if (!row) return;
+        row.classList.add("is-new");
+        row.scrollIntoView({ block: "center", behavior: "smooth" });
+        setTimeout(function () { row.classList.remove("is-new"); }, 2800);
+      }, 400);
+    });
+
+    /* ---- 顶栏进度线 ---- */
+    var progress = document.getElementById("scrollbar");
+    var pending = false;
+    function drawProgress() {
+      pending = false;
+      var doc = document.documentElement;
+      var range = doc.scrollHeight - doc.clientHeight;
+      var ratio = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+      if (progress) progress.style.setProperty("--scroll", ratio.toFixed(4));
+    }
+    function queueProgress() {
+      if (!pending) { pending = true; requestAnimationFrame(drawProgress); }
+    }
+    window.addEventListener("scroll", queueProgress, { passive: true });
+    window.addEventListener("resize", queueProgress);
+
+    render(45);
+    drawProgress();
     window.addEventListener("pageshow", function (event) {
-      if (event.persisted) updateCounts();
+      if (event.persisted) { paintHeat(board); drawProgress(); }
     });
   }
 
@@ -775,33 +1005,6 @@
     }
   }
 
-  /* ---------- 话题发起 ---------- */
-  function initNewTopic() {
-    var form = document.getElementById("newTopicForm");
-    if (!form) return;
-    var nowFilm = document.getElementById("currentFilm");
-    if (nowFilm && D.film) nowFilm.textContent = D.film.title;
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var title = document.getElementById("tTitle");
-      var body = document.getElementById("tBody");
-      var t = (title.value || "").trim();
-      if (!t) { title.focus(); return; }
-
-      var topic = {
-        id: uid("u_"),
-        title: t,
-        author: NICK,
-        time: nowStr(),
-        body: (body.value || "").split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean)
-      };
-      var mine = read(K.topics, []);
-      mine.unshift(topic);
-      write(K.topics, mine);
-      location.href = "pages/discuss/topic.html?id=" + encodeURIComponent(topic.id);
-    });
-  }
-
   /* ---------- 启动 ---------- */
   function init() {
     seed();
@@ -812,7 +1015,7 @@
     if (page === "myposts") initMyPosts();
     if (page === "replies") initReplies();
     if (page === "favorites") initFavorites();
-    if (page === "newtopic") initNewTopic();
+    if (page === "board") initBoardPage();
     if (page === "topic") initTopic();
     if (page === "article") initArticle();
 
