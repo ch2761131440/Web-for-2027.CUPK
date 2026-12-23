@@ -47,12 +47,11 @@
     </nav>
   </dialog>
   <main class="columnmain">
-    <!-- 追光浮尘与帖子独立，显影不跳转。 -->
-    <section id="stage" aria-labelledby="columnTitle">
-      <canvas tabindex="0" id="view" aria-label="追光下的浮尘" aria-describedby="help"></canvas>
-      <p id="help" class="sr">浮尘飘进光束时自动展示台词，悬停圈选一粒浮尘。用方向键选择台词，按回车让浮尘汇聚成剧照，点击画面或按 Esc 返回。触屏点一次读台词，再点一次显影。</p>
-      <p id="current" aria-live="polite" class="sr"></p>
-      <p id="initial" class="sr">正在准备台词画面</p>
+    <section id="stage" class="swap-stage" tabindex="0" aria-label="电影台词" aria-describedby="lineHelp">
+      <div id="rail" aria-hidden="true"></div>
+      <div id="dots" role="group" aria-label="切换台词"></div>
+      <p id="lineHelp" class="sr-only">左右拖动、点选圆点或使用方向键切换台词。点当前圆点可重播。</p>
+      <p id="current" class="sr-only" aria-live="off" aria-atomic="true"></p>
       <noscript>请启用 JavaScript 查看台词互动。</noscript>
     </section>
     <!-- 每栏三篇精选，两篇普通图文。 -->
@@ -89,8 +88,6 @@
   <script src="javascript/columns/masthead.js"></script>
   <script src="javascript/columns/shelf.js"></script>
   <script src="javascript/columns/unfold.js"></script>
-  <script src="javascript/columns/dialogue-frames-1.js"></script>
-  <script src="javascript/columns/dialogue-frames-2.js"></script>
   <script src="javascript/columns/dialogue.js"></script>
 <script src="javascript/soundtrack.js"></script>
 <script src="javascript/tour.js"></script>

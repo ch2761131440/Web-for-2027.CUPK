@@ -1,14 +1,94 @@
 @charset "utf-8";
 @import url("shelf.css");
 @import url("stage.css");
-/* 本地字体含 84 句台词和人物印章的字形。首屏留出网站顶栏，下面沿用专栏帖子区。 */
-@font-face{font-family:DialogueSerif;src:url("fonts/Dialogue.otf") format("opentype");font-display:swap}
-#stage{
-  position:relative;isolation:isolate;overflow:hidden;background:#050405;
-  height:var(--scene-height);min-height:280px;
-  mask-image:linear-gradient(#000 90%,transparent 100%)
+
+@font-face {
+  font-family: StageType;
+  src: url("fonts/Dialogue.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
 }
-#view{display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom;user-select:none;-webkit-tap-highlight-color:transparent}
-#view:focus-visible{outline-offset:-4px}
-#stage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#initial:not(.sr){position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+
+/* 首屏接到五栏共用的精选帖子引导，下方仍可正常滚动。 */
+.swap-stage {
+  position: relative;
+  height: var(--window);
+  min-height: 330px;
+  margin-bottom: calc(-1 * var(--gutter));
+  overflow: hidden;
+  background: #000;
+  color: #f1e8d7;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.swap-stage.drag { cursor: grabbing }
+.swap-stage:focus-visible { outline: 1px solid #9b8138; outline-offset: -1px }
+.swap-stage .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+.swap-stage button {
+  background: none; border: 0; padding: 0;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.swap-stage button:focus-visible { outline: 1px solid #e8c795; outline-offset: -2px }
+
+/* 两列竖排，先读右侧。左右各错开半行。 */
+#rail { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+#rail .quote {
+  position: absolute; top: 0; left: 0;
+  display: flex; flex-direction: row-reverse;
+  align-items: center; justify-content: center;
+  transform-origin: 0 50%;
+  font: 700 1em/1.13 StageType, var(--song);
+  white-space: nowrap;
+  opacity: var(--light);
+}
+#rail .phrase {
+  display: block;
+  writing-mode: vertical-rl; text-orientation: upright;
+  letter-spacing: .055em; line-height: 1.15;
+  transform: translateY(-.42em);
+}
+#rail .phrase + .phrase { transform: translateY(.42em) }
+
+/* 红字随台词一起出现。移到左边成为旧句时，再慢慢褪色。 */
+#rail b { font-weight: 700; color: inherit; transition: color .32s ease-out }
+#rail .current b, #rail .entering b { color: #c3372c; transition: none }
+#rail .quote:not(.current) .phrase:first-child { opacity: var(--first,1) }
+#rail .quote:not(.current) .phrase + .phrase { opacity: var(--prepare,1) }
+#rail .speak .phrase:first-child { animation: line-lead .55s both }
+#rail .speak .phrase + .phrase { animation: line-answer .8s var(--after) both }
+@keyframes line-lead { from {opacity: .45} to {opacity: 1} }
+@keyframes line-answer {
+  from { opacity: 0; transform: translateY(.58em) }
+  to   { opacity: 1; transform: translateY(.42em) }
+}
+/* 《思凡》前后两句在原位换词，句首不动。 */
+#rail .changed { opacity: var(--swap,1) }
+
+/* 圆点本身很小，给每个圆点预留可点击的空间。 */
+#dots {
+  position: absolute; left: 50%; bottom: max(6.9%, 44px);
+  display: flex; align-items: center;
+  transform: translate(-50%,50%); cursor: auto;
+}
+#dots button { display: grid; place-items: center; height: 36px; flex-shrink: 0; width: clamp(14px,1.43vw,23px) }
+#dots button::before {
+  content: ""; display: block; width: 5px; height: 5px; border-radius: 50%;
+  background: #756b60; transition: transform .23s, background .24s;
+}
+#dots button:hover::before { background: #f1d9b8; transform: scale(1.45) }
+#dots button[aria-current=true]::before { background: #cb3c30; transform: scale(1.7) }
+@media (max-width: 734px) and (orientation: portrait) {
+  .swap-stage { min-height: 465px }
+  #dots button { width: clamp(10px,4.2vw,19px) }
+  #dots button::before { width: 4px; height: 4px }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .swap-stage { min-height: 254px }
+  #dots { bottom: 38px }
+  #dots button { height: 26px }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rail .phrase, #rail b, #dots button::before { animation: none !important; transition: none !important }
+}

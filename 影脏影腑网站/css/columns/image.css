@@ -2,35 +2,50 @@
 @import url("shelf.css");
 @import url("stage.css");
 
-/* 镜头阵列 v3 的字形子集，授权见 fonts/Frames-OFL.txt。 */
-@font-face{
-  font-family:FrameSong;src:url("fonts/Frames-Regular.otf") format("opentype");
-  font-weight:400;font-display:swap;
-}
-@font-face{
-  font-family:FrameSong;src:url("fonts/Frames-Bold.otf") format("opentype");
-  font-weight:700;font-display:swap;
-}
 body[data-section="image"]{--photo-focus:50% 45%}
-.filmstrip{
-  position:relative;isolation:isolate;overflow:hidden;background:#000;
-  height:var(--scene-height);min-height:401px;
+/* 两条带共用坐标原点和倾角。遮罩沿带子的局部横轴移动。 */
+.face-pair{
+  position:relative;overflow:hidden;height:var(--window);margin-bottom:calc(-1 * var(--gutter));min-height:280px;
+  background:#0e0c0b;user-select:none;pointer-events:none
 }
-@media(max-width:734px) and (orientation:portrait){
-  .filmstrip{min-height:488px}
+.face-pair .film-band,.face-pair .picture{
+  position:absolute;top:50%;left:50%;transform-origin:center
 }
-.filmstrip :is(#view,#hits){
-  position:absolute;inset:0;display:block;width:100%;height:100%;
+.face-pair .film-band{
+  width:var(--span);height:var(--span);
+  transform:translate(-50%,-50%) rotate(var(--tilt));
+  -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;
+  -webkit-mask-size:var(--mask-size);mask-size:var(--mask-size);
+  -webkit-mask-position:var(--offset);mask-position:var(--offset);
+  -webkit-mask-image:var(--holes);mask-image:var(--holes)
 }
-.filmstrip #hits{
-  touch-action:pan-y pinch-zoom;cursor:default;user-select:none;
-  -webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;
+.face-pair .picture{
+  width:var(--w);height:var(--h);
+  transform:translate(-50%,-50%) rotate(calc(-1 * var(--tilt)));
 }
-.filmstrip #hits:focus-visible{outline:1px solid #a94239;outline-offset:-5px}
-.filmstrip .frame-caption{
-  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+.face-pair .picture img{
+  position:absolute;display:block;max-width:none;object-fit:cover;
+  object-position:var(--eye);
+  transform:translate(var(--x),var(--y)) translate(var(--drift),var(--drift))
 }
-.filmstrip #loading{
-  position:absolute;inset:0;display:grid;place-content:center;
-  background:#000;letter-spacing:.25em;color:#ddc395;
+.face-pair .king img{
+  --eye:31.4% 24%;--x:-31.4%;--y:-24%;
+  width:119%;height:144%;left:28%
+}
+.face-pair .yu img{
+  --eye:58.6% 42%;--x:-58.6%;--y:-42%;
+  width:155%;height:157%;left:65%
+}
+@media(max-aspect-ratio:1/1){
+  .face-pair .king img{height:116%;left:26%}
+  .face-pair .yu img{height:128%;left:72%}
+}
+
+/* 将同一剧照中远离主体的另一张脸压入暗部。 */
+.face-pair .picture::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0}
+.king .picture::after{background:linear-gradient(to right,transparent 37%,#26140f73 53%,#211412f7 71%,#1a1210 100%)}
+.yu .picture::after{background:linear-gradient(to right,#171819 0%,#212222 24%,#292827ed 34%,#34312e66 45%,transparent 57%)}
+@media(max-aspect-ratio:1/1){
+  .king .picture::after{background:linear-gradient(to right,transparent 53%,#211412ed 100%)}
+  .yu .picture::after{background:linear-gradient(to right,#1b1b1c 0%,transparent 55%)}
 }
