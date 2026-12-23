@@ -1,0 +1,95 @@
+button.site-music {
+  align-self:center; flex:none;
+  display:grid; place-items:center; width:36px; height:36px;
+  border:1px solid #fff6; border-radius:50%; padding:0;
+  color:#fffaf2; background:#332523; cursor:pointer;
+  box-shadow:0 2px 9px #0003;
+}
+.site-music.is-playing { background:#821f29 }
+.site-music:not(.is-playing) path:last-child,.site-music.is-playing path:first-child {display:none}
+
+/* 跟目录侧栏同色的纸签 */
+#tour-start, #tour-note {
+  position:fixed; z-index:1000; box-sizing:border-box;
+  font:19px/1.5 "Kaiti SC",STKaiti,KaiTi,serif;
+  color:#30221d; background:#f5ecdc; letter-spacing:.025em;
+  box-shadow:0 6px 20px #20100933,0 1px 3px #21100d22;
+}
+#tour-start {
+  left:24px; bottom:24px; padding:6px 18px;
+  border:0; border-radius:24px; cursor:pointer; color:#731721;
+}
+#tour-note {
+  width:max-content; max-width:calc(100vw - 24px);
+  display:flex; align-items:center; gap:14px; border-radius:3px;
+  text-align:left; padding:13px 18px; isolation:isolate;
+}
+#tour-note::before {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background:url(../assets/search-grain.png); opacity:.15; mix-blend-mode:multiply;
+  pointer-events:none; z-index:-1;
+}
+#tour-note span {max-width:15em; min-width:0}
+#tour-note span::before {
+  content:attr(data-chapter); display:block; color:#86212a;
+  font:600 13px/1.8 "Songti SC",SimSun,serif; letter-spacing:.14em;
+}
+#tour-note button {
+  padding:4px 0; border:0; background:none; white-space:nowrap;
+  cursor:pointer; color:#69584e; font:14px/1.6 "Songti SC",serif;
+}
+#tour-note button:first-of-type {color:#821f29; font-weight:700}
+#tour-note button:hover {text-decoration:underline}
+#tour-note svg {
+  position:absolute; left:var(--tip); bottom:100%; transform:translateX(-50%);
+  filter:drop-shadow(0 1px 2px #34120f99); pointer-events:none;
+}
+#tour-note.above svg {top:100%; transform:translateX(-50%) rotate(180deg)}
+#tour-note.welcome {
+  left:50% !important; top:50% !important; transform:translate(-50%,-50%);
+  width:460px; padding:36px 38px; flex-wrap:wrap; justify-content:start;
+  gap:22px; box-shadow:0 16px 55px #17080366,0 0 0 100vmax #15080566;
+}
+#tour-note.welcome span {max-width:none; width:100%;white-space:pre-line;line-height:1.85}
+#tour-note.welcome span::before {
+  font:italic 46px/1.15 Georgia,serif; letter-spacing:-.04em; margin-bottom:15px;
+}
+#tour-note.welcome svg,#tour-note[hidden],#tour-start[hidden],#tour-note button[hidden] {display:none}
+#tour-note.welcome button:first-of-type {
+  color:#fff8ed;background:#7e1c25;padding:8px 22px;border-radius:24px;
+}
+.tour-sample small {
+  color:#87212a; background:#f2e8d8; padding:3px 8px; margin-right:14px;
+  font:14px/1.6 "Kaiti SC",KaiTi,serif;
+}
+#tourRead {display:block; width:fit-content; margin:16px 0; font-size:22px}
+#tourFound {width:fit-content}
+@media(max-width:540px){
+  #tour-note {font-size:16px; padding:10px 12px;gap:10px}
+  #tour-note.welcome {padding:24px}
+}
+
+.topbar .topnav:has(#musicToggle) {align-items:center}
+.topbar .topnav #musicToggle {
+  position:static; width:36px; height:36px; min-height:36px;
+  color:#fff6e8; background:#791d26;
+  box-shadow:inset 0 1px #fff3,0 2px 0 #23030880;
+}
+.topbar .topnav #musicToggle:hover {background:#a63939}
+.topbar #musicToggle svg {fill:none;stroke:currentColor;stroke-width:2;width:20px;height:20px}
+@media(max-width:680px){
+  .feature-site .topbar:has(#musicToggle){gap:4px;padding-inline:8px}
+  .feature-site .topbar:has(#musicToggle) .topnav a {font-size:0;width:34px;gap:0;padding:0}
+}
+@media(max-width:380px){
+  .feature-site .topbar:has(#musicToggle) .column-title {font-size:15px;letter-spacing:0}
+  .topbar .topnav #musicToggle {width:30px;height:32px;min-height:32px}
+}
+#tour-note:not(.welcome) {pointer-events:none}
+#tour-note button {pointer-events:auto}
+#tour-resume {
+  position:fixed; bottom:16px; left:16px; z-index:68; display:flex;
+  background:#f5ecdc; border-radius:24px; box-shadow:0 2px 12px #16090930;
+}
+#tour-resume[hidden] {display:none}
+#tour-resume button {font:16px/1.5 "Kaiti SC",KaiTi,serif; background:none; color:#731721; border:0; cursor:pointer; padding:7px 12px}

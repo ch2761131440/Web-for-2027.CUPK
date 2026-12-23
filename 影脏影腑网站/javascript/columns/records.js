@@ -388,6 +388,9 @@ function paint(dt){
 }
 
 const stage=$('stage'),hits=$('hits'),lib=$('library'),reader=$('reader'),mini=$('mini'),audio=new Audio();
+audio.id="recordSample";
+audio.hidden=true;
+document.body.appendChild(audio);
 let ok=false,dirty=true,drag=null,noticeTimer,request=0,fromLink=null,jumpHome=false;
 const controls=new Map(),names=songs.map(s=>s[3]),rows=[],urls=assets.mp3.slice();
 tracks=assets.features.map(t=>({...t}));
@@ -418,7 +421,8 @@ audio.onloadedmetadata=()=>{if(isFinite(audio.duration)&&audio.duration>0)tracks
 audio.onplay=()=>{playing=true;dirty=true};
 audio.onpause=()=>{playing=!audio.paused;dirty=true};
 audio.onerror=()=>tell("音频加载失败，请换入本地音频。");
-audio.onended=()=>skip(1);
+// 单次试听结束后交还给背景音乐，不自动切换下一首。
+audio.onended=()=>{playing=false;dirty=true};
 audio.ontimeupdate=()=>{sec=audio.currentTime;dirty=true};
 const filter=$('filter'),list=$('picks');
 function filterSongs(){
