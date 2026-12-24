@@ -1,0 +1,375 @@
+@charset "utf-8";
+/* ==========================================================================
+   话题详情弹窗（榜页 pages/discuss/board.html 与目录页 catalog.html 共用）
+   点榜单行后，该行原地长成弹窗，弹窗外压暗并模糊。
+   ========================================================================== */
+
+/* 与专栏页同一套思源宋体；本文件独立加载，目录页也要能用到 */
+@font-face{font-family:ColumnSong;src:url("../../fonts/SourceHanSerifSC-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:ColumnSong;src:url("../../fonts/SourceHanSerifSC-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
+/* --------------------------------------------------------------------------
+   7. 话题详情弹窗：点榜单行后，该行原地长成弹窗；弹窗外压暗并模糊
+   -------------------------------------------------------------------------- */
+.tmodal-veil{
+  position:fixed;
+  inset:0;
+  z-index:75;
+  background:rgba(13,11,10,.62);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .4s ease;
+}
+.is-reading .tmodal-veil{ opacity:1; pointer-events:auto; }
+
+/* 外框负责变形：从那一行的位置与大小出发，长到弹窗；收起时原路缩回去 */
+.tmodal{
+  /* 配色、字体与缓动都写在弹窗自己身上：榜页与目录页都能直接用，不依赖所在页面的变量 */
+  --row:#16130f;
+  --hair:rgba(236,228,212,.14);
+  --hair-hi:rgba(236,228,212,.5);
+  --ink-dk:#17130d;
+  --motion:cubic-bezier(.18,.77,.22,1);
+  --black:#0d0b0a;
+  --ivory:#f6f1e7;
+  --light:#ece4d4;
+  --muted:#b9b1a2;
+  --red:#b4261c;
+  --song:ColumnSong,"Songti SC",SimSun,"Noto Serif CJK SC",serif;
+  --latin:Georgia,"Times New Roman",serif;
+  text-align:left;
+  position:fixed;
+  z-index:85;
+  margin:0;
+  overflow:hidden;
+  visibility:hidden;
+  pointer-events:none;
+  border:1px solid var(--hair);
+  border-radius:20px;
+  background:var(--row);
+  box-shadow:0 40px 120px rgba(0,0,0,.6);
+  transition:left .56s var(--motion), top .56s var(--motion), width .56s var(--motion),
+             height .56s var(--motion), border-radius .56s var(--motion),
+             visibility 0s linear .56s;
+}
+.is-reading .tmodal{ visibility:visible; pointer-events:auto; transition-delay:0s; }
+.tmodal:focus{ outline:none; }
+
+/* 内层一次定到弹窗的最终尺寸：变形途中不重排，只由外框裁切；内容等框长开后再浮出 */
+.tmodal__inner{ position:absolute; left:0; top:0; display:flex; }
+.tmodal__inner > *{ opacity:0; transition:opacity .16s ease; }
+.is-reading .tmodal__inner > *{ opacity:1; transition:opacity .36s ease .22s; }
+/* 封面不等内容：那一行先变成照片，再长成弹窗；收起时照片跟着框一起缩回去 */
+.tmodal__inner > .tmodal__cover{ transition:opacity .12s ease; }
+.is-reading .tmodal__inner > .tmodal__cover{ transition:opacity .12s ease; }
+
+/* 封面：竖版照片铺满左栏；标题压在上面，位置与颜色跟着这张照片走 */
+.tmodal__cover{
+  position:relative;
+  flex:none;
+  overflow:hidden;
+  background:var(--black);
+}
+.tmodal__cover img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scale(1.07);
+  transition:transform .9s var(--motion);
+}
+.is-reading .tmodal__cover img{ transform:none; }
+/* 只在字落下的那一侧压一层极淡的渐变：字始终读得清，照片本身不被改色 */
+.tmodal__cover::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg, rgba(13,11,10,.5) 0%, rgba(13,11,10,0) 42%);
+}
+.tmodal.is-bottom .tmodal__cover::after{
+  background:linear-gradient(0deg, rgba(13,11,10,.58) 0%, rgba(13,11,10,0) 46%);
+}
+.tmodal.is-light .tmodal__cover::after{
+  background:linear-gradient(180deg, rgba(246,241,231,.55) 0%, rgba(246,241,231,0) 42%);
+}
+.tmodal.is-light.is-bottom .tmodal__cover::after{
+  background:linear-gradient(0deg, rgba(246,241,231,.6) 0%, rgba(246,241,231,0) 46%);
+}
+.tmodal__poster{
+  position:absolute;
+  z-index:1;
+  left:clamp(24px, 3vw, 38px);
+  right:clamp(24px, 3vw, 38px);
+  top:clamp(28px, 4.4vh, 44px);
+  margin:0;
+  color:var(--ivory);
+  font-weight:700;
+  font-size:calc(clamp(28px, 3.1vw, 42px) * var(--pscale, 1));
+  line-height:1.36;
+  font-family:var(--song);
+  letter-spacing:.05em;
+  text-wrap:balance;                 /* 标题两行时上下等长，不留孤字 */
+}
+.tmodal.is-bottom .tmodal__poster{ top:auto; bottom:clamp(28px, 4.4vh, 44px); }
+.tmodal.is-light .tmodal__poster{ color:var(--ink-dk); }
+.tmodal.is-right .tmodal__poster{ text-align:right; }
+/* 自由落点：留白不在角上时，直接按坐标把字写到那块留白里（百分比相对封面），可跟随纸片微转、单独缩放字号 */
+.tmodal.is-placed .tmodal__cover::after{ display:none; }
+.tmodal.is-placed .tmodal__poster{
+  left:var(--px);
+  right:auto;
+  top:var(--py);
+  bottom:auto;
+  width:var(--pw, 60%);
+  transform:rotate(var(--prot, 0deg));
+  transform-origin:left top;
+}
+.tmodal__poster::before{
+  content:"";
+  display:block;
+  width:26px;
+  height:2px;
+  margin-bottom:16px;
+  background:var(--red);
+}
+.tmodal.is-right .tmodal__poster::before{ margin-left:auto; }
+/* 直接写在纸片上的字不再加朱红短横：纸面本身就是底，越干净越像手写上去的 */
+.tmodal.is-placed .tmodal__poster::before{ display:none; }
+
+/* 右栏：作者一行 / 正文与评论 / 底部发言 */
+.tmodal__side{ flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; }
+.tmodal__top{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:16px 14px 15px 26px;
+  border-bottom:1px solid var(--hair);
+}
+.tavatar{
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:var(--av, #3f4a4f);
+  color:var(--ivory);
+  font:600 16px/1 var(--song);
+}
+.tmodal__author{ font:600 15px/1.2 var(--song); color:var(--ivory); letter-spacing:.02em; white-space:nowrap; }
+.tmodal__time{ font:400 12px/1 var(--latin); color:var(--muted); letter-spacing:.06em; white-space:nowrap; }
+.tmodal__top .fav-star{ margin-left:auto; }
+/* 收藏：一颗五角星；点亮后变白 */
+.fav-star{
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:rgba(236,228,212,.5);
+  cursor:pointer;
+  transition:color .2s ease, scale .16s ease;
+}
+.fav-star svg{
+  width:22px;
+  height:22px;
+  fill:transparent;
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linejoin:round;
+  transition:fill .2s ease;
+}
+.fav-star:hover{ color:var(--ivory); }
+.fav-star:active{ scale:.88; }
+.fav-star.is-on{ color:#fff; animation:star-pop .42s var(--motion); }
+.fav-star.is-on svg{ fill:#fff; filter:drop-shadow(0 0 7px rgba(255,255,255,.32)); }
+@keyframes star-pop{ 0%{ scale:1; } 40%{ scale:1.26; } 100%{ scale:1; } }
+
+.tmodal__scroll{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  padding:26px 26px 20px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(236,228,212,.22) transparent;
+}
+.tmodal__body p{
+  margin:0 0 14px;
+  font-size:15px;
+  line-height:1.95;
+  color:var(--light);
+  letter-spacing:.02em;
+}
+.tmodal__body p:first-child{ font-size:16px; color:var(--ivory); }
+.tmodal__src{ margin:0 0 4px; font-size:12px; line-height:1.8; color:#857f72; }
+.tmodal__src[hidden]{ display:none; }
+
+/* 评论：头像在左，名字与正文在右；回复收在同一条里，点开才看全 */
+.tmodal__count{ margin:26px 0 0; font:400 13px/1.4 var(--song); color:var(--muted); letter-spacing:.04em; }
+.tmodal__clist{ list-style:none; margin:0; padding:0; }
+.tmodal__clist li.flash{ animation:tc-flash 1.6s ease; }
+.tmodal__clist .tc-empty{ padding:16px 0; color:#857f72; font-size:14px; }
+@keyframes tc-flash{ from{ background:rgba(180,38,28,.2); } }
+
+.tc{ display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; padding:18px 0 2px; }
+.tc .tavatar{ width:32px; height:32px; margin-top:-3px; font-size:13px; }
+.tc__main{ min-width:0; }
+.tc__who{ display:flex; align-items:center; gap:8px; }
+.tc__name{ font:400 13px/1.4 var(--song); color:var(--muted); letter-spacing:.02em; }
+.tc__tag{
+  padding:1px 8px 2px;
+  border-radius:999px;
+  background:rgba(180,38,28,.18);
+  color:#dc6a5e;
+  font:400 11px/1.4 var(--song);
+  letter-spacing:.04em;
+}
+.tc__text{ margin:3px 0 0; font-size:15px; line-height:1.75; color:var(--ivory); letter-spacing:.01em; overflow-wrap:anywhere; }
+.tc__to{ margin-right:6px; color:var(--muted); }
+.tc__meta{ margin-top:6px; font:400 12px/1.4 var(--latin); color:#857f72; letter-spacing:.05em; }
+.tc__ops{ display:flex; align-items:center; gap:18px; margin-top:8px; }
+.tc__op{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 0;
+  border:0;
+  background:none;
+  color:#857f72;
+  font:400 12px/1 var(--latin);
+  cursor:pointer;
+  transition:color .2s ease;
+}
+.tc__op svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.tc__op:hover{ color:var(--ivory); }
+.tc__like.is-on{ color:#dc6a5e; }
+.tc__like.is-on svg{ fill:currentColor; }
+.tc__like.is-pop svg{ animation:tc-pop .36s var(--motion); }
+@keyframes tc-pop{ 0%{ scale:1; } 40%{ scale:1.32; } 100%{ scale:1; } }
+.tc__more{
+  margin-left:auto;
+  padding:3px 7px;
+  border:0;
+  border-radius:999px;
+  background:none;
+  color:#857f72;
+  font:400 12px/1 var(--song);
+  letter-spacing:.08em;
+  cursor:pointer;
+  transition:color .2s ease, background-color .2s ease;
+}
+.tc__more:hover{ color:var(--ivory); background:rgba(236,228,212,.07); }
+.tc__more.is-danger{ color:#dc6a5e; }
+.tc__replies{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:16px; }
+.tc--reply{ padding:0; grid-template-columns:26px minmax(0,1fr); gap:10px; }
+.tc--reply .tavatar{ width:26px; height:26px; font-size:12px; }
+.tc--reply .tc__text{ font-size:14px; }
+.tc__expand{
+  margin:12px 0 0 36px;
+  padding:0;
+  border:0;
+  background:none;
+  color:#dc6a5e;
+  font:400 13px/1.4 var(--song);
+  letter-spacing:.02em;
+  cursor:pointer;
+}
+.tc__expand:hover{ color:#f08a7d; }
+
+.tmodal__foot{ flex:none; padding:12px 18px 16px 26px; border-top:1px solid var(--hair); }
+.tmodal__quote{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 10px;
+  padding:8px 12px;
+  border-radius:12px;
+  background:rgba(236,228,212,.06);
+  font-size:12px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.tmodal__quote[hidden]{ display:none; }
+.tmodal__quote span{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tmodal__quote button{
+  flex:none;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--light);
+  font:400 12px/1 var(--song);
+  cursor:pointer;
+}
+.tmodal__form{ display:flex; align-items:center; gap:12px; }
+.tmodal__form input{
+  flex:1 1 auto;
+  min-width:0;
+  height:44px;
+  padding:0 20px;
+  border:1px solid var(--hair);
+  border-radius:999px;
+  background:rgba(236,228,212,.05);
+  color:var(--ivory);
+  font:400 14px/1 var(--song);
+  letter-spacing:.02em;
+  transition:border-color .25s ease, background-color .25s ease;
+}
+.tmodal__form input::placeholder{ color:rgba(236,228,212,.34); }
+.tmodal__form input:focus{ outline:none; border-color:var(--hair-hi); background:rgba(236,228,212,.09); }
+/* 发送键：象牙白药丸，带全站统一的按压手感（写全，不依赖榜页的编辑框样式） */
+.tmodal__form .f-submit{
+  flex:none;
+  height:44px;
+  padding:0 24px;
+  border:1px solid var(--light);
+  border-radius:999px;
+  background:var(--light);
+  color:var(--ink-dk);
+  font:600 14px/1 var(--song);
+  letter-spacing:.08em;
+  cursor:pointer;
+  user-select:none;
+  box-shadow:inset 0 1px #fff3, 0 2px 0 #23030899, 0 4px 7px #15050533;
+  transition:translate .14s, box-shadow .14s, background-color .16s, color .16s, border-color .16s;
+}
+@media(hover:hover){
+  .tmodal__form .f-submit:hover{
+    translate:0 -2px;
+    background:#d9d0bd;
+    border-color:#d9d0bd;
+    box-shadow:inset 0 1px #fff5, 0 3px 0 #29040b99, 0 6px 12px #15050555;
+  }
+}
+.tmodal__form .f-submit:active{
+  translate:0 2px;
+  box-shadow:inset 0 2px 5px #20030970;
+  transition-duration:50ms;
+}
+
+/* 窄屏：封面在上，正文与评论在下；封面只露出中间一条，标题落在哪一侧就露出哪一侧 */
+.tmodal.is-narrow .tmodal__inner{ flex-direction:column; }
+.tmodal.is-narrow .tmodal__cover img{ object-position:center top; }
+.tmodal.is-narrow.is-bottom .tmodal__cover img{ object-position:center bottom; }
+.tmodal.is-narrow.is-placed .tmodal__cover img{ object-position:center var(--py, 50%); }
+.tmodal.is-narrow .tmodal__top{ padding:12px 8px 12px 18px; }
+.tmodal.is-narrow .tmodal__time{ display:none; }
+.tmodal.is-narrow .tmodal__scroll{ padding:20px 18px 4px; }
+.tmodal.is-narrow .tmodal__foot{ padding:10px 12px 12px 18px; }
+.tmodal.is-narrow .tmodal__poster{ font-size:calc(clamp(24px, 6.4vw, 32px) * var(--pscale, 1)); }
+
+@media (prefers-reduced-motion:reduce){
+  .tmodal, .tmodal-veil, .tmodal__inner > *, .tmodal__cover img,
+  .fav-star, .fav-star svg, .tc__like svg, .tmodal__clist li.flash{
+    transition:none !important;
+    animation:none !important;
+  }
+}
