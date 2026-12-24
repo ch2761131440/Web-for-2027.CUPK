@@ -687,8 +687,11 @@
       }, 400);
     });
 
-    /* ---- 顶栏进度线 ---- */
+    /* ---- 顶栏进度线 + 中部品牌位切换 ---- */
     var progress = document.getElementById("scrollbar");
+    var brand = document.getElementById("boardBrand");
+    var headTitle = document.getElementById("boardHeadTitle");
+    var topbar = document.querySelector(".topbar");
     var pending = false;
     function drawProgress() {
       pending = false;
@@ -696,6 +699,10 @@
       var range = doc.scrollHeight - doc.clientHeight;
       var ratio = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
       if (progress) progress.style.setProperty("--scroll", ratio.toFixed(4));
+      /* 侧边大标题完全滑出（藏到顶栏后面）后，顶栏中部由「霸王别姬」换成「话题榜」 */
+      if (brand && headTitle && topbar) {
+        brand.classList.toggle("is-scrolled", headTitle.getBoundingClientRect().bottom <= topbar.getBoundingClientRect().bottom);
+      }
     }
     function queueProgress() {
       if (!pending) { pending = true; requestAnimationFrame(drawProgress); }
@@ -1005,14 +1012,76 @@
     }
   }
 
-  /* ---------- 返回键：从哪页点进来就回哪页；直接打开、没有上一页时才走 href 指定的页面 ---------- */
+  /* ---------- 专题入口：记下目录页最初点进专题时的页面位置，专题页的返回键据此回位 ---------- */
+  var COLUMN_LINK = /pages\/columns\/(plot|role|music|image|line)\.html(?:[?#]|$)/;
+  // 专题与站内文章算同一段浏览：专题之间互跳、点开文章再回来都保留最初那次入口
+  var KEEPS_ENTRY = { column: 1, article: 1 };
+  var ENTRY_KEYS = ["yz.entry-scroll", "yz.return-scroll"];
+
+  function storeGet(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function storeSet(key, value) {
+    try {
+      if (value === null) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, String(value));
+    } catch (e) {}
+  }
+
+  function restoreCatalogScroll(y) {
+    // 回到目录页时直接落到离开时的位置，不做平滑滚动
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, y);
+    requestAnimationFrame(function () {
+      window.scrollTo(0, y);
+      root.style.scrollBehavior = prev;
+    });
+    window.addEventListener("load", function () { window.scrollTo(0, y); }, { once: true });
+  }
+
+  function initColumnEntry() {
+    var page = document.body.getAttribute("data-page") || "";
+    if (page === "catalog") {
+      // 从专题页按「返回」回来：恢复离开目录页时的滚动位置
+      var backY = storeGet("yz.return-scroll");
+      if (backY !== null) {
+        storeSet("yz.return-scroll", null);
+        restoreCatalogScroll(parseInt(backY, 10) || 0);
+      }
+      // 在目录页点进专题（专题卡片或目录弹层里的专题链接）时记下当时的位置；本地 file:// 也有效
+      document.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        var link = event.target.closest ? event.target.closest("a[href]") : null;
+        if (!link || (link.target && link.target !== "_self")) return;
+        if (!COLUMN_LINK.test(String(link.getAttribute("href") || ""))) return;
+        storeSet("yz.entry-scroll", Math.round(window.scrollY));
+      }, true);
+      return;
+    }
+    // 从首页、话题榜、个人页等别处进来时清掉旧记录，免得返回键指向很久以前的入口
+    if (!KEEPS_ENTRY[page]) ENTRY_KEYS.forEach(function (key) { storeSet(key, null); });
+  }
+
+  /* ---------- 返回键：专题页回目录页最初点进时的位置；其它页从哪页点进来就回哪页 ---------- */
   function initSmartBack() {
     var back = document.querySelector(".topbar .back");
     if (!back || back.onclick || window.top !== window) return;
-    // 本地 file:// 打开时浏览器不带 referrer，所以只看当前标签页有没有上一页
-    if (history.length < 2) return;
+    var isColumn = document.body.getAttribute("data-page") === "column";
     back.addEventListener("click", function (event) {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (isColumn) {
+        var y = storeGet("yz.entry-scroll");
+        if (y === null) return; // 直接打开专题页：走 href 自带的 #card-xxx
+        event.preventDefault();
+        storeSet("yz.return-scroll", y);
+        location.href = back.href.replace(/#.*$/, "");
+        return;
+      }
+      // 本地 file:// 打开时浏览器不带 referrer，所以只看当前标签页有没有上一页
+      if (history.length < 2) return;
       event.preventDefault();
       history.back();
     });
@@ -1033,6 +1102,7 @@
     if (page === "article") initArticle();
 
     bindFavClicks();
+    initColumnEntry();
     initSmartBack();
     if (document.getElementById("comments")) initComments();
     paintFav();
