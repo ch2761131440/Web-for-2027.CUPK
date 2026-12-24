@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/catalog.css?v=19">
 <link rel="stylesheet" href="css/columns.css?v=2">
+<link rel="stylesheet" href="css/discuss/tmodal.css?v=3">
 <!-- 只在首页快门触发的首次到达时承接白场。 -->
 <style>
   @media (prefers-reduced-motion: no-preference) {
@@ -312,8 +313,43 @@
   <p class="cat-foot-meta">YING ZANG YING FU · 影脏影腑 · 电影专题博客与交流社区</p>
 </footer>
 
-<script src="javascript/data.js?v=topics-3"></script>
-<script src="javascript/common.js?v=catalog-14"></script>
+<!-- 话题详情：点榜单行后，该行原地长成弹窗；弹窗外压暗并模糊（与榜页同一套） -->
+<div class="tmodal-veil" id="tmodalVeil" aria-hidden="true"></div>
+
+<article class="tmodal" id="tmodal" role="dialog" aria-modal="true" aria-labelledby="tmodalHeadline" aria-hidden="true" tabindex="-1">
+  <div class="tmodal__inner" id="tmodalInner">
+    <div class="tmodal__cover" id="tmodalCover">
+      <img id="tmodalImg" alt="" decoding="async">
+      <h2 class="tmodal__poster" id="tmodalHeadline"></h2>
+    </div>
+    <div class="tmodal__side">
+      <header class="tmodal__top">
+        <span class="tavatar" id="tmodalAvatar" aria-hidden="true"></span>
+        <span class="tmodal__author" id="tmodalAuthor"></span>
+        <span class="tmodal__time" id="tmodalTime"></span>
+        <button class="fav-star" id="tmodalFav" type="button" aria-label="收藏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.6l6.1-.8z"/></svg>
+        </button>
+      </header>
+      <div class="tmodal__scroll" id="tmodalScroll">
+        <div class="tmodal__body" id="tmodalBody"></div>
+        <p class="tmodal__src" id="tmodalSrc" hidden></p>
+        <p class="tmodal__count" id="tmodalCount"></p>
+        <ul class="tmodal__clist" id="tmodalClist"></ul>
+      </div>
+      <div class="tmodal__foot">
+        <div class="tmodal__quote" id="tmodalQuote" hidden></div>
+        <form class="tmodal__form" id="tmodalForm">
+          <input id="tmodalInput" type="text" maxlength="200" autocomplete="off" placeholder="说点什么……">
+          <button class="f-submit" type="submit">发送</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script src="javascript/data.js?v=topics-9"></script>
+<script src="javascript/common.js?v=catalog-15"></script>
 <script src="javascript/catalog.js?v=global-course-3"></script>
 <script src="javascript/columns/plot.js"></script>
 <script src="javascript/columns/music.js"></script>

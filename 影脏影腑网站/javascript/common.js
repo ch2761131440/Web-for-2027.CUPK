@@ -742,7 +742,7 @@
     return span;
   }
 
-  /* 封面：现有话题写了 cover 就用它；用户发起的话题随机配一张，优先挑还没用过的 */
+  /* 封面：话题写了 cover 就用它；用户发起的话题（含演示用的话题）随机配一张，优先挑还没用过的 */
   function randomCover() {
     var table = D.covers || {};
     var keys = Object.keys(table);
@@ -756,7 +756,8 @@
   function coverKey(t) {
     var table = D.covers || {};
     if (t.cover && table[t.cover]) return t.cover;
-    if (String(t.id).indexOf("u_") !== 0) return null;      // 现有话题没配图：仍进原来的详情页
+    /* 站点自带话题都配好了封面；万一漏配，仍进原来的详情页 */
+    if ((D.topics || []).some(function (x) { return x.id === t.id; })) return null;
     var pick = randomCover();
     if (!pick) return null;
     var mine = read(K.topics, []);                           // 配好就记下来，免得每次打开都换一张
@@ -1035,7 +1036,7 @@
       if (back) back.focus();
     }
 
-    /* 现有话题写了 cover 才走弹窗，其余仍进原来的详情页；用户发起的话题随机配一张封面 */
+    /* 所有话题都走弹窗：站点话题按封面表，用户话题随机配一张封面 */
     if (board) {
       board.addEventListener("click", function (e) {
         if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
