@@ -16,7 +16,8 @@
     favs:   "yz5_favs",
     seeded: "yz5_seeded",
     delc:   "yz5_deleted_comments",
-    delt:   "yz5_deleted_topics"
+    delt:   "yz5_deleted_topics",
+    clikes: "yz5_comment_likes"
   };
 
   /* ---------- 基础工具 ---------- */
@@ -149,7 +150,13 @@
     var buttons = document.querySelectorAll("[data-fav-key]");
     Array.prototype.forEach.call(buttons, function (btn) {
       var on = isFav(btn.getAttribute("data-fav-key"));
-      btn.textContent = on ? "已收藏" : "收藏";
+      if (btn.classList.contains("fav-star")) {
+        /* 星形收藏键：只切换点亮状态，文字交给 aria-label */
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-label", on ? "已收藏" : "收藏");
+      } else {
+        btn.textContent = on ? "已收藏" : "收藏";
+      }
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
@@ -665,6 +672,7 @@
         title: t,
         author: NICK,
         time: nowStr(),
+        cover: randomCover(),
         body: (body.value || "").split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean)
       };
       var mine = read(K.topics, []);
@@ -714,6 +722,444 @@
     drawProgress();
     window.addEventListener("pageshow", function (event) {
       if (event.persisted) { paintHeat(board); drawProgress(); }
+    });
+  }
+
+  /* ---------- 话题详情弹窗：点榜单行后，该行原地长成弹窗；弹窗外压暗并模糊 ---------- */
+
+  // 头像：取用户名里的一个字，配一个低饱和底色；同一个名字永远是同一个颜色
+  var AV_TONES = ["#8f2a22", "#3f4a4f", "#5a4636", "#4b3d4f", "#3c4a3c", "#6b5a48"];
+  function avChar(name) { return name === NICK ? "游" : (name || "游").slice(-1); }
+  function avTone(name) {
+    var sum = 0, s = name || "";
+    for (var i = 0; i < s.length; i++) sum += s.charCodeAt(i);
+    return AV_TONES[sum % AV_TONES.length];
+  }
+  function avNode(name) {
+    var span = el("span", "tavatar", avChar(name));
+    span.style.setProperty("--av", avTone(name));
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+
+  /* 封面：现有话题写了 cover 就用它；用户发起的话题随机配一张，优先挑还没用过的 */
+  function randomCover() {
+    var table = D.covers || {};
+    var keys = Object.keys(table);
+    if (!keys.length) return "";
+    var used = {};
+    read(K.topics, []).forEach(function (x) { if (x.cover) used[x.cover] = 1; });
+    var free = keys.filter(function (k) { return !used[k]; });
+    var pool = free.length ? free : keys;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function coverKey(t) {
+    var table = D.covers || {};
+    if (t.cover && table[t.cover]) return t.cover;
+    if (String(t.id).indexOf("u_") !== 0) return null;      // 现有话题没配图：仍进原来的详情页
+    var pick = randomCover();
+    if (!pick) return null;
+    var mine = read(K.topics, []);                           // 配好就记下来，免得每次打开都换一张
+    mine.forEach(function (x) { if (x.id === t.id) x.cover = pick; });
+    write(K.topics, mine);
+    return pick;
+  }
+
+  function initTopicModal() {
+    var modal = document.getElementById("tmodal");
+    var inner = document.getElementById("tmodalInner");
+    if (!modal || !inner) return;
+
+    var veil = document.getElementById("tmodalVeil");
+    var cover = document.getElementById("tmodalCover");
+    var img = document.getElementById("tmodalImg");
+    var headline = document.getElementById("tmodalHeadline");
+    var avatar = document.getElementById("tmodalAvatar");
+    var author = document.getElementById("tmodalAuthor");
+    var time = document.getElementById("tmodalTime");
+    var fav = document.getElementById("tmodalFav");
+    var scroll = document.getElementById("tmodalScroll");
+    var bodyEl = document.getElementById("tmodalBody");
+    var srcEl = document.getElementById("tmodalSrc");
+    var countEl = document.getElementById("tmodalCount");
+    var clist = document.getElementById("tmodalClist");
+    var form = document.getElementById("tmodalForm");
+    var input = document.getElementById("tmodalInput");
+    var quoteBox = document.getElementById("tmodalQuote");
+    var board = document.getElementById("board");
+
+    var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+    var BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+
+    var topic = null, origin = null, reply = null, scrollbar = 0, timer = 0, stepTimer = 0;
+    var expanded = {}, likes = read(K.clikes, {}) || {};
+
+    /* 弹窗最终停在哪：四周留出呼吸；窄屏改成上下两段（封面上、正文与评论在下） */
+    function layout() {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var narrow = vw < 760;
+      var mx = narrow ? 12 : Math.max(20, Math.min(56, Math.round(vw * 0.05)));
+      var my = narrow ? 12 : Math.max(20, Math.min(56, Math.round(vh * 0.06)));
+      var w = Math.min(1040, vw - mx * 2), h = Math.min(680, vh - my * 2);
+      var cw = narrow ? w : Math.min(Math.round(h * 0.75), Math.round(w * 0.46));
+      var ch = narrow ? Math.min(Math.round(h * 0.42), Math.round(w * 4 / 3)) : h;
+      return { narrow: narrow, w: w, h: h, x: Math.round((vw - w) / 2), y: Math.round((vh - h) / 2), cw: cw, ch: ch };
+    }
+    function place(r, radius) {
+      modal.style.left = r.x + "px";
+      modal.style.top = r.y + "px";
+      modal.style.width = r.w + "px";
+      modal.style.height = r.h + "px";
+      modal.style.borderRadius = radius + "px";
+    }
+    /* 内层一次定到最终尺寸：变形途中不重排，只由外框裁切 */
+    function settle() {
+      var L = layout();
+      inner.style.width = L.w + "px";
+      inner.style.height = L.h + "px";
+      cover.style.width = L.cw + "px";
+      cover.style.height = L.ch + "px";
+      modal.classList.toggle("is-narrow", L.narrow);
+      return L;
+    }
+    function lockScroll(on) {
+      if (on) {
+        scrollbar = window.innerWidth - document.documentElement.clientWidth;
+        document.documentElement.style.overflow = "hidden";
+        if (scrollbar) document.body.style.paddingRight = scrollbar + "px";
+      } else {
+        document.documentElement.style.overflow = "";
+        document.body.style.paddingRight = "";
+      }
+    }
+
+    /* 把评论理成对话：顶层一条，下面挂着对它的回复 */
+    function threads() {
+      var list = commentsOf(topic.id);
+      var byId = {};
+      list.forEach(function (c) { byId[c.id] = c; });
+      function rootOf(c, depth) {
+        var up = c.parent ? byId[c.parent] : (c.quote && c.quote.id ? byId[c.quote.id] : null);
+        if (!up || depth > 8) return null;
+        return rootOf(up, depth + 1) || up.id;
+      }
+      var tops = [], kids = {};
+      list.forEach(function (c) {
+        var root = rootOf(c, 0);
+        if (!root) { tops.push(c); return; }
+        (kids[root] = kids[root] || []).push(c);
+      });
+      function byTime(a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; }
+      tops.sort(byTime);
+      Object.keys(kids).forEach(function (k) { kids[k].sort(byTime); });
+      return { tops: tops, kids: kids, total: list.length };
+    }
+
+    function shortTime(s) { return (s || "").replace(/^\d{4}-/, ""); }
+
+    function opButton(cls, label, svg) {
+      var b = el("button", "tc__op" + (cls ? " " + cls : ""));
+      b.type = "button";
+      b.setAttribute("aria-label", label);
+      b.innerHTML = svg;
+      return b;
+    }
+
+    /* 一条评论：头像、名字（作者带朱红标）、正文、时间、赞 / 回复 / 更多 */
+    function commentNode(c, top, rootId, kidCount) {
+      var li = el("li", top ? "tc tc--reply" : "tc");
+      li.id = "tm_" + c.id;
+      li.appendChild(avNode(c.user));
+
+      var main = el("div", "tc__main");
+      var who = el("div", "tc__who");
+      who.appendChild(el("span", "tc__name", c.user || NICK));
+      if (c.user === topic.author) who.appendChild(el("span", "tc__tag", "作者"));
+      main.appendChild(who);
+
+      var text = el("p", "tc__text");
+      var to = c.replyTo || (c.quote && c.quote.user) || "";
+      if (top && to && to !== top.user) text.appendChild(el("span", "tc__to", "回复 @" + to));
+      text.appendChild(document.createTextNode(c.text));
+      main.appendChild(text);
+
+      main.appendChild(el("div", "tc__meta", shortTime(c.time) + (c.source ? " · 来源：" + c.source : "")));
+
+      var ops = el("div", "tc__ops");
+      var on = !!likes[c.id];
+      var n = (c.likes || 0) + (on ? 1 : 0);
+      var like = opButton("tc__like" + (on ? " is-on" : ""), "赞", HEART);
+      like.setAttribute("data-like", c.id);
+      like.setAttribute("aria-pressed", on ? "true" : "false");
+      if (n) like.appendChild(el("span", null, String(n)));
+      ops.appendChild(like);
+
+      var rb = opButton("tc__reply", "回复", BUBBLE);
+      rb.setAttribute("data-reply", c.id);
+      rb.setAttribute("data-root", rootId);
+      rb.appendChild(el("span", null, kidCount ? String(kidCount) : "回复"));
+      ops.appendChild(rb);
+
+      if (c.isMine) {
+        var more = el("button", "tc__more", "···");
+        more.type = "button";
+        more.setAttribute("data-more", c.id);
+        more.setAttribute("aria-label", "更多");
+        ops.appendChild(more);
+      }
+      main.appendChild(ops);
+
+      li.appendChild(main);
+      return li;
+    }
+
+    function renderComments() {
+      clist.textContent = "";
+      var data = threads();
+      countEl.textContent = "共 " + data.total + " 条评论";
+      if (!data.tops.length) {
+        clist.appendChild(el("li", "tc-empty", "还没有评论。"));
+        return;
+      }
+      data.tops.forEach(function (c) {
+        var kids = data.kids[c.id] || [];
+        var li = commentNode(c, null, c.id, kids.length);
+        if (kids.length) {
+          var main = li.querySelector(".tc__main");
+          var ul = el("ul", "tc__replies");
+          (expanded[c.id] ? kids : kids.slice(0, 1)).forEach(function (k) {
+            ul.appendChild(commentNode(k, c, c.id, 0));
+          });
+          main.appendChild(ul);
+          if (kids.length > 1) {
+            var more = el("button", "tc__expand", expanded[c.id] ? "收起回复" : "展开 " + (kids.length - 1) + " 条回复");
+            more.type = "button";
+            more.setAttribute("data-expand", c.id);
+            main.appendChild(more);
+          }
+        }
+        clist.appendChild(li);
+      });
+    }
+
+    function showReply() {
+      quoteBox.textContent = "";
+      quoteBox.hidden = !reply;
+      input.placeholder = reply ? "回复 @" + reply.user + "……" : "说点什么……";
+      if (!reply) return;
+      quoteBox.appendChild(el("span", null, "回复 @" + reply.user));
+      var cancel = el("button", null, "取消");
+      cancel.type = "button";
+      cancel.addEventListener("click", function () {
+        reply = null;
+        showReply();
+        input.focus();
+      });
+      quoteBox.appendChild(cancel);
+    }
+
+    function fill(t, key) {
+      topic = t;
+      var cov = (D.covers || {})[key] || {};
+      /* 留白不在角上的照片：按坐标把字写进那块留白（x/y/w 为封面百分比），并跟着纸片微转、单独缩放 */
+      var placed = cov.x != null && cov.y != null;
+      modal.classList.toggle("is-light", cov.tone === "light");
+      modal.classList.toggle("is-bottom", cov.pos === "bottom");
+      modal.classList.toggle("is-right", cov.align === "right");
+      modal.classList.toggle("is-placed", placed);
+      ["--px", "--py", "--pw", "--prot", "--pscale"].forEach(function (p) { modal.style.removeProperty(p); });
+      if (placed) {
+        modal.style.setProperty("--px", cov.x);
+        modal.style.setProperty("--py", cov.y);
+        modal.style.setProperty("--pw", cov.w || "60%");
+        modal.style.setProperty("--prot", (cov.rot || 0) + "deg");
+        modal.style.setProperty("--pscale", String(cov.scale || 1));
+      }
+      img.src = "images/discuss/cover-" + key + ".jpg";
+      headline.textContent = t.title;
+      avatar.textContent = avChar(t.author);
+      avatar.style.setProperty("--av", avTone(t.author));
+      author.textContent = t.author || NICK;
+      time.textContent = t.time || "";
+
+      fav.setAttribute("data-fav-key", "topic:" + t.id);
+      fav.setAttribute("data-fav-type", "topic");
+      fav.setAttribute("data-fav-title", t.title);
+      fav.setAttribute("data-fav-source", "影片：" + (D.film && D.film.title ? D.film.title : "霸王别姬"));
+      fav.setAttribute("data-fav-url", "pages/discuss/topic.html?id=" + encodeURIComponent(t.id));
+      paintFav();
+
+      bodyEl.textContent = "";
+      (t.body || []).forEach(function (p) { bodyEl.appendChild(el("p", null, p)); });
+      var hasSrc = !!(t.sources && t.sources.length);
+      srcEl.hidden = !hasSrc;
+      srcEl.textContent = hasSrc ? "资料：" + t.sources.join(" / ") : "";
+
+      reply = null;
+      expanded = {};
+      showReply();
+      renderComments();
+    }
+
+    function open(row) {
+      var t = topicById(row.getAttribute("data-topic-id"));
+      var key = t && coverKey(t);
+      if (!key) return;
+      origin = row;
+      fill(t, key);
+      var L = settle();
+      var from = row.getBoundingClientRect();
+      clearTimeout(timer);
+      place({ x: from.left, y: from.top, w: from.width, h: from.height }, 20);
+      document.body.classList.add("is-reading");
+      modal.setAttribute("aria-hidden", "false");
+      lockScroll(true);
+      void modal.offsetWidth;                 // 先落回那一行的大小，再让它长开
+      place({ x: L.x, y: L.y, w: L.w, h: L.h }, 28);
+      scroll.scrollTop = 0;
+      setTimeout(function () { modal.focus(); }, 460);
+    }
+
+    function close() {
+      if (!topic) return;
+      document.body.classList.remove("is-reading");
+      modal.setAttribute("aria-hidden", "true");
+      lockScroll(false);
+      if (origin) {
+        var to = origin.getBoundingClientRect();
+        place({ x: to.left, y: to.top, w: to.width, h: to.height }, 20);
+      }
+      var back = origin && origin.querySelector(".hit");
+      clearTimeout(timer);
+      timer = setTimeout(function () { topic = null; origin = null; }, 580);
+      if (back) back.focus();
+    }
+
+    /* 现有话题写了 cover 才走弹窗，其余仍进原来的详情页；用户发起的话题随机配一张封面 */
+    if (board) {
+      board.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var link = e.target.closest ? e.target.closest("a.hit") : null;
+        if (!link) return;
+        var row = link.closest(".bar");
+        if (!row) return;
+        var t = topicById(row.getAttribute("data-topic-id"));
+        if (!t || !coverKey(t)) return;
+        e.preventDefault();
+        open(row);
+      });
+    }
+    veil.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (!topic) return;
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key !== "Tab") return;
+      var stops = Array.prototype.slice.call(modal.querySelectorAll("button, input"));
+      var first = stops[0], last = stops[stops.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    window.addEventListener("resize", function () {
+      if (!topic) return;
+      var L = settle();
+      place({ x: L.x, y: L.y, w: L.w, h: L.h }, 28);
+    });
+
+    /* “···”三步走：··· → 删除 → 确认删除；停手 2.8 秒自动收回 */
+    function setStep(btn, step) {
+      btn.setAttribute("data-step", step);
+      btn.textContent = step === "0" ? "···" : step === "1" ? "删除" : "确认删除";
+      btn.classList.toggle("is-danger", step === "2");
+      clearTimeout(stepTimer);
+      if (step !== "0") {
+        stepTimer = setTimeout(function () { if (btn.isConnected) setStep(btn, "0"); }, 2800);
+      }
+    }
+
+    /* 删一条评论：它下面的回复一起删 */
+    function removeComment(id) {
+      var kids = threads().kids[id] || [];
+      [id].concat(kids.map(function (k) { return k.id; })).forEach(function (x) {
+        deleteComment(x);
+        delete likes[x];
+      });
+      write(K.clikes, likes);
+      renderComments();
+      if (board) paintHeat(board);
+    }
+
+    clist.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("button") : null;
+      if (!btn || !topic) return;
+
+      var likeId = btn.getAttribute("data-like");
+      if (likeId) {
+        var turnedOn = !likes[likeId];
+        if (turnedOn) likes[likeId] = 1; else delete likes[likeId];
+        write(K.clikes, likes);
+        renderComments();
+        if (turnedOn) {
+          var again = clist.querySelector('[data-like="' + likeId + '"]');
+          if (again) again.classList.add("is-pop");
+        }
+        return;
+      }
+
+      var replyId = btn.getAttribute("data-reply");
+      if (replyId) {
+        var target = commentById(topic.id, replyId);
+        if (!target) return;
+        var root = btn.getAttribute("data-root");
+        reply = { id: target.id, root: root, user: target.user, text: target.text, to: target.id === root ? null : target.user };
+        showReply();
+        input.focus();
+        return;
+      }
+
+      var expandId = btn.getAttribute("data-expand");
+      if (expandId) {
+        expanded[expandId] = !expanded[expandId];
+        renderComments();
+        return;
+      }
+
+      var moreId = btn.getAttribute("data-more");
+      if (moreId) {
+        var step = btn.getAttribute("data-step") || "0";
+        if (step === "2") removeComment(moreId);
+        else setStep(btn, step === "0" ? "1" : "2");
+      }
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!topic) return;
+      var text = (input.value || "").trim();
+      if (!text) { input.focus(); return; }
+
+      var rec = {
+        id: uid("c_"), pageId: topic.id, user: NICK, time: nowStr(), text: text,
+        parent: reply ? reply.root : null,
+        replyTo: reply ? reply.to : null,
+        quote: reply ? { id: reply.id, user: reply.user, text: reply.text } : null
+      };
+      var mine = read(K.cmts, []);
+      mine.unshift(rec);
+      write(K.cmts, mine);
+
+      input.value = "";
+      if (reply) expanded[reply.root] = true;
+      reply = null;
+      showReply();
+      renderComments();
+      if (board) paintHeat(board);
+
+      var li = document.getElementById("tm_" + rec.id);
+      if (li) {
+        li.classList.add("flash");
+        li.scrollIntoView({ block: "nearest" });
+        setTimeout(function () { li.classList.remove("flash"); }, 1600);
+      }
     });
   }
 
@@ -1104,6 +1550,7 @@
     bindFavClicks();
     initColumnEntry();
     initSmartBack();
+    initTopicModal();
     if (document.getElementById("comments")) initComments();
     paintFav();
   }

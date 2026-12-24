@@ -10,6 +10,24 @@ window.YZ = {
 
   nick: "cupk游客",
 
+  /* 话题详情弹窗的封面表：每张照片按留白位置定好标题落在哪、字用黑还是白。
+     默认贴四角（pos: top/bottom + align: left/right）；
+     留白不在角上的照片，直接给落点坐标（x/y/w 为封面宽高的百分比，rot 跟纸片微转，scale 单独缩放字号）。
+     话题写了 cover 就用它；用户自己发起的话题不写，随机配一张。 */
+  covers: {
+    a6: { tone: "dark",  pos: "top",    align: "left"  },
+    a3: { tone: "dark",  pos: "top",    align: "left"  },
+    w4: { tone: "light", pos: "top",    align: "right" },
+    f1: { tone: "dark",  pos: "top",    align: "right" },
+    o6: { tone: "dark",  pos: "top",    align: "left"  },
+    l3: { tone: "dark",  pos: "top",    align: "left"  },
+    d1: { tone: "light", pos: "top",    align: "left"  },
+    w3: { tone: "light", pos: "top",    align: "left"  },
+    c1: { tone: "light", x: "5.5%", y: "39%", w: "41%", rot: -5, scale: 0.66 },
+    b1: { tone: "light", pos: "bottom", align: "left"  },
+    k3: { tone: "dark",  pos: "bottom", align: "left"  }
+  },
+
   // 每部影片使用唯一 ID。aliases 可省略，catalogPath 相对于首页。
   // 首条记录是现有内容页使用的默认影片。
   films: [
@@ -112,6 +130,7 @@ window.YZ = {
     /* ---- 以下为站内讨论（课程作业自撰），没有来源字段 ---- */
     {
       id: "t06", section: "人物", author: "散场的人", time: "2026-12-13 20:40",
+      cover: "a6",
       title: "菊仙是不是全片最清醒的人",
       body: [
         "她从花满楼赎身那天，把头上的珠翠一件件摘下来；进了段家的门，她也知道自己在赌什么。全片里她几乎从不糊涂——她算得清小楼的名声、蝶衣的分量，也算得清自己在这两个人中间的位置。",
@@ -232,18 +251,24 @@ window.YZ = {
 
     /* ---- 站内讨论（课程作业自撰）：没有 source 字段，页面不标来源 ---- */
     t06: [
-      { id: "c_t06_1", user: "白糖糕", time: "2026-12-13 21:05",
+      { id: "c_t06_1", user: "白糖糕", time: "2026-12-13 21:05", likes: 8,
         text: "她清醒得让人心疼。别人都在戏里，只有她一直在算账——算到最后发现账算不平。", quote: null },
-      { id: "c_t06_2", user: "四九城", time: "2026-12-13 22:40",
+      { id: "c_t06_2", user: "四九城", time: "2026-12-13 22:40", likes: 3,
         text: "我不觉得她比蝶衣更懂世道。她只是更知道自己输不起什么。", quote: null },
-      { id: "c_t06_3", user: "字幕组小周", time: "2026-12-14 09:20",
+      { id: "c_t06_3", user: "字幕组小周", time: "2026-12-14 09:20", likes: 5,
         text: "摘珠翠那场戏我看了很多遍。她不是在下决心，她是在给自己找一个回不了头的理由。",
         quote: { id: "c_t06_2", user: "四九城", text: "我不觉得她比蝶衣更懂世道。她只是更知道自己输不起什么。" } },
-      { id: "c_t06_4", user: "看戏的猫", time: "2026-12-14 20:15",
+      { id: "c_t06_4", user: "看戏的猫", time: "2026-12-14 20:15", likes: 14,
         text: "清醒和幸福是两回事。她什么都看明白了，还是跳进了同一个坑里。", quote: null },
-      { id: "c_t06_5", user: "灯箱", time: "2026-12-15 10:30",
+      { id: "c_t06_5", user: "灯箱", time: "2026-12-15 10:30", likes: 4,
         text: "同意楼上。她要的不是道理，是一个家。",
-        quote: { id: "c_t06_4", user: "看戏的猫", text: "清醒和幸福是两回事。她什么都看明白了，还是跳进了同一个坑里。" } }
+        quote: { id: "c_t06_4", user: "看戏的猫", text: "清醒和幸福是两回事。她什么都看明白了，还是跳进了同一个坑里。" } },
+      { id: "c_t06_6", user: "散场的人", time: "2026-12-15 12:05", likes: 6,
+        text: "所以她才那么怕小楼出事。她算得清自己，算不清他。",
+        quote: { id: "c_t06_4", user: "看戏的猫", text: "清醒和幸福是两回事。她什么都看明白了，还是跳进了同一个坑里。" } },
+      { id: "c_t06_7", user: "四九城", time: "2026-12-15 21:40", likes: 2,
+        text: "一个家要两个人都肯让。她让了，小楼没接。",
+        quote: { id: "c_t06_5", user: "灯箱", text: "同意楼上。她要的不是道理，是一个家。" } }
     ],
     t07: [
       { id: "c_t07_1", user: "午夜场", time: "2026-12-14 21:40",
