@@ -256,85 +256,109 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
-  function sortedComments(pageId) {
+  /* 把评论理成对话：顶层一条，下面挂着对它的回复；话题弹窗与文章评论区共用 */
+  function threadsOf(pageId) {
     var list = commentsOf(pageId);
-    var counts = {};
+    var byId = {};
+    list.forEach(function (c) { byId[c.id] = c; });
+    function rootOf(c, depth) {
+      var up = c.parent ? byId[c.parent] : (c.quote && c.quote.id ? byId[c.quote.id] : null);
+      if (!up || depth > 8) return null;
+      return rootOf(up, depth + 1) || up.id;
+    }
+    var tops = [], kids = {}, rootBy = {};
     list.forEach(function (c) {
-      if (c.quote && c.quote.id) counts[c.quote.id] = (counts[c.quote.id] || 0) + 1;
+      var root = rootOf(c, 0);
+      if (!root) { tops.push(c); rootBy[c.id] = c.id; return; }
+      (kids[root] = kids[root] || []).push(c);
+      rootBy[c.id] = root;
     });
-    list.sort(function (a, b) {
-      var ca = counts[a.id] || 0, cb = counts[b.id] || 0;
-      if (ca !== cb) return cb - ca;
-      return a.time < b.time ? 1 : -1;
-    });
-    return { list: list, counts: counts };
+    function byTime(a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; }
+    tops.sort(byTime);
+    Object.keys(kids).forEach(function (k) { kids[k].sort(byTime); });
+    return { tops: tops, kids: kids, rootBy: rootBy, total: list.length };
   }
 
-  function renderComments(pageId, box) {
+  /* ---------- 文章页底部评论区：对话结构照话题弹窗，配色换成纸面 ---------- */
+  var CC_REPLY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+  function shortDate(s) { return (s || "").replace(/^\d{4}-/, ""); }
+
+  function renderComments(pageId, box, state) {
     var list = document.getElementById("clist");
     if (!list) return;
     list.textContent = "";
-    var data = sortedComments(pageId);
+    var data = threadsOf(pageId);
+    var countEl = document.getElementById("ccount");
+    if (countEl) countEl.textContent = "共 " + data.total + " 条";
 
-    if (!data.list.length) {
-      list.appendChild(el("p", "empty", "还没有评论。"));
+    if (!data.tops.length) {
+      list.appendChild(el("li", "cc-empty", "还没有评论。"));
       return;
     }
+    var expanded = (state && state.expanded) || {};
 
-    data.list.forEach(function (c) {
-      var li = el("li", "comment");
+    /* 一条评论：头像在左，名字、正文、时间、回复与更多在右；楼中楼缩进一档 */
+    function commentNode(c, top, rootId, kidCount) {
+      var li = el("li", top ? "cc cc--reply" : "cc");
       li.id = c.id;
 
-      var who = el("div", "who");
-      var avatar = el("span", "avatar", avChar(c.user));
-      avatar.style.setProperty("--av", avTone(c.user));
-      who.appendChild(avatar);
-      who.appendChild(el("span", "name", dispName(c.user) || NICK));
-      who.appendChild(el("span", "time", c.time || ""));
-      if (c.source) who.appendChild(el("span", "src", "来源：" + c.source));
+      var av = el("span", "cc-av", avChar(c.user));
+      av.style.setProperty("--av", avTone(c.user));
+      av.setAttribute("aria-hidden", "true");
+      li.appendChild(av);
 
-      var qbtn = el("button", "quote-mark", "“");
-      qbtn.type = "button";
-      qbtn.setAttribute("data-quote", c.id);
-      qbtn.setAttribute("aria-label", "引用这条评论");
-      who.appendChild(qbtn);
-      li.appendChild(who);
+      var main = el("div", "cc-main");
+      var who = el("div", "cc-who");
+      who.appendChild(el("span", "cc-name", dispName(c.user) || NICK));
+      main.appendChild(who);
 
-      if (c.quote) {
-        var q = el("div", "q");
-        q.appendChild(el("span", "qmark", "“"));
-        q.appendChild(el("span", "qwho", "引用 @" + dispName(c.quote.user) + "："));
-        q.appendChild(el("span", "qtext", cut(c.quote.text, 90)));
-        li.appendChild(q);
-      }
+      var text = el("p", "cc-text");
+      var to = c.replyTo || (c.quote && c.quote.user) || "";
+      if (top && to && to !== top.user) text.appendChild(el("span", "cc-to", "回复 @" + dispName(to)));
+      text.appendChild(document.createTextNode(c.text));
+      main.appendChild(text);
 
-      li.appendChild(el("div", "body", c.text));
+      main.appendChild(el("div", "cc-meta", shortDate(c.time) + (c.source ? " · 来源：" + c.source : "")));
 
-      var ops = el("div", "ops");
-      var count = el("span", "count");
-      count.appendChild(document.createTextNode("被引用 "));
-      count.appendChild(el("b", null, String(data.counts[c.id] || 0)));
-      ops.appendChild(count);
-
-      var fbtn = el("button", "linkbtn");
-      fbtn.type = "button";
-      fbtn.setAttribute("data-fav-key", "comment:" + c.id);
-      fbtn.setAttribute("data-fav-type", "comment");
-      fbtn.setAttribute("data-fav-title", "评论：" + cut(c.text, 30));
-      fbtn.setAttribute("data-fav-source", box.getAttribute("data-source") || "话题");
-      fbtn.setAttribute("data-fav-url", (box.getAttribute("data-url") || "") + "#" + c.id);
-      fbtn.setAttribute("data-fav-text", c.text);
-      ops.appendChild(fbtn);
+      var ops = el("div", "cc-ops");
+      var rb = el("button", "cc-op cc-reply");
+      rb.type = "button";
+      rb.setAttribute("data-reply", c.id);
+      rb.setAttribute("data-root", rootId);
+      rb.setAttribute("aria-label", "回复 " + (dispName(c.user) || ""));
+      rb.innerHTML = CC_REPLY_ICON + "<span>" + (kidCount ? String(kidCount) : "回复") + "</span>";
+      ops.appendChild(rb);
 
       if (c.isMine) {
-        var dbtn = el("button", "linkbtn del", "删除");
-        dbtn.type = "button";
-        dbtn.setAttribute("data-del-comment", c.id);
-        ops.appendChild(dbtn);
+        var more = el("button", "cc-more", "···");
+        more.type = "button";
+        more.setAttribute("data-more", c.id);
+        more.setAttribute("aria-label", "更多");
+        ops.appendChild(more);
       }
+      main.appendChild(ops);
+      li.appendChild(main);
 
-      li.appendChild(ops);
-      list.appendChild(li);
+      if (!top && kidCount) {
+        var kidsList = data.kids[c.id] || [];
+        var ul = el("ul", "cc-replies");
+        (expanded[c.id] ? kidsList : kidsList.slice(0, 1)).forEach(function (k) {
+          ul.appendChild(commentNode(k, c, c.id, 0));
+        });
+        main.appendChild(ul);
+        if (kidsList.length > 1) {
+          var moreR = el("button", "cc-expand", expanded[c.id] ? "收起回复" : "展开 " + (kidsList.length - 1) + " 条回复");
+          moreR.type = "button";
+          moreR.setAttribute("data-expand", c.id);
+          main.appendChild(moreR);
+        }
+      }
+      return li;
+    }
+
+    data.tops.forEach(function (c) {
+      var kidsList = data.kids[c.id] || [];
+      list.appendChild(commentNode(c, null, c.id, kidsList.length));
     });
     paintFav();
   }
@@ -349,61 +373,77 @@
     var hint = document.getElementById("chint");
     if (!pageId || !form || !input || !preview) return;
 
-    /* 话题页的评论框是从右下角按钮展开的浮层；文章页仍是页内表单 */
-    var composer = document.getElementById("composer");
-    var trigger = document.getElementById("commentTrigger");
-    var closeBtn = document.getElementById("composerClose");
-
-    function openComposer() {
-      if (!composer) return;
-      composer.classList.add("on");
-      composer.setAttribute("aria-hidden", "false");
-      if (trigger) trigger.setAttribute("aria-expanded", "true");
-    }
-    function closeComposer() {
-      if (!composer) return;
-      composer.classList.remove("on");
-      composer.setAttribute("aria-hidden", "true");
-      if (trigger) trigger.setAttribute("aria-expanded", "false");
+    /* 评论数放到标题右侧 */
+    var head = box.querySelector(".chead");
+    if (head && !document.getElementById("ccount")) {
+      var cnt = el("span", "ccount");
+      cnt.id = "ccount";
+      head.appendChild(cnt);
     }
 
-    var pendingQuote = null;
-    renderComments(pageId, box);
+    var reply = null, expanded = {}, stepTimer = 0;
+    var state = { expanded: expanded };
+
+    function paint() { renderComments(pageId, box, state); }
 
     function showPreview() {
       preview.textContent = "";
-      if (!pendingQuote) { preview.className = "quote-preview"; return; }
+      if (!reply) { preview.className = "quote-preview"; return; }
       preview.className = "quote-preview on";
-      preview.appendChild(document.createTextNode(
-        "“ 引用 @" + pendingQuote.user + "：" + cut(pendingQuote.text, 80)
-      ));
-      var cancel = el("button", "linkbtn cancel", "取消");
+      preview.appendChild(el("span", "qtext", "回复 @" + (dispName(reply.user) || "") + "：" + cut(reply.text, 70)));
+      var cancel = el("button", "cancel", "取消");
       cancel.type = "button";
       cancel.addEventListener("click", function () {
-        pendingQuote = null;
+        reply = null;
         showPreview();
         if (hint) hint.textContent = "";
       });
       preview.appendChild(cancel);
     }
 
+    /* “···”三步走：··· → 删除 → 确认删除；停手 2.8 秒自动收回 */
+    function setStep(btn, step) {
+      btn.setAttribute("data-step", step);
+      btn.textContent = step === "0" ? "···" : step === "1" ? "删除" : "确认删除";
+      btn.classList.toggle("is-danger", step === "2");
+      clearTimeout(stepTimer);
+      if (step !== "0") stepTimer = setTimeout(function () { if (btn.isConnected) setStep(btn, "0"); }, 2800);
+    }
+
     box.addEventListener("click", function (e) {
-      var dbtn = e.target.closest("[data-del-comment]");
-      if (dbtn) {
-        if (!confirm("删除这条评论？")) return;
-        deleteComment(dbtn.getAttribute("data-del-comment"));
-        renderComments(pageId, box);
+      var btn = e.target.closest ? e.target.closest("button") : null;
+      if (!btn) return;
+
+      var replyId = btn.getAttribute("data-reply");
+      if (replyId) {
+        var target = commentById(pageId, replyId);
+        if (!target) return;
+        var root = btn.getAttribute("data-root");
+        reply = { id: target.id, root: root, user: target.user, text: target.text,
+                  to: target.id === root ? null : target.user };
+        showPreview();
+        input.focus();
         return;
       }
-      var qbtn = e.target.closest("[data-quote]");
-      if (!qbtn) return;
-      var target = commentById(pageId, qbtn.getAttribute("data-quote"));
-      if (!target) return;
-      pendingQuote = { id: target.id, user: target.user, text: target.text };
-      showPreview();
-      openComposer();
-      input.focus();
-      if (hint) hint.textContent = "";
+
+      var expandId = btn.getAttribute("data-expand");
+      if (expandId) {
+        expanded[expandId] = !expanded[expandId];
+        paint();
+        return;
+      }
+
+      var moreId = btn.getAttribute("data-more");
+      if (moreId) {
+        var step = btn.getAttribute("data-step") || "0";
+        if (step === "2") {
+          var kids = threadsOf(pageId).kids[moreId] || [];
+          [moreId].concat(kids.map(function (k) { return k.id; })).forEach(function (x) { deleteComment(x); });
+          paint();
+        } else {
+          setStep(btn, step === "0" ? "1" : "2");
+        }
+      }
     });
 
     form.addEventListener("submit", function (e) {
@@ -417,36 +457,30 @@
         user: NICK,
         time: nowStr(),
         text: text,
-        quote: pendingQuote ? { id: pendingQuote.id, user: pendingQuote.user, text: pendingQuote.text } : null
+        parent: reply ? reply.root : null,
+        replyTo: reply ? reply.to : null,
+        quote: reply ? { id: reply.id, user: reply.user, text: reply.text } : null
       };
       var mine = read(K.cmts, []);
       mine.unshift(rec);
       write(K.cmts, mine);
 
       input.value = "";
-      pendingQuote = null;
+      if (reply) expanded[reply.root] = true;
+      reply = null;
       showPreview();
       if (hint) hint.textContent = "";
-      renderComments(pageId, box);
-      closeComposer();
+      paint();
 
       var li = document.getElementById(rec.id);
       if (li) {
         li.classList.add("flash");
-        li.scrollIntoView({ block: "center" });
+        li.scrollIntoView({ block: "nearest" });
         setTimeout(function () { li.classList.remove("flash"); }, 1600);
       }
     });
 
-    if (trigger) {
-      trigger.addEventListener("click", function () {
-        if (composer && composer.classList.contains("on")) { closeComposer(); }
-        else { openComposer(); input.focus(); }
-      });
-    }
-    if (closeBtn) closeBtn.addEventListener("click", closeComposer);
-
-    paintFav();
+    paint();
     flashFromHash();
   }
 
@@ -939,28 +973,8 @@
       }
     }
 
-    /* 把评论理成对话：顶层一条，下面挂着对它的回复 */
-    function threads() {
-      var list = commentsOf(topic.id);
-      var byId = {};
-      list.forEach(function (c) { byId[c.id] = c; });
-      function rootOf(c, depth) {
-        var up = c.parent ? byId[c.parent] : (c.quote && c.quote.id ? byId[c.quote.id] : null);
-        if (!up || depth > 8) return null;
-        return rootOf(up, depth + 1) || up.id;
-      }
-      var tops = [], kids = {}, rootBy = {};
-      list.forEach(function (c) {
-        var root = rootOf(c, 0);
-        if (!root) { tops.push(c); rootBy[c.id] = c.id; return; }
-        (kids[root] = kids[root] || []).push(c);
-        rootBy[c.id] = root;
-      });
-      function byTime(a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; }
-      tops.sort(byTime);
-      Object.keys(kids).forEach(function (k) { kids[k].sort(byTime); });
-      return { tops: tops, kids: kids, rootBy: rootBy, total: list.length };
-    }
+    /* 把评论理成对话：顶层一条，下面挂着对它的回复（与文章评论区共用 threadsOf） */
+    function threads() { return threadsOf(topic.id); }
 
     function shortTime(s) { return (s || "").replace(/^\d{4}-/, ""); }
 

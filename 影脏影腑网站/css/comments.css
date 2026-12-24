@@ -1,124 +1,261 @@
 @charset "utf-8";
-/* 评论区：话题页与文章页共用，只负责评论列表、引用预览和引用键 */
+/* 文章页底部评论区：对话结构照话题弹窗的评论（头像在左、名字正文在右、楼中楼回复），配色换成纸面 */
 
 .comments{
-  margin-top: 58px;
-  border-top: 1px solid var(--line);
-  padding-top: 26px;
+  --cc-ink:#1f1a15;
+  --cc-muted:#645e56;
+  --cc-soft:#8a8377;
+  --cc-hair:rgba(31,26,21,.13);
+  --cc-red:#922e24;
+  display:flex;
+  flex-direction:column;
+  color:var(--cc-ink);
+  margin-top:58px;
+  border-top:1px solid var(--line);
+  padding-top:26px;
 }
+.discussion .comments{ border:0; margin-top:18px; }
+
+/* 标题：评论 + 条数，跟弹窗里的「共 N 条评论」同一行 */
 .chead{
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 16px;
+  order:0;
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  margin-bottom:6px;
 }
 .chead h2{
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 700;
+  margin:0;
+  font:700 24px/1.5 var(--song, var(--serif));
+  letter-spacing:.02em;
+}
+.ccount{
+  font:400 12px/1.4 var(--latin, Georgia, serif);
+  color:var(--cc-soft);
+  letter-spacing:.06em;
 }
 
-.quote-preview{ display: none; }
+/* 列表在写评论框上面，读完再写 */
+.clist{
+  order:1;
+  list-style:none;
+  margin:6px 0 0;
+  padding:0;
+}
+.cc{
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr);
+  gap:12px;
+  padding:18px 0 2px;
+  scroll-margin-top:76px;
+}
+.cc-av{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  margin-top:-2px;
+  border-radius:50%;
+  background:var(--av, #3f4a4f);
+  color:#f6f1e7;
+  font:600 14px/1 var(--song, var(--serif));
+}
+.cc-main{ min-width:0; }
+.cc-who{ display:flex; align-items:center; gap:8px; }
+.cc-name{
+  font:400 13.5px/1.4 var(--song, var(--serif));
+  color:var(--cc-muted);
+  letter-spacing:.02em;
+}
+.cc-text{
+  margin:3px 0 0;
+  font:400 15.5px/1.8 var(--song, var(--serif));
+  color:var(--cc-ink);
+  letter-spacing:.01em;
+  overflow-wrap:anywhere;
+}
+.cc-to{ margin-right:6px; color:var(--cc-muted); }
+.cc-meta{
+  margin-top:6px;
+  font:400 12px/1.4 var(--latin, Georgia, serif);
+  color:var(--cc-soft);
+  letter-spacing:.05em;
+}
+.cc-ops{ display:flex; align-items:center; gap:18px; margin-top:8px; }
+.cc-op{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 0;
+  border:0;
+  background:none;
+  color:#7b7469;
+  font:400 12.5px/1 var(--song, var(--serif));
+  cursor:pointer;
+  transition:color .2s ease;
+}
+.cc-op svg{
+  width:15px;
+  height:15px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.cc-op:hover{ color:var(--cc-ink); }
+.cc-more{
+  margin-left:auto;
+  padding:3px 8px;
+  border:0;
+  border-radius:999px;
+  background:none;
+  color:#7b7469;
+  font:400 12px/1 var(--song, var(--serif));
+  letter-spacing:.08em;
+  cursor:pointer;
+  transition:color .2s ease, background-color .2s ease;
+}
+.cc-more:hover{ color:var(--cc-ink); background:rgba(31,26,21,.06); }
+.cc-more.is-danger{ color:var(--cc-red); }
+
+/* 楼中楼：头像和字号都小一档 */
+.cc-replies{
+  list-style:none;
+  margin:14px 0 0;
+  padding:0;
+  display:grid;
+  gap:14px;
+}
+.cc--reply{
+  padding:0;
+  grid-template-columns:26px minmax(0,1fr);
+  gap:10px;
+}
+.cc--reply .cc-av{ width:26px; height:26px; font-size:12px; }
+.cc--reply .cc-text{ font-size:14.5px; }
+.cc-expand{
+  display:block;
+  margin:12px 0 0;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--cc-red);
+  font:400 13px/1.4 var(--song, var(--serif));
+  letter-spacing:.02em;
+  cursor:pointer;
+}
+.cc-expand:hover{ color:#b23f34; }
+.cc-empty{
+  padding:22px 0 8px;
+  color:var(--cc-soft);
+  font:400 14px var(--song, var(--serif));
+}
+.clist .cc.flash{ animation:cc-flash 1.6s ease; }
+@keyframes cc-flash{ from{ background:rgba(180,38,28,.14); } }
+
+/* 写评论：一张浅纸卡片，聚焦时描边加深；发表键是墨色药丸，带全站统一的按压感 */
+.cform{
+  order:2;
+  margin-top:26px;
+  padding:14px 16px 12px;
+  border:1px solid var(--cc-hair);
+  border-radius:16px;
+  background:#fbf9f4;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.cform:focus-within{
+  border-color:rgba(31,26,21,.42);
+  box-shadow:0 6px 18px rgba(31,26,21,.07);
+}
+.quote-preview{ display:none; }
 .quote-preview.on{
-  display: block;
-  border-left: 2px solid var(--line);
-  padding: 6px 12px;
-  margin-bottom: 8px;
-  font-size: 13px;
-  color: var(--ink-2);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 10px;
+  padding:8px 12px;
+  border-radius:12px;
+  background:rgba(31,26,21,.055);
+  font:400 13px/1.6 var(--song, var(--serif));
+  color:var(--cc-muted);
+}
+.quote-preview .qtext{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
 .quote-preview .cancel{
-  margin-left: 10px;
-  font-size: 12px;
-  color: var(--seal);
+  flex:none;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--cc-ink);
+  font:400 12px/1 var(--song, var(--serif));
+  cursor:pointer;
+}
+.quote-preview .cancel:hover{ color:var(--cc-red); }
+.cform textarea{
+  display:block;
+  width:100%;
+  min-height:76px;
+  padding:2px 2px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--cc-ink);
+  font:400 15.5px/1.8 var(--song, var(--serif));
+  resize:none;
+}
+.cform textarea::placeholder{ color:#9a9387; }
+.cform textarea:focus{ outline:none; }
+.cform .bar{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:14px;
+  margin-top:8px;
+}
+#chint{ flex:1; color:var(--cc-muted); font-size:13px; }
+.cform .btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:0 24px;
+  border:1px solid #26221d;
+  border-radius:999px;
+  background:#26221d;
+  color:#f7f2e8;
+  font:600 14px/1 var(--song, var(--serif));
+  letter-spacing:.08em;
+  cursor:pointer;
+  user-select:none;
+  box-shadow:inset 0 1px #ffffff26, 0 2px 0 #1a15104d, 0 4px 7px rgba(31,26,21,.12);
+  transition:translate .14s, box-shadow .14s, background-color .16s, color .16s, border-color .16s;
+}
+@media(hover:hover){
+  .cform .btn:hover{
+    translate:0 -2px;
+    background:#3a332a;
+    border-color:#3a332a;
+    box-shadow:inset 0 1px #ffffff33, 0 3px 0 #1a15104d, 0 6px 12px rgba(31,26,21,.16);
+  }
+}
+.cform .btn:active{
+  translate:0 2px;
+  box-shadow:inset 0 2px 5px #0d0a0770;
+  transition-duration:50ms;
 }
 
-.clist{
-  list-style: none;
-  margin: 26px 0 0;
-  padding: 0;
+@media (max-width:720px){
+  .cc{ grid-template-columns:30px minmax(0,1fr); gap:10px; }
+  .cc-av{ width:30px; height:30px; font-size:13px; }
+  .cc-text{ font-size:15px; }
+  .cform{ padding:12px 14px 10px; }
 }
-.clist .comment{
-  padding: 16px 0 14px;
-  border-top: 1px solid var(--line-soft);
-}
-.clist .comment:last-child{ border-bottom: 1px solid var(--line-soft); }
-
-.comment .who{
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12.5px;
-}
-.comment .avatar{
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  border-radius: 50%;
-  background: var(--av, #3f4a4f);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  color: #f6f1e7;
-}
-.comment .name{ color: var(--ink); }
-.comment .time{ color: var(--ink-3); }
-
-.comment .q{
-  margin: 10px 0 0 34px;
-  padding: 6px 12px;
-  border-left: 2px solid var(--line);
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--ink-2);
-}
-.comment .q .qwho{ color: var(--ink-3); margin-right: 4px; }
-.comment .q .qmark{
-  font-family: var(--serif);
-  font-size: 20px;
-  color: var(--ink-3);
-  margin-right: 4px;
-}
-
-.comment .body{
-  margin: 10px 0 0 34px;
-  font-size: 15.5px;
-  line-height: 1.9;
-}
-.comment .ops{
-  margin: 10px 0 0 34px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  font-size: 12px;
-  color: var(--ink-3);
-}
-.comment .ops .count b{ font-weight: 400; color: var(--ink); }
-
-/* 评论头右侧的 “ 引用键 */
-.comment .quote-mark{
-  margin-left: auto;
-  flex: 0 0 auto;
-  width: 28px;
-  height: 24px;
-  border: 1px solid var(--line);
-  background: transparent;
-  font-family: var(--serif);
-  font-size: 18px;
-  line-height: 1;
-  color: var(--ink);
-  cursor: pointer;
-  border-radius: 0;
-}
-.comment .quote-mark:hover{ background: rgba(255,255,255,.45); }
-
-@media (max-width: 720px){
-  .comment .who{ flex-wrap: wrap; row-gap: 3px; }
-  .comment .src{ flex-basis: 100%; }
-  .comment .quote-mark{ margin-left: auto; }
-  .comment .q,
-  .comment .body,
-  .comment .ops{ margin-left: 0; }
+@media (prefers-reduced-motion:reduce){
+  .cform, .cform .btn, .cc-op, .cc-more, .quote-preview .cancel, .clist .cc.flash{ transition:none !important; animation:none !important; translate:none !important; }
 }
