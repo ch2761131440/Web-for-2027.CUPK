@@ -252,6 +252,7 @@ body.feature-site{
 }
 /* 标题列固定 360px、摘要单独占一列，窄屏再回到上下排 */
 .bar .hit{
+  cursor:pointer;
   display:grid;
   grid-template-columns:minmax(0,360px) minmax(0,1fr);
   align-items:center;

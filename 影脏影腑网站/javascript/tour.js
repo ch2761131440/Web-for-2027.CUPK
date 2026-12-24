@@ -324,7 +324,7 @@
       }
       frame = requestAnimationFrame(follow);
     } else if (find('#composeFab')) {
-      hint('#board a[href*="topic.html"]','点一条话题，看看大家的讨论。');
+      hint('#board .bar .hit','点一条话题，看看大家的讨论。');
     } else personal();
   }
   if (composer && find('#composerClose')) {

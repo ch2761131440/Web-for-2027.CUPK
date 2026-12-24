@@ -251,10 +251,6 @@
 }
 .tc__op svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .tc__op:hover{ color:var(--ivory); }
-.tc__like.is-on{ color:#dc6a5e; }
-.tc__like.is-on svg{ fill:currentColor; }
-.tc__like.is-pop svg{ animation:tc-pop .36s var(--motion); }
-@keyframes tc-pop{ 0%{ scale:1; } 40%{ scale:1.32; } 100%{ scale:1; } }
 .tc__more{
   margin-left:auto;
   padding:3px 7px;
@@ -368,7 +364,7 @@
 
 @media (prefers-reduced-motion:reduce){
   .tmodal, .tmodal-veil, .tmodal__inner > *, .tmodal__cover img,
-  .fav-star, .fav-star svg, .tc__like svg, .tmodal__clist li.flash{
+  .fav-star, .fav-star svg, .tmodal__clist li.flash{
     transition:none !important;
     animation:none !important;
   }

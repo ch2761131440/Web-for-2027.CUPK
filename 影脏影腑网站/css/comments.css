@@ -55,12 +55,13 @@
   width: 24px;
   height: 24px;
   flex: 0 0 24px;
-  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--av, #3f4a4f);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  color: var(--ink-2);
+  color: #f6f1e7;
 }
 .comment .name{ color: var(--ink); }
 .comment .time{ color: var(--ink-3); }
