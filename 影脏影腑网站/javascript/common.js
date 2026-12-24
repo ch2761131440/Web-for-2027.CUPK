@@ -8,7 +8,7 @@
   "use strict";
 
   var D = window.YZ || { topics: [], sections: [], comments: {}, article: {} };
-  var NICK = D.nick || "cupk游客";
+  /* 当前昵称见下方「当前用户资料」：存在本地，可改 */
 
   var K = {
     cmts:   "yz5_comments",
@@ -17,7 +17,7 @@
     seeded: "yz5_seeded",
     delc:   "yz5_deleted_comments",
     delt:   "yz5_deleted_topics",
-    clikes: "yz5_comment_likes"
+    profile: "yz5_profile"
   };
 
   /* ---------- 基础工具 ---------- */
@@ -29,6 +29,47 @@
   }
   function write(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  /* ---------- 当前用户资料 ----------
+     昵称、头像、签名、简介都存在本地。改名后旧昵称记进 nicks，
+     全站评论与话题的署名、头像都跟着当前昵称走。 */
+  function loadProfile() {
+    var p = read(K.profile, null) || {};
+    var nick = String(p.nick || D.nick || "cupk游客").trim().slice(0, 12) || "cupk游客";
+    var nicks = [];
+    (p.nicks || []).forEach(function (n) {
+      if (n && n !== nick && nicks.indexOf(n) < 0) nicks.push(n);
+    });
+    return {
+      nick: nick,
+      nicks: nicks,
+      /* 自定义过头像（首字 + 底色）之后，就不再跟着昵称变 */
+      avatar: p.avatar && p.avatar.char ? { char: String(p.avatar.char).slice(0, 1), tone: p.avatar.tone || "" } : null,
+      signature: String(p.signature || "").slice(0, 40),
+      bio: String(p.bio || "").slice(0, 160)
+    };
+  }
+  var PROFILE = loadProfile();
+  var NICK = PROFILE.nick;
+  function isMe(name) { return !!name && (name === NICK || PROFILE.nicks.indexOf(name) > -1); }
+  /* 署名统一显示当前昵称：旧昵称留下的评论也跟着改名 */
+  function dispName(name) { return isMe(name) ? NICK : (name || ""); }
+  function saveProfile(next) {
+    var now = loadProfile();
+    var nick = String(next.nick || "").trim().slice(0, 12) || now.nick;
+    var nicks = now.nicks.slice();
+    if (nick !== now.nick && nicks.indexOf(now.nick) < 0) nicks.unshift(now.nick);
+    write(K.profile, {
+      nick: nick,
+      nicks: nicks.slice(0, 20),
+      avatar: next.avatar && next.avatar.char ? { char: String(next.avatar.char).slice(0, 1), tone: next.avatar.tone || "" } : null,
+      signature: String(next.signature || "").slice(0, 40),
+      bio: String(next.bio || "").slice(0, 160)
+    });
+    PROFILE = loadProfile();
+    NICK = PROFILE.nick;
+    return PROFILE;
   }
   function uid(prefix) {
     return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -101,10 +142,10 @@
     ];
     var favs = [
       { key: "comment:c_t01_2", type: "comment", title: "他入了戏，痴了情……",
-        source: "话题：从“我本是男儿郎”到“我本是女娇娥”", url: "pages/discuss/topic.html?id=t01#c_t01_2",
+        source: "话题：从“我本是男儿郎”到“我本是女娇娥”", url: "pages/discuss/board.html",
         time: "2026-12-12 09:00", text: "“他入了戏，痴了情，最后又在小楼口中一句‘错了，又错了’……”" },
       { key: "topic:u1", type: "topic", title: "他太过纯粹，纯粹到世界里只有戏剧和小楼",
-        source: "影片：霸王别姬", url: "pages/discuss/topic.html?id=u1#topicbox", time: "2026-12-12 09:10" },
+        source: "影片：霸王别姬", url: "pages/discuss/board.html", time: "2026-12-12 09:10" },
     ];
     if (!read(K.cmts, []).length) write(K.cmts, mine);
     if (!read(K.topics, []).length) write(K.topics, mytopics);
@@ -131,7 +172,16 @@
   }
 
   /* ---------- 收藏 ---------- */
-  function favList() { return read(K.favs, []); }
+  /* 话题详情页已删除：早期收藏里残留的 topic.html 链接统一回到话题榜 */
+  function favList() {
+    return read(K.favs, []).map(function (f) {
+      if (!f || typeof f.url !== "string" || f.url.indexOf("pages/discuss/topic.html") !== 0) return f;
+      var copy = {};
+      for (var k in f) if (Object.prototype.hasOwnProperty.call(f, k)) copy[k] = f[k];
+      copy.url = "pages/discuss/board.html";
+      return copy;
+    });
+  }
   function isFav(key) {
     var list = favList();
     for (var i = 0; i < list.length; i++) if (list[i].key === key) return true;
@@ -145,6 +195,7 @@
     else { rec.time = nowStr(); list.unshift(rec); }
     write(K.favs, list);
     paintFav();
+    document.dispatchEvent(new CustomEvent("yz:fav"));
   }
   function paintFav() {
     var buttons = document.querySelectorAll("[data-fav-key]");
@@ -183,7 +234,13 @@
 
   /* ---------- 评论 ---------- */
   function commentsOf(pageId) {
-    var fixed = (D.comments && D.comments[pageId]) ? D.comments[pageId].slice() : [];
+    var fixed = ((D.comments && D.comments[pageId]) ? D.comments[pageId] : []).map(function (c) {
+      if (c.isMine || !isMe(c.user)) return c;
+      var one = {};
+      for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) one[k] = c[k];
+      one.isMine = true;
+      return one;
+    });
     var mine = read(K.cmts, []).filter(function (c) {
       return c.pageId === pageId && !isDeletedComment(c.id);
     }).map(function (c) {
@@ -229,9 +286,10 @@
       li.id = c.id;
 
       var who = el("div", "who");
-      var initial = c.user === NICK ? "游" : (c.user || "游").slice(-1);
-      who.appendChild(el("span", "avatar", initial));
-      who.appendChild(el("span", "name", c.user || NICK));
+      var avatar = el("span", "avatar", avChar(c.user));
+      avatar.style.setProperty("--av", avTone(c.user));
+      who.appendChild(avatar);
+      who.appendChild(el("span", "name", dispName(c.user) || NICK));
       who.appendChild(el("span", "time", c.time || ""));
       if (c.source) who.appendChild(el("span", "src", "来源：" + c.source));
 
@@ -245,7 +303,7 @@
       if (c.quote) {
         var q = el("div", "q");
         q.appendChild(el("span", "qmark", "“"));
-        q.appendChild(el("span", "qwho", "引用 @" + (c.quote.user || "") + "："));
+        q.appendChild(el("span", "qwho", "引用 @" + dispName(c.quote.user) + "："));
         q.appendChild(el("span", "qtext", cut(c.quote.text, 90)));
         li.appendChild(q);
       }
@@ -433,7 +491,7 @@
   }
 
   /* 一条话题：序号 / 标题与摘要 / 热度 / 收藏。
-     整行可点进详情（.hit 的伪元素盖住整行），收藏按钮单独响应。
+     整行可点开详情弹窗（.hit 的伪元素盖住整行），收藏按钮单独响应。
      withCount 为真时在热度条右侧附上评论条数。 */
   function boardRow(t, i, withCount) {
     var bar = el("div", "bar");
@@ -445,7 +503,9 @@
     bar.appendChild(el("span", "rk", (i + 1 < 10 ? "0" : "") + (i + 1)));
 
     var link = el("a", "hit");
-    link.href = "pages/discuss/topic.html?id=" + encodeURIComponent(t.id);
+    /* 话题详情已改成弹窗，没有独立页面：这一行只负责打开弹窗，仍可用键盘操作 */
+    link.setAttribute("role", "button");
+    link.tabIndex = 0;
     link.appendChild(el("span", "tt", t.title));
     if (t.body && t.body.length) link.appendChild(el("span", "sm", t.body[0]));
     bar.appendChild(link);
@@ -469,7 +529,7 @@
     fav.setAttribute("data-fav-type", "topic");
     fav.setAttribute("data-fav-title", t.title);
     fav.setAttribute("data-fav-source", "影片：" + (D.film && D.film.title ? D.film.title : "霸王别姬"));
-    fav.setAttribute("data-fav-url", "pages/discuss/topic.html?id=" + encodeURIComponent(t.id));
+    fav.setAttribute("data-fav-url", "pages/discuss/board.html");
     bar.appendChild(fav);
     return bar;
   }
@@ -729,12 +789,18 @@
 
   // 头像：取用户名里的一个字，配一个低饱和底色；同一个名字永远是同一个颜色
   var AV_TONES = ["#8f2a22", "#3f4a4f", "#5a4636", "#4b3d4f", "#3c4a3c", "#6b5a48"];
-  function avChar(name) { return name === NICK ? "游" : (name || "游").slice(-1); }
-  function avTone(name) {
+  function hashTone(name) {
     var sum = 0, s = name || "";
     for (var i = 0; i < s.length; i++) sum += s.charCodeAt(i);
     return AV_TONES[sum % AV_TONES.length];
   }
+  /* 我的头像：没自定义过就跟着昵称走（取昵称末字）；自定义过之后固定下来 */
+  function myAvatar() {
+    if (PROFILE.avatar) return { char: PROFILE.avatar.char, tone: PROFILE.avatar.tone || hashTone(NICK) };
+    return { char: (NICK || "游").slice(-1), tone: hashTone(NICK) };
+  }
+  function avChar(name) { return isMe(name) ? myAvatar().char : (name || "游").slice(-1); }
+  function avTone(name) { return isMe(name) ? myAvatar().tone : hashTone(name); }
   function avNode(name) {
     var span = el("span", "tavatar", avChar(name));
     span.style.setProperty("--av", avTone(name));
@@ -766,6 +832,46 @@
     return pick;
   }
 
+  /* 没有弹窗标记的页面（个人中心）由脚本补一份：结构与榜页一致，弹窗逻辑与样式共用 */
+  function ensureTopicModal() {
+    if (document.getElementById("tmodal")) return;
+    var box = document.createElement("div");
+    box.innerHTML =
+      '<div class="tmodal-veil" id="tmodalVeil" aria-hidden="true"></div>' +
+      '<article class="tmodal" id="tmodal" role="dialog" aria-modal="true" aria-labelledby="tmodalHeadline" aria-hidden="true" tabindex="-1">' +
+        '<div class="tmodal__inner" id="tmodalInner">' +
+          '<div class="tmodal__cover" id="tmodalCover">' +
+            '<img id="tmodalImg" alt="" decoding="async">' +
+            '<h2 class="tmodal__poster" id="tmodalHeadline"></h2>' +
+          '</div>' +
+          '<div class="tmodal__side">' +
+            '<header class="tmodal__top">' +
+              '<span class="tavatar" id="tmodalAvatar" aria-hidden="true"></span>' +
+              '<span class="tmodal__author" id="tmodalAuthor"></span>' +
+              '<span class="tmodal__time" id="tmodalTime"></span>' +
+              '<button class="fav-star" id="tmodalFav" type="button" aria-label="收藏">' +
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.6l6.1-.8z"/></svg>' +
+              '</button>' +
+            '</header>' +
+            '<div class="tmodal__scroll" id="tmodalScroll">' +
+              '<div class="tmodal__body" id="tmodalBody"></div>' +
+              '<p class="tmodal__src" id="tmodalSrc" hidden></p>' +
+              '<p class="tmodal__count" id="tmodalCount"></p>' +
+              '<ul class="tmodal__clist" id="tmodalClist"></ul>' +
+            '</div>' +
+            '<div class="tmodal__foot">' +
+              '<div class="tmodal__quote" id="tmodalQuote" hidden></div>' +
+              '<form class="tmodal__form" id="tmodalForm">' +
+                '<input id="tmodalInput" type="text" maxlength="200" autocomplete="off" placeholder="说点什么……">' +
+                '<button class="f-submit" type="submit">发送</button>' +
+              '</form>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    while (box.firstChild) document.body.appendChild(box.firstChild);
+  }
+
   function initTopicModal() {
     var modal = document.getElementById("tmodal");
     var inner = document.getElementById("tmodalInner");
@@ -789,11 +895,10 @@
     var quoteBox = document.getElementById("tmodalQuote");
     var board = document.getElementById("board");
 
-    var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
     var BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
 
     var topic = null, origin = null, reply = null, scrollbar = 0, timer = 0, stepTimer = 0;
-    var expanded = {}, likes = read(K.clikes, {}) || {};
+    var expanded = {};
 
     /* 弹窗最终停在哪：四周留出呼吸；窄屏改成上下两段（封面上、正文与评论在下） */
     function layout() {
@@ -844,16 +949,17 @@
         if (!up || depth > 8) return null;
         return rootOf(up, depth + 1) || up.id;
       }
-      var tops = [], kids = {};
+      var tops = [], kids = {}, rootBy = {};
       list.forEach(function (c) {
         var root = rootOf(c, 0);
-        if (!root) { tops.push(c); return; }
+        if (!root) { tops.push(c); rootBy[c.id] = c.id; return; }
         (kids[root] = kids[root] || []).push(c);
+        rootBy[c.id] = root;
       });
       function byTime(a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; }
       tops.sort(byTime);
       Object.keys(kids).forEach(function (k) { kids[k].sort(byTime); });
-      return { tops: tops, kids: kids, total: list.length };
+      return { tops: tops, kids: kids, rootBy: rootBy, total: list.length };
     }
 
     function shortTime(s) { return (s || "").replace(/^\d{4}-/, ""); }
@@ -866,7 +972,7 @@
       return b;
     }
 
-    /* 一条评论：头像、名字（作者带朱红标）、正文、时间、赞 / 回复 / 更多 */
+    /* 一条评论：头像、名字（作者带朱红标）、正文、时间、回复 / 更多 */
     function commentNode(c, top, rootId, kidCount) {
       var li = el("li", top ? "tc tc--reply" : "tc");
       li.id = "tm_" + c.id;
@@ -874,27 +980,19 @@
 
       var main = el("div", "tc__main");
       var who = el("div", "tc__who");
-      who.appendChild(el("span", "tc__name", c.user || NICK));
-      if (c.user === topic.author) who.appendChild(el("span", "tc__tag", "作者"));
+      who.appendChild(el("span", "tc__name", dispName(c.user) || NICK));
+      if (c.user === topic.author || (isMe(c.user) && isMe(topic.author))) who.appendChild(el("span", "tc__tag", "作者"));
       main.appendChild(who);
 
       var text = el("p", "tc__text");
       var to = c.replyTo || (c.quote && c.quote.user) || "";
-      if (top && to && to !== top.user) text.appendChild(el("span", "tc__to", "回复 @" + to));
+      if (top && to && to !== top.user) text.appendChild(el("span", "tc__to", "回复 @" + dispName(to)));
       text.appendChild(document.createTextNode(c.text));
       main.appendChild(text);
 
       main.appendChild(el("div", "tc__meta", shortTime(c.time) + (c.source ? " · 来源：" + c.source : "")));
 
       var ops = el("div", "tc__ops");
-      var on = !!likes[c.id];
-      var n = (c.likes || 0) + (on ? 1 : 0);
-      var like = opButton("tc__like" + (on ? " is-on" : ""), "赞", HEART);
-      like.setAttribute("data-like", c.id);
-      like.setAttribute("aria-pressed", on ? "true" : "false");
-      if (n) like.appendChild(el("span", null, String(n)));
-      ops.appendChild(like);
-
       var rb = opButton("tc__reply", "回复", BUBBLE);
       rb.setAttribute("data-reply", c.id);
       rb.setAttribute("data-root", rootId);
@@ -946,9 +1044,9 @@
     function showReply() {
       quoteBox.textContent = "";
       quoteBox.hidden = !reply;
-      input.placeholder = reply ? "回复 @" + reply.user + "……" : "说点什么……";
+      input.placeholder = reply ? "回复 @" + dispName(reply.user) + "……" : "说点什么……";
       if (!reply) return;
-      quoteBox.appendChild(el("span", null, "回复 @" + reply.user));
+      quoteBox.appendChild(el("span", null, "回复 @" + dispName(reply.user)));
       var cancel = el("button", null, "取消");
       cancel.type = "button";
       cancel.addEventListener("click", function () {
@@ -980,14 +1078,14 @@
       headline.textContent = t.title;
       avatar.textContent = avChar(t.author);
       avatar.style.setProperty("--av", avTone(t.author));
-      author.textContent = t.author || NICK;
+      author.textContent = dispName(t.author) || NICK;
       time.textContent = t.time || "";
 
       fav.setAttribute("data-fav-key", "topic:" + t.id);
       fav.setAttribute("data-fav-type", "topic");
       fav.setAttribute("data-fav-title", t.title);
       fav.setAttribute("data-fav-source", "影片：" + (D.film && D.film.title ? D.film.title : "霸王别姬"));
-      fav.setAttribute("data-fav-url", "pages/discuss/topic.html?id=" + encodeURIComponent(t.id));
+      fav.setAttribute("data-fav-url", "pages/discuss/board.html");
       paintFav();
 
       bodyEl.textContent = "";
@@ -1002,8 +1100,24 @@
       renderComments();
     }
 
-    function open(row) {
-      var t = topicById(row.getAttribute("data-topic-id"));
+    /* 打开之后把某条评论滚到眼前闪一下：个人中心的通知、我的评论点进来时用 */
+    function focusComment(id) {
+      if (!id || !topic) return;
+      var data = threads();
+      var root = data.rootBy[id];
+      if (!root) return;
+      if (root !== id) expanded[root] = true;
+      renderComments();
+      var li = document.getElementById("tm_" + id);
+      if (!li) return;
+      li.scrollIntoView({ block: "center" });
+      li.classList.add("flash");
+      setTimeout(function () { li.classList.remove("flash"); }, 1700);
+    }
+
+    function open(row, focusId) {
+      /* 榜页的行用 data-topic-id；个人中心的话题卡与通知行用 data-topic-open */
+      var t = topicById(row.getAttribute("data-topic-id") || row.getAttribute("data-topic-open"));
       var key = t && coverKey(t);
       if (!key) return;
       origin = row;
@@ -1018,6 +1132,11 @@
       void modal.offsetWidth;                 // 先落回那一行的大小，再让它长开
       place({ x: L.x, y: L.y, w: L.w, h: L.h }, 28);
       scroll.scrollTop = 0;
+      if (focusId) {
+        focusComment(focusId);
+        /* 弹窗长开后内容区才定好高度，再对一次位置 */
+        setTimeout(function () { if (topic) focusComment(focusId); }, 520);
+      }
       setTimeout(function () { modal.focus(); }, 460);
     }
 
@@ -1030,7 +1149,7 @@
         var to = origin.getBoundingClientRect();
         place({ x: to.left, y: to.top, w: to.width, h: to.height }, 20);
       }
-      var back = origin && origin.querySelector(".hit");
+      var back = origin && (origin.querySelector(".hit") || origin);
       clearTimeout(timer);
       timer = setTimeout(function () { topic = null; origin = null; }, 580);
       if (back) back.focus();
@@ -1050,6 +1169,39 @@
         open(row);
       });
     }
+    /* 键盘：焦点在一行上时按回车或空格也能打开 */
+    if (board) {
+      board.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var link = e.target.closest ? e.target.closest("a.hit") : null;
+        if (!link) return;
+        var row = link.closest(".bar");
+        if (!row) return;
+        var t = topicById(row.getAttribute("data-topic-id"));
+        if (!t || !coverKey(t)) return;
+        e.preventDefault();
+        open(row);
+      });
+    }
+    /* 页面上的话题卡（个人中心）也走同一个弹窗：封面原地长成弹窗 */
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var card = e.target.closest ? e.target.closest("[data-topic-open]") : null;
+      if (!card) return;
+      var t = topicById(card.getAttribute("data-topic-open"));
+      if (!t || !coverKey(t)) return;
+      e.preventDefault();
+      open(card, card.getAttribute("data-topic-comment") || "");
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var card = e.target.closest ? e.target.closest("[data-topic-open]") : null;
+      if (!card || card !== document.activeElement) return;
+      var t = topicById(card.getAttribute("data-topic-open"));
+      if (!t || !coverKey(t)) return;
+      e.preventDefault();
+      open(card, card.getAttribute("data-topic-comment") || "");
+    });
     veil.addEventListener("click", close);
     document.addEventListener("keydown", function (e) {
       if (!topic) return;
@@ -1082,9 +1234,7 @@
       var kids = threads().kids[id] || [];
       [id].concat(kids.map(function (k) { return k.id; })).forEach(function (x) {
         deleteComment(x);
-        delete likes[x];
       });
-      write(K.clikes, likes);
       renderComments();
       if (board) paintHeat(board);
     }
@@ -1092,19 +1242,6 @@
     clist.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest("button") : null;
       if (!btn || !topic) return;
-
-      var likeId = btn.getAttribute("data-like");
-      if (likeId) {
-        var turnedOn = !likes[likeId];
-        if (turnedOn) likes[likeId] = 1; else delete likes[likeId];
-        write(K.clikes, likes);
-        renderComments();
-        if (turnedOn) {
-          var again = clist.querySelector('[data-like="' + likeId + '"]');
-          if (again) again.classList.add("is-pop");
-        }
-        return;
-      }
 
       var replyId = btn.getAttribute("data-reply");
       if (replyId) {
@@ -1165,7 +1302,122 @@
   }
 
   /* ---------- 个人中心 ---------- */
-  function initPersonal() { /* 三个入口是静态链接，不需要脚本 */ }
+  /* 资料、收藏、发表、通知都由页面脚本渲染，这里只补上弹窗标记，让话题卡与通知行能直接弹窗 */
+  function initPersonal() { ensureTopicModal(); }
+
+  /* 通知与我的评论：从已有的话题、评论里推导，不另存一份，改了昵称也自然跟着变 */
+  function wrapTitle(a) {
+    var s = a.cardTitle || a.title || "";
+    return /^[《「“]/.test(s) ? s : "《" + s + "》";
+  }
+  /* 一条评论挂在哪：话题 → 弹窗；文章 → 文章页 + 评论锚点 */
+  function commentPlace(pageId) {
+    var art = articleForCommentPage(pageId);
+    if (!art && pageId === "article") art = D.article || null;
+    if (art) {
+      var cover = art.cover || "";
+      if (!/^images\/[\w/-]+\.(?:jpe?g|webp|png)$/i.test(cover)) cover = "images/still-" + (art.sectionId || "plot") + ".jpg";
+      return {
+        kind: "article",
+        url: art.url || "pages/columns/article.html",
+        where: wrapTitle(art),
+        cover: cover,
+        coverKind: "article"
+      };
+    }
+    var t = topicById(pageId);
+    if (!t) return null;
+    var key = coverKey(t);
+    if (!key) return null;
+    return {
+      kind: "topic",
+      topicId: t.id,
+      where: "「" + t.title + "」",
+      cover: "images/discuss/cover-" + key + ".jpg",
+      coverKind: "topic"
+    };
+  }
+  function allCommentPages() {
+    var ids = allTopics().map(function (t) { return t.id; });
+    ids.push("article");
+    (D.articles || []).forEach(function (a) { ids.push("article:" + a.id); });
+    return ids;
+  }
+  function byTimeDesc(a, b) { return a.time < b.time ? 1 : a.time > b.time ? -1 : 0; }
+  function targetOf(place, commentId) {
+    return place.kind === "topic"
+      ? { kind: "topic", topicId: place.topicId, commentId: commentId }
+      : { kind: "article", url: place.url, commentId: commentId };
+  }
+
+  /* 通知三种：收藏了你的话题、评论了你的话题、回复了你的评论 */
+  function noticeList() {
+    var out = [];
+    (window.YZ.notices || []).forEach(function (n) {
+      var t = n && topicById(n.topic);
+      if (!t || !isMe(t.author)) return;
+      var key = coverKey(t);
+      if (!key) return;
+      out.push({
+        kind: "fav", actor: n.actor, act: "收藏了你的话题", time: n.time || "",
+        text: t.title, ctx: "",
+        target: { kind: "topic", topicId: t.id, commentId: "" },
+        cover: "images/discuss/cover-" + key + ".jpg", coverKind: "topic"
+      });
+    });
+    allTopics().forEach(function (t) {
+      if (!isMe(t.author)) return;
+      var key = coverKey(t);
+      if (!key) return;
+      commentsOf(t.id).forEach(function (c) {
+        if (isMe(c.user)) return;
+        out.push({
+          kind: "comment", actor: c.user, act: "评论了你的话题", time: c.time || "",
+          text: c.text, ctx: "「" + t.title + "」",
+          target: { kind: "topic", topicId: t.id, commentId: c.id },
+          cover: "images/discuss/cover-" + key + ".jpg", coverKind: "topic"
+        });
+      });
+    });
+    allCommentPages().forEach(function (pid) {
+      var place = commentPlace(pid);
+      if (!place) return;
+      commentsOf(pid).forEach(function (c) {
+        if (isMe(c.user)) return;
+        if (!(c.quote && isMe(c.quote.user))) return;
+        out.push({
+          kind: "reply", actor: c.user, act: "回复了你的评论", time: c.time || "",
+          text: c.text, ctx: "你：" + (c.quote.text || ""),
+          target: targetOf(place, c.id),
+          cover: place.cover, coverKind: place.coverKind
+        });
+      });
+    });
+    out.sort(byTimeDesc);
+    return out;
+  }
+
+  /* 我发表的评论：本地评论 + 挂在我名下的固定评论 */
+  function myCommentList() {
+    var out = [];
+    allCommentPages().forEach(function (pid) {
+      var place = commentPlace(pid);
+      if (!place) return;
+      commentsOf(pid).forEach(function (c) {
+        if (!isMe(c.user)) return;
+        var to = c.replyTo || (c.quote && c.quote.user) || "";
+        out.push({
+          id: c.id, actor: c.user, time: c.time || "", text: c.text,
+          act: to ? "回复了 " + dispName(to) : (place.kind === "article" ? "评论了文章" : "评论了话题"),
+          ctx: place.where,
+          target: targetOf(place, c.id),
+          cover: place.cover, coverKind: place.coverKind
+        });
+      });
+    });
+    out.sort(byTimeDesc);
+    return out;
+  }
 
   /* ---------- 我的发表 ---------- */
   function articleForCommentPage(pageId) {
@@ -1180,11 +1432,12 @@
     if (pageId === "article") return (D.article ? D.article.title : "文章标题待组员填写");
     return topicTitle(pageId);
   }
-  function pageUrl(pageId) {
+  function pageUrl(pageId, hash) {
     var article = articleForCommentPage(pageId);
-    if (article) return article.url;
-    if (pageId === "article") return "pages/columns/article.html";
-    return "pages/discuss/topic.html?id=" + encodeURIComponent(pageId);
+    if (article) return article.url + (hash || "");
+    if (pageId === "article") return "pages/columns/article.html" + (hash || "");
+    /* 话题没有独立页面，详情在话题榜的弹窗里 */
+    return "pages/discuss/board.html";
   }
 
   function mineItems() {
@@ -1195,7 +1448,7 @@
         quote: c.quote, pageId: c.pageId,
         cat: "评论",
         source: pageSource(c.pageId),
-        url: pageUrl(c.pageId) + "#" + c.id
+        url: pageUrl(c.pageId, "#" + c.id)
       });
     });
     read(K.topics, []).filter(function (t) { return !isDeletedTopic(t.id); }).forEach(function (t) {
@@ -1204,7 +1457,7 @@
         quote: null, pageId: t.id,
         cat: "话题",
         source: "影片：" + ((D.film && D.film.title) || "霸王别姬"),
-        url: pageUrl(t.id) + "#topicbox"
+        url: pageUrl(t.id)
       });
     });
     items.sort(function (a, b) { return a.time < b.time ? 1 : -1; });
@@ -1220,7 +1473,7 @@
     var detail = el("div", "detail");
     var cat = el("span", "cat");
     cat.appendChild(el("b", null, item.cat));
-    if (item.quote) cat.appendChild(document.createTextNode(" · 引用 @" + item.quote.user + "："));
+    if (item.quote) cat.appendChild(document.createTextNode(" · 引用 @" + dispName(item.quote.user) + "："));
     if (item.quote) cat.appendChild(document.createTextNode(cut(item.quote.text, 40)));
     cat.appendChild(document.createTextNode(" · " + item.source));
     detail.appendChild(cat);
@@ -1274,11 +1527,11 @@
     var rows = [];
     allTopics().forEach(function (t) {
       commentsOf(t.id).forEach(function (c) {
-        if (c.quote && mineIds[c.quote.id] && c.user !== NICK) {
+        if (c.quote && mineIds[c.quote.id] && !isMe(c.user)) {
           rows.push({
             kind: "comment", id: c.id, time: c.time, text: c.text,
             cat: "评论", source: t.title,
-            url: pageUrl(t.id) + "#" + c.id
+            url: pageUrl(t.id, "#" + c.id)
           });
         }
       });
@@ -1288,11 +1541,11 @@
     }));
     articlePageIds.forEach(function (pageId) {
       commentsOf(pageId).forEach(function (c) {
-        if (c.quote && mineIds[c.quote.id] && c.user !== NICK) {
+        if (c.quote && mineIds[c.quote.id] && !isMe(c.user)) {
           rows.push({
             kind: "comment", id: c.id, time: c.time, text: c.text,
             cat: "评论", source: pageSource(pageId),
-            url: pageUrl(pageId) + "#" + c.id
+            url: pageUrl(pageId, "#" + c.id)
           });
         }
       });
@@ -1370,64 +1623,6 @@
     document.addEventListener("click", function () { menu.style.display = "none"; });
 
     render();
-  }
-
-  /* ---------- 话题页 ---------- */
-  function initTopic() {
-    var id = "";
-    try { id = new URLSearchParams(location.search).get("id") || ""; } catch (e) { id = ""; }
-    var topic = topicById(id);
-    if (!topic) {
-      var main = document.querySelector(".topicmain");
-      if (main) main.innerHTML = '<p class="empty">没有找到这个话题。</p>';
-      return;
-    }
-
-    /* 顶栏返回键右侧显示话题标题 */
-    var pname = document.getElementById("pagename");
-    if (pname) pname.textContent = topic.title;
-    document.title = topic.title + " · 影脏影腑";
-
-    /* 居中的话题说明框：第一段稍大，其余是详细说明 */
-    var body = document.getElementById("body");
-    if (body) {
-      body.textContent = "";
-      (topic.body || []).forEach(function (p, i) {
-        body.appendChild(el("p", i === 0 ? "topiclead" : "", p));
-      });
-    }
-
-    /* 话题说明下方标注资料出处 */
-    var srcBox = document.getElementById("topicSources");
-    if (srcBox) {
-      srcBox.textContent = "";
-      if (topic.sources && topic.sources.length) {
-        srcBox.appendChild(document.createTextNode("资料：" + topic.sources.join(" / ")));
-      }
-    }
-
-    /* 话题收藏 */
-    var acts = document.getElementById("topicActs");
-    if (acts) {
-      acts.textContent = "";
-      var tfav = el("button", "linkbtn");
-      tfav.type = "button";
-      tfav.setAttribute("data-fav-key", "topic:" + topic.id);
-      tfav.setAttribute("data-fav-type", "topic");
-      tfav.setAttribute("data-fav-title", topic.title);
-      tfav.setAttribute("data-fav-source", "影片：" + (D.film && D.film.title ? D.film.title : "霸王别姬"));
-      tfav.setAttribute("data-fav-url", "pages/discuss/topic.html?id=" + encodeURIComponent(topic.id));
-      acts.appendChild(tfav);
-      paintFav();
-    }
-
-    /* 评论按“被引用次数”优先，再按时间 */
-    var box = document.getElementById("comments");
-    if (box) {
-      box.setAttribute("data-page", topic.id);
-      box.setAttribute("data-source", "话题：" + topic.title);
-      box.setAttribute("data-url", "pages/discuss/topic.html?id=" + encodeURIComponent(topic.id));
-    }
   }
 
   /* ---------- 文章页 ---------- */
@@ -1534,6 +1729,42 @@
     });
   }
 
+  /* 个人中心：点站内任何指向 personal.html 的链接时把当时那页记下来，个人中心的「返回」据此原路返回 */
+  function initPersonalEntry() {
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest ? event.target.closest("a[href]") : null;
+      if (!link) return;
+      var href = String(link.getAttribute("href") || "");
+      if (!/(^|\/)personal\.html(?:[?#]|$)/.test(href)) return;
+      storeSet("yz.pc-from", location.href);
+    }, true);
+  }
+
+  /* 页面脚本（个人中心）用到的入口：读写资料、渲染收藏、通知与发表 */
+  if (window.YZ) {
+    window.YZ.api = {
+      profile: function () { return PROFILE; },
+      saveProfile: saveProfile,
+      isMe: isMe,
+      dispName: dispName,
+      avChar: avChar,
+      avTone: avTone,
+      avNode: avNode,
+      tones: AV_TONES,
+      favList: favList,
+      isFav: isFav,
+      topics: allTopics,
+      topicById: topicById,
+      coverKey: coverKey,
+      commentsOf: commentsOf,
+      articles: function () { return D.articles || []; },
+      sections: function () { return D.sections || []; },
+      notices: noticeList,
+      myComments: myCommentList
+    };
+  }
+
   /* ---------- 启动 ---------- */
   function init() {
     seed();
@@ -1545,11 +1776,11 @@
     if (page === "replies") initReplies();
     if (page === "favorites") initFavorites();
     if (page === "board") initBoardPage();
-    if (page === "topic") initTopic();
     if (page === "article") initArticle();
 
     bindFavClicks();
     initColumnEntry();
+    initPersonalEntry();
     initSmartBack();
     initTopicModal();
     if (document.getElementById("comments")) initComments();

@@ -661,6 +661,7 @@ body.catalog .topbar .topnav a:hover{ color: var(--jin); }
    原来标题列是 1fr（1427 宽下约 700px），标题只占一半，标题和右侧元信息之间
    空着一大块；现在标题列收窄，摘要补到右边，标题和元信息之间只剩 26px 的列距。 */
 .bar .hit{
+  cursor: pointer;
   display: grid;
   grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
   align-items: center;

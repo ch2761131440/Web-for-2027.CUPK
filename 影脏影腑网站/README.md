@@ -108,9 +108,8 @@ v11 在 [javascript/data.js](javascript/data.js) 的 `window.YZ.articles` 中登
 │  │  ├─ my-posts.html
 │  │  ├─ replies.html
 │  │  └─ favorites.html
-│  ├─ discuss/               话题与评论
-│  │  ├─ topic.html
-│  │  └─ new-topic.html
+│  ├─ discuss/               话题榜
+│  │  └─ board.html
 │  └─ columns/               五个专栏 + 文章模板
 │     ├─ plot.html
 │     ├─ role.html
@@ -125,7 +124,7 @@ v11 在 [javascript/data.js](javascript/data.js) 的 `window.YZ.articles` 中登
 │  ├─ index.css
 │  ├─ catalog.css
 │  ├─ account/               personal / my-posts / replies / favorites
-│  ├─ discuss/               topic / new-topic
+│  ├─ discuss/               board / tmodal
 │  └─ columns/               plot / role / music / image / line / article
 ├─ javascript/
 │  ├─ data.js
@@ -147,8 +146,7 @@ v11 在 [javascript/data.js](javascript/data.js) 的 `window.YZ.articles` 中登
 | `pages/account/my-posts.html` | `css/account/my-posts.css` + `css/cards.css` |
 | `pages/account/replies.html` | `css/account/replies.css` + `css/cards.css` |
 | `pages/account/favorites.html` | `css/account/favorites.css` + `css/cards.css` |
-| `pages/discuss/topic.html` | `css/discuss/topic.css` + `css/comments.css` |
-| `pages/discuss/new-topic.html` | `css/discuss/new-topic.css` |
+| `pages/discuss/board.html` | `css/discuss/board.css` + `css/discuss/tmodal.css` |
 | `pages/columns/plot.html` | `css/columns/plot.css` |
 | `pages/columns/role.html` | `css/columns/role.css` |
 | `pages/columns/music.html` | `css/columns/music.css` |
