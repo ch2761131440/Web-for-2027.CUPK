@@ -1,5 +1,13 @@
 @charset "utf-8";
 /* 专栏和文章共用电影主页的漆面顶栏。两侧等宽，栏目名保持居中。 */
+/* 顶栏中部与目录页片名同一套马善政毛笔体（SIL OFL 1.1）。
+   这里只收五个专栏名的字：剧情 / 人物 / 配乐 / 画面 / 台词。 */
+@font-face{
+  font-family:"Ma Shan Zheng";
+  src:url("../../fonts/MaShanZheng/column-title.woff2") format("woff2");
+  font-weight:400;
+  font-display:swap;
+}
 .feature-site{--mast-height:64px}
 .feature-site .topbar{
   position:sticky;top:0;z-index:60;
@@ -11,8 +19,8 @@
 }
 .column-title{
   color:#fff;white-space:nowrap;justify-self:center;
-  font:700 clamp(18px,2.5vw,32px)/1.15 var(--song);
-  letter-spacing:.08em;padding-left:.08em
+  font:400 clamp(18px,2.5vw,32px)/1.15 "Ma Shan Zheng",var(--song);
+  letter-spacing:0
 }
 .column-title a{display:block}
 .feature-site .topbar :is(.mast-actions,.topnav){

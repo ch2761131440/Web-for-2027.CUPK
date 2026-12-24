@@ -14,20 +14,14 @@ button.site-music {
   box-shadow:0 0 0 2px #ffffffdb,0 0 0 150vmax rgba(5,7,12,.68);
 }
 #tour-light:has(+ #tour-note[hidden]) {display:none}
-#tour-start, #tour-note {
-  position:fixed; z-index:1000; box-sizing:border-box;
-  font:19px/1.5 "Kaiti SC",STKaiti,KaiTi,serif;
-  color:#20242b; background:#f2f4f6; letter-spacing:.025em;
-  box-shadow:0 10px 34px #060a1638;
-}
-#tour-start {
-  left:24px; bottom:24px; padding:6px 18px;
-  border:0; border-radius:24px; cursor:pointer; color:#731721;
-}
 #tour-note {
+  position:fixed; z-index:1000; box-sizing:border-box;
   width:max-content; max-width:calc(100vw - 24px);
   display:flex; align-items:center; gap:14px; border-radius:28px;
   text-align:left; padding:15px 23px; isolation:isolate;
+  font:19px/1.5 "Kaiti SC",STKaiti,KaiTi,serif;
+  color:#20242b; background:#f2f4f6; letter-spacing:.025em;
+  box-shadow:0 10px 34px #060a1638;
 }
 #tour-note::before {
   content:""; position:absolute; inset:0; border-radius:inherit;
@@ -44,7 +38,7 @@ button.site-music {
   cursor:pointer; color:#535a65; font:14px/1.6 "Songti SC",serif;
 }
 #tour-note button:first-of-type {color:#821f29; font-weight:700}
-#tour-note button:hover {text-decoration:underline}
+#tour-note button:hover {color:#20242b}
 #tour-note svg {
   position:absolute; left:var(--tip); bottom:100%; transform:translateX(-50%);
   filter:drop-shadow(0 1px 2px #34120f99); pointer-events:none;
@@ -59,16 +53,10 @@ button.site-music {
 #tour-note.welcome span::before {
   font:italic 46px/1.15 Georgia,serif; letter-spacing:-.04em; margin-bottom:15px;
 }
-#tour-note.welcome svg,#tour-note[hidden],#tour-start[hidden],#tour-note button[hidden] {display:none}
+#tour-note.welcome svg,#tour-note[hidden],#tour-note button[hidden] {display:none}
 #tour-note.welcome button:first-of-type {
   color:#fff8ed;background:#7e1c25;padding:8px 22px;border-radius:24px;
 }
-.tour-sample small {
-  color:#87212a; background:#f2e8d8; padding:3px 8px; margin-right:14px;
-  font:14px/1.6 "Kaiti SC",KaiTi,serif;
-}
-#tourRead {display:block; width:fit-content; margin:16px 0; font-size:22px}
-#tourFound {width:fit-content}
 @media(max-width:540px){
   #tour-note {font-size:16px; padding:12px 17px;gap:10px}
   #tour-note.welcome {padding:24px}
