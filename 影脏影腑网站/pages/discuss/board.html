@@ -11,7 +11,7 @@
        board.css 只管本页的榜单行、排序下拉与撰写按钮。 -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/columns/scene.css">
-  <link rel="stylesheet" href="css/discuss/board.css?v=3">
+  <link rel="stylesheet" href="css/discuss/board.css?v=8">
 <link rel="stylesheet" href="css/tour.css">
 </head>
 <body id="top" class="feature-site" data-page="board">
@@ -26,7 +26,13 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
       </button>
     </div>
-    <h1 class="column-title" id="columnTitle"><a href="catalog.html#boardSec" title="返回《霸王别姬》影片目录">话题榜 <em>Board</em></a></h1>
+    <!-- 中部与目录页同一个品牌位：先显示《霸王别姬》，滑过侧边大标题后换成「话题榜」 -->
+    <div class="board-brand">
+      <span class="board-brand__identity" id="boardBrand">
+        <span class="board-brand__title board-brand__title--film" aria-hidden="true">霸王别姬</span>
+        <span class="board-brand__title board-brand__title--board" aria-hidden="true">话题榜</span>
+      </span>
+    </div>
     <nav class="topnav" aria-label="全站导航">
       <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
       <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
@@ -53,22 +59,34 @@
   </dialog>
 
   <main class="boardmain">
-    <!-- 顶部装饰：胶片条与印相纸的暗调横条，与榜单同宽同圆角 -->
-    <figure class="board-top" aria-hidden="true">
-      <img src="images/discuss/board-top.jpg" alt="" decoding="async">
-    </figure>
+    <!-- 顶部：竖排大标题贴在照片左侧，高度与照片齐平 -->
+    <div class="board-topwrap">
+      <header class="board-head">
+        <h1 class="board-head__title" id="boardHeadTitle">话题榜</h1>
+      </header>
 
-    <!-- 排序下拉：按钮 + 列表，开关与选中态全部由 common.js 控制 -->
-    <div class="board-toolbar">
-      <div class="menu">
-        <button class="menu-btn" id="sortBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sortList">
-          <span id="sortLabel">热度</span><i aria-hidden="true"></i>
-        </button>
-        <ul class="menu-list" id="sortList" hidden>
-          <li><button type="button" data-sort="heat" class="is-on">热度</button></li>
-          <li><button type="button" data-sort="new">最新</button></li>
-          <li><button type="button" data-sort="old">最早</button></li>
-        </ul>
+      <!-- 顶部装饰：胶片条与印相纸的暗调横条 -->
+      <figure class="board-top" aria-hidden="true">
+        <img src="images/discuss/board-top.jpg" alt="" decoding="async">
+      </figure>
+    </div>
+
+    <!-- 照片下沿这一行：左侧横排 Board 收在竖排标题正下方，右侧是排序下拉 -->
+    <div class="board-meta">
+      <p class="board-head__en" aria-hidden="true">Board</p>
+
+      <!-- 排序下拉：按钮 + 列表，开关与选中态全部由 common.js 控制 -->
+      <div class="board-toolbar">
+        <div class="menu">
+          <button class="menu-btn" id="sortBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sortList">
+            <span id="sortLabel">热度</span><i aria-hidden="true"></i>
+          </button>
+          <ul class="menu-list" id="sortList" hidden>
+            <li><button type="button" data-sort="heat" class="is-on">热度</button></li>
+            <li><button type="button" data-sort="new">最新</button></li>
+            <li><button type="button" data-sort="old">最早</button></li>
+          </ul>
+        </div>
       </div>
     </div>
 
@@ -116,7 +134,7 @@
   </form>
 
   <script src="javascript/data.js"></script>
-  <script src="javascript/common.js"></script>
+  <script src="javascript/common.js?v=board-brand-1"></script>
   <script src="javascript/columns/masthead.js"></script>
 
 <script src="javascript/soundtrack.js"></script>
