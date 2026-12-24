@@ -2,42 +2,61 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 阅读页在 essays 目录内，向上三级回到网站根目录 -->
   <base href="../../../">
   <title>影片解读 |《霸王别姬》里的小“心思”，你真的看到了吗 · 画面专栏 · 影脏影腑</title>
+  <!-- 页面简介供搜索工具读取，正文导语放在标题下方 -->
   <meta name="description" content="菊仙说完一句话，镜头为什么先切给蝶衣？沿着人物站位、剪接和灯光，细看后台的三人戏。">
   <link rel="icon" href="images/logo.png">
+
+  <!-- 先加载基础样式，再由 scene.css 引入共用顶栏 -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/comments.css?v=4">
-  <link rel="stylesheet" href="css/columns/article.css?v=2">
-  <link rel="stylesheet" href="css/columns/scene.css?v=2">
-  <link rel="stylesheet" href="css/columns/reader.css?v=3">
-<link rel="stylesheet" href="css/tour.css?v=6">
+  <link rel="stylesheet" href="css/columns/scene.css">
+  <!-- reader.css 负责纸面和正文排版，评论框外观由 comments.css 控制 -->
+  <link rel="stylesheet" href="css/columns/reader.css">
+  <link rel="stylesheet" href="css/tour.css?v=6">
 </head>
+
+<!-- 公共脚本读取 body 的 data-page，据此执行文章页的初始化 -->
 <body class="feature-site reader" data-page="article">
+
+  <!-- 顶栏随页面滚动吸顶，左右两组按钮之间是专栏名 -->
   <header class="topbar">
     <div class="mast-actions">
+      <!-- 本篇是画面栏第 1 篇。链接末尾的 #slot-1 对应专栏页中原入口的 id -->
+      <!-- shelf.js 根据锚点将该卡片移到中间 -->
       <a class="back" href="pages/columns/image.html#slot-1" aria-label="返回画面专栏的对应帖子" title="返回画面专栏的对应帖子">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span>
       </a>
+      <!-- aria-controls 指向目录，aria-expanded 记录开关状态 -->
       <button type="button" id="openContents" class="contents-key" aria-label="打开目录" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
       </button>
     </div>
+
+    <!-- 栏名链接回电影目录，文章自己的主标题放在正文的 h1 中 -->
     <div class="column-title" id="columnTitle"><a href="catalog.html#columns" title="返回《霸王别姬》影片目录">画面</a></div>
+    <!-- 导航图标只作装饰，链接名称取自旁边的文字 -->
     <nav class="topnav" aria-label="全站导航">
       <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
       <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
     </nav>
+
+    <!-- reader.js 根据滚动距离横向缩放顶栏下的进度线 -->
     <span class="reading-progress" aria-hidden="true"></span>
   </header>
+
+  <!-- 原生 dialog 打开后聚焦“收起”按钮，也支持 Esc 关闭 -->
   <dialog id="contents" aria-label="目录导航">
     <button type="button" class="contents-key" aria-label="关闭目录" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>收起</span>
     </button>
+    <!-- 带 # 的地址会定位到目标页面内的指定区域 -->
     <nav aria-label="影片与专栏">
       <a href="catalog.html#hero">影片介绍</a>
       <a href="catalog.html#columns">五个专题</a>
+      <!-- aria-current 标出所属的画面专栏，右侧红线由 masthead.css 绘制 -->
       <div class="contents-list">
         <a href="pages/columns/plot.html">剧情</a>
         <a href="pages/columns/role.html">人物</a>
@@ -48,23 +67,45 @@
       <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
     </nav>
   </dialog>
+
+  <!-- 正文和讨论区平级，进度只计算到 article 末尾 -->
   <main class="sheet">
     <article>
+      <!-- 首图靠近页顶，fetchpriority 提示浏览器优先加载 -->
       <figure class="lead-art">
         <img fetchpriority="high" src="images/still-line.jpg" alt="《霸王别姬》里的小“心思” · 《霸王别姬》配图">
       </figure>
+
+      <!-- 标题和导语使用较宽的版面，下面的长段落另设行宽 -->
       <header class="headline">
+        <!-- 片名包在同一个 span 中，避免书名号和片名被分到两行 -->
         <h1>影片解读 |<span class="film-name">《霸王别姬》</span>里的小“心思”，你真的看到了吗</h1>
         <p class="standfirst">菊仙说完一句话，镜头为什么先切给蝶衣？沿着人物站位、剪接和灯光，细看后台的三人戏。</p>
+
+        <!-- 收藏标识 article:fmc-image-01 与下方评论区的 data-page 相同 -->
+        <!-- 标题用于个人中心显示，判断是否已收藏则依据标识 -->
         <div class="byline">
-          <button class="save-slot" type="button" data-fav-key="article:fmc-image-01" data-fav-type="article" data-fav-title="影片解读 |《霸王别姬》里的小“心思”，你真的看到了吗" data-fav-source="画面专栏" data-fav-url="pages/columns/essays/image-01.html">收藏</button>
+          <!-- data-fav-url 保存本篇地址，点击收藏记录时可以直接回到这里 -->
+          <button class="save-slot" type="button"
+              data-fav-key="article:fmc-image-01"
+              data-fav-type="article"
+              data-fav-title="影片解读 |《霸王别姬》里的小“心思”，你真的看到了吗"
+              data-fav-source="画面专栏"
+              data-fav-url="pages/columns/essays/image-01.html">收藏</button>
         </div>
       </header>
+
+      <!-- 正文最长一行约 36 个汉字，宽度由 reader.css 限制 -->
       <div class="measure">
         <p>关于这部入选美国《时代周刊》评出的“全球史上百部最佳影片”，获法国戛纳国际电影节最高奖项金棕榈大奖的《霸王别姬》，想说的、能说的实在太多。仅从影片的影像效果来看，这部影片处处都是“心思”，不仔细分析，真的看不到。</p>
         <p>今天我们通过CSC电影学院高向明老师在其《电影影像语言和影片解读》课程中，对《霸王别姬》这段3分钟片段的影像效果分析，来认识如何通过人物位置、镜头剪接、灯光处理这三种方式呈现出的影像效果来表达人物关系。</p>
+
+        <!-- 正文分节从 h2 开始，层级低于上方的文章标题 -->
         <h2>1、人物位置</h2>
         <p>人物之间的相互位置、相互距离，在影像语言表达中能代表一定的人物关系。</p>
+
+        <!-- 文中插图按需加载，接近可视区时再请求 -->
+        <!-- width 和 height 提供原图比例，图片下载前就能预留版面 -->
         <figure class="inset"><img loading="lazy" decoding="async" src="images/columns/essays/post-16-01.gif" width="400" height="212" alt="镜头中的二楼雅座与台下观众"></figure>
         <p>在这个镜头中，袁四爷坐在二楼雅座，但根据传统，袁四爷不应该坐在这个位置，京戏剧场的雅座是舞台前的那几个八仙桌，而且一般在有楼的京剧剧场，在楼上光看的人基本是有身份人家的女眷，袁四爷这样的人物不会在楼上与女眷们一起看戏。但为什么这样拍？</p>
         <p>画面中主要人物成了前景，后景由很多观众组成，在影像构成上，袁四爷这个人物在后景的上方非常突出。</p>
@@ -89,27 +130,48 @@
         <p>课程君观后感：说实话，课程君也是托着下巴看完高老师这节课，这短短3分钟的片段，通过影像所要传达的信息实在太多，远不止文中提到的这三点，在色调、群众演员安排、景别、景深等方面都有分析，高老师每解析一个点，课程君都会惭愧自己对电影认知的肤浅，所以强烈推荐大家学习高向明老师的《电影影像语言与影片解读》，学习一部经典的电影为什么能成为经典。</p>
       </div>
     </article>
+
+    <!-- 讨论区复用全站评论表单，新增评论不改变正文高度 -->
     <div class="discussion">
-      <section class="comments" id="comments" data-page="article:fmc-image-01" data-source="文章：影片解读 |《霸王别姬》里的小“心思”，你真的看到了吗" data-url="pages/columns/essays/image-01.html">
-    <div class="chead"><h2>评论</h2></div>
-    <form class="cform" id="cform">
-      <div class="quote-preview" id="quotePreview"></div>
-      <textarea id="cinput" aria-label="评论内容" placeholder="写下你的看法，或回复别人的评论"></textarea>
-      <div class="bar">
-        <span id="chint"></span>
-        <button class="btn" type="submit">发表</button>
-      </div>
-    </form>
-    <ul class="clist" id="clist"></ul>
-  </section>
+      <!-- 这里的 data-page 区分具体文章，公共脚本按它筛选评论 -->
+      <!-- data-source 记录来源标题，data-url 供个人中心跳转到原文 -->
+      <section class="comments" id="comments"
+          data-page="article:fmc-image-01"
+          data-source="文章：影片解读 |《霸王别姬》里的小“心思”，你真的看到了吗"
+          data-url="pages/columns/essays/image-01.html">
+        <!-- 评论条数由公共脚本统计，显示在标题旁边 -->
+        <div class="chead"><h2>评论</h2></div>
+
+        <!-- 提交时阻止表单跳转，保存后局部更新评论列表 -->
+        <form class="cform" id="cform">
+          <!-- 取消回复时收起预览，已经输入的文字仍然保留 -->
+          <div class="quote-preview" id="quotePreview"></div>
+          <!-- 提交前会去掉首尾空白，只有空格的内容不会写入 -->
+          <textarea id="cinput" aria-label="评论内容" placeholder="写下你的看法，或回复别人的评论"></textarea>
+          <div class="bar">
+            <span id="chint"></span>
+            <button class="btn" type="submit">发表</button>
+          </div>
+        </form>
+
+        <!-- 公共脚本按文章编号读取评论，把回复排在对应评论下方 -->
+        <ul class="clist" id="clist"></ul>
+      </section>
     </div>
   </main>
+
+  <!-- common.js 依赖文章清单，因此先加载 data.js -->
+  <!-- 文件路径用于匹配文章，后面的评论锚点不影响匹配结果 -->
   <script src="javascript/data.js?v=pc-2"></script>
-  <script src="javascript/columns/registry.js"></script>
   <script src="javascript/common.js?v=pc-4"></script>
+
+  <!-- 本页处理目录和阅读进度，发表评论、回复和收藏都交给公共脚本 -->
   <script src="javascript/columns/masthead.js"></script>
+  <!-- 滚动或调整窗口时重新计算进度，从其他页面返回时也会更新 -->
   <script src="javascript/columns/reader.js"></script>
-<script src="javascript/soundtrack.js"></script>
-<script src="javascript/tour.js?v=8"></script>
+
+  <!-- 背景音乐和网站引导由小组公共脚本处理 -->
+  <script src="javascript/soundtrack.js"></script>
+  <script src="javascript/tour.js?v=8"></script>
 </body>
 </html>

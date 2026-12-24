@@ -1,7 +1,6 @@
 @charset "utf-8";
-@import url("shelf.css");
-@import url("stage.css");
 
+/* 本地台词字体只用于首屏，缺少的字形由公共宋体补充 */
 @font-face {
   font-family: StageType;
   src: url("fonts/Dialogue.otf") format("opentype");
@@ -9,124 +8,171 @@
   font-display: swap;
 }
 
-/* 首屏接到五栏共用的精选帖子引导，下方仍可正常滚动。 */
+/* 竖排台词占满顶栏以下的可视区域，超出左右边界的部分隐藏 */
 .line-stage {
   position: relative;
   --height: max(330px, var(--window));
-  --type-height: var(--height);
   height: var(--height);
+  /* 抵消下方预留的高度，让标题装饰落到首屏下沿 */
   margin-bottom: calc(-1 * var(--gutter));
   overflow: hidden;
-  /* 上方保留纯黑，下沿接到文章区实际使用的底色。 */
-  background: linear-gradient(#000 72%, var(--black) 100%);
-  color: #f1e8d7;
+  /* 上方保持纯黑，最后一段渐变到文章区的底色 */
+  background: linear-gradient(#000 72%, var(--black) 100%); color: #f1e8d7;
   user-select: none;
   -webkit-user-select: none;
 }
-.line-stage button {
-  background: none; border: 0; padding: 0;
-  color: inherit; font: inherit; cursor: pointer;
-}
-.line-stage button:focus-visible { outline: 1px solid #e8c795; outline-offset: -2px }
 
-/* 竖排阅读。每组从右向左排两列，长短不同的台词都以同一条水平线居中。 */
+/* 清除按钮的默认边框和底色，只留下箭头文字 */
+.line-stage button {
+  background: none;
+  border: 0; padding: 0;
+  /* 符号本身较小，按钮保留 32px 的点击范围 */
+  width: 32px; height: 32px;
+  color: #baa999; font: 20px/1 var(--latin);
+  cursor: pointer;
+}
+
+/* 键盘定位到箭头时显示内侧轮廓 */
+.line-stage button:focus-visible { outline: 1px solid #e8c795; outline-offset: -2px; }
+
+/* 台词所在的轨道。第一组靠右，旧台词依次排在它左侧 */
 #rail {
-  position: absolute; inset: 0; pointer-events: none;
+  position: absolute; inset: 0;
+  /* 文字不响应鼠标，切换由底部按钮负责 */
+  pointer-events: none;
   --right: 12%;
   --max-size: 12.7vw;
+  /* 单组宽度同时受窗口宽度和高度限制 */
   --width: min(30%, calc(var(--height) * .39));
+  /* 每步距离等于当前组的宽度加一段留白 */
   --step: calc(var(--width) + 8%);
 }
+
+/* 默认隐藏所有组。脚本给需要显示的组写入 data-place */
 #rail .quote {
-  display: none; position: absolute; top: 47%; right: var(--right);
-  width: var(--width); align-items: center; justify-content: center;
-  flex-direction: row-reverse; white-space: nowrap;
+  display: none;
+  position: absolute;
+  /* 各组共用同一条水平中线，底部为圆点留出操作空间 */
+  top: 47%; right: var(--right);
+  width: var(--width);
+  align-items: center; justify-content: center;
+  /* 第一个 span 放在右边，第二个 span 放在左边 */
+  flex-direction: row-reverse;
+  white-space: nowrap;
   font: 700 1em/1.13 StageType, var(--song);
-  font-size: min(var(--max-size), calc(var(--type-height) * var(--size)));
-  transform: translateY(-50%); transform-origin: right center;
+  /* 字号以首屏高度为基准，另设宽度上限 */
+  font-size: min(var(--max-size), calc(var(--height) * var(--size)));
+  transform: translateY(-50%);
+  /* 以右侧中点缩小，文字不会向两旁同时移动 */
+  transform-origin: right center;
 }
-/* 每档字号占首屏高度的比例固定，窄屏再限制两列的总宽度。 */
-.quote.largest { --size: .165 }
-.quote.large   { --size: .130 }
-.quote.medium  { --size: .110 }
-.quote.small   { --size: .096 }
+
+/* 四档字号在 HTML 中按台词长短指定，较长的句子用较小的比例 */
+.quote.largest { --size: .165; }
+.quote.large { --size: .130; }
+.quote.medium { --size: .110; }
+.quote.small { --size: .096; }
+
+/* 只有前进时添加 slide。返回上一组直接切换位置 */
 #rail.slide .quote {
   transition: right .78s ease-in-out, transform .78s ease-in-out, opacity .78s;
 }
-#rail .phrase {
-  writing-mode: vertical-rl; text-orientation: upright;
-  letter-spacing: .055em; line-height: 1.15; transform: translateY(-.42em);
-}
-#rail .phrase + .phrase { transform: translateY(.42em) }
-#rail b { font-weight: 700 }
 
-/* 只写各个停靠位置的样式。换组时由 CSS 完成移动、缩小和淡出。 */
-#rail .quote[data-place] { display: flex }
-#rail [data-place="next"] { right: -32%; opacity: 0 }
+/* 每列从上向下书写，文字保持直立 */
+#rail .phrase {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: .055em;
+  line-height: 1.15;
+  transform: translateY(-.42em);
+}
+
+/* 两列各错开 0.42em，让上下端点略有高低差 */
+#rail .phrase + .phrase { transform: translateY(.42em); }
+#rail b { font-weight: 700; }
+
+/* 带有位置标记的组才参与显示，now 直接使用上面的默认位置 */
+#rail .quote[data-place] { display: flex; }
+
+/* 下一组提前放在右边界外，切换时从这里滑入 */
+#rail [data-place="next"] { right: -32%; opacity: 0; }
+
+/* 上一组左移一步，缩小到原来的 68% */
 #rail [data-place="last"] {
   right: calc(var(--right) + var(--step));
   transform: translateY(-50%) scale(.68); opacity: .53;
 }
+
+/* 后一档偏移量加上前一档的缩放比例，文字越小，间距也随之收紧 */
 #rail [data-place="older"] {
   right: calc(var(--right) + 1.68 * var(--step));
   transform: translateY(-50%) scale(.46); opacity: .28;
 }
+
 #rail [data-place="far"] {
   right: calc(var(--right) + 2.14 * var(--step));
   transform: translateY(-50%) scale(.31); opacity: .15;
 }
+
 #rail [data-place="faint"] {
   right: calc(var(--right) + 2.45 * var(--step));
   transform: translateY(-50%) scale(.21); opacity: .08;
 }
+
+/* 最远一组在退出前变为完全透明，随后由脚本清除位置标记 */
 #rail [data-place="exit"] {
   right: calc(var(--right) + 2.66 * var(--step));
   transform: translateY(-50%) scale(.14); opacity: 0;
 }
 
-/* 第一列先露出。第二列含红字一起淡入，不另设变色动画。 */
-#rail [data-place="now"] b { color: #c3372c }
-#rail [data-place="now"] .phrase:first-child { animation: line-lead .65s both }
-#rail [data-place="now"] .phrase + .phrase { animation: line-answer .8s 1.8s both }
-@keyframes line-lead { from { opacity: .45 } to { opacity: 1 } }
+/* 只为当前组的关键词着红色，旧台词恢复普通文字颜色 */
+#rail [data-place="now"] b { color: #c3372c; }
+
+/* 右列先出现。左列延迟 1.8 秒，红字随所在列一起淡入 */
+#rail [data-place="now"] .phrase:first-child { animation: line-lead .65s both; }
+
+/* both 使延迟期间也采用第一帧的透明度，防止文字提前出现 */
+#rail [data-place="now"] .phrase + .phrase { animation: line-answer .8s 1.8s both; }
+
+/* 第一列从半透明逐渐变清晰 */
+@keyframes line-lead {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+/* 第二列淡入的同时略向上移动，终点与静态排版一致 */
 @keyframes line-answer {
-  from { opacity: 0; transform: translateY(.58em) }
-  to   { opacity: 1; transform: translateY(.42em) }
+  from { opacity: 0; transform: translateY(.58em); }
+  to { opacity: 1; transform: translateY(.42em); }
 }
 
-/* 竖屏只需看到上一组。给当前台词留出更大的阅读空间。 */
-@media (max-width:734px) and (orientation:portrait) {
-  #rail { --right: 7%; --max-size: 24.5vw; --width: 58%; --step: 64% }
-  #rail [data-place="last"] { transform: translateY(-50%) scale(.49) }
-  #rail [data-place="next"] { right: -60% }
-}
-
-/* 圆点本身很小，给每个圆点预留可点击的空间。 */
-#dots {
-  position: absolute; left: 50%; bottom: max(6.9%, 44px);
+/* 控制区在台词下方水平居中，左右箭头与中间圆点排成一行 */
+.quote-switch {
+  position: absolute;
+  left: 50%;
+  bottom: max(6.9%, 44px);
   display: flex; align-items: center;
-  transform: translate(-50%,50%);
+  gap: 10px;
+  transform: translate(-50%, 50%);
 }
-#dots button { display: grid; place-items: center; height: 36px; flex-shrink: 0; width: clamp(14px,1.43vw,23px) }
-#dots button::before {
-  content: ""; display: block; width: 5px; height: 5px; border-radius: 50%;
-  background: #756b60; transition: transform .23s, background .24s;
+.quote-switch button:hover { color: #ff6355; }
+
+/* 圆点只指示当前组的位置，间距随窗口宽度适当调整 */
+#dots { display: flex; gap: clamp(9px, 1.08vw, 18px); }
+
+/* 相同宽高加上 50% 圆角就得到圆点 */
+#dots i {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: #756b60;
+  /* 颜色和缩放同时变化，圆点之间的间距保持不变 */
+  transition: transform .23s, background .24s;
 }
-#dots button[aria-current=true]::before { background: #cb3c30; transform: scale(1.7) }
-@media (max-width: 734px) and (orientation: portrait) {
-  .line-stage { --height: max(465px, var(--window)) }
-  #dots button { width: clamp(10px,4.2vw,19px) }
-  #dots button::before { width: 4px; height: 4px }
-}
-@media (max-height: 570px) and (orientation: landscape) {
-  .line-stage { --height: max(254px, var(--window)) }
-  #dots { bottom: 38px }
-  #dots button { height: 26px }
-}
-/* 矮横屏多给圆点留一点空间。 */
-@media (max-height: 420px) and (orientation: landscape) {
-  .line-stage { --type-height: calc(var(--height) * .86) }
-}
+
+/* 放大只影响绘制结果，切换时其他圆点的位置保持不变 */
+#dots .current { background: #cb3c30; transform: scale(1.7); }
+
+/* 减少动态效果时，台词与圆点直接更新，自动计时也会暂停 */
 @media (prefers-reduced-motion: reduce) {
-  #rail *, #dots button::before { animation: none !important; transition: none !important }
+  #rail *, #dots i { animation: none !important; transition: none !important; }
 }

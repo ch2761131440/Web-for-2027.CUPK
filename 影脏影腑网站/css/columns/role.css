@@ -1,178 +1,325 @@
 @charset "utf-8";
-@import url("shelf.css");
-@import url("stage.css");
 
-.role-scene { height: var(--stage) }
+/* 人物群像。舞台高度由 stage.css 统一计算 */
+.role-scene { height: var(--stage); }
+
+/* 先让整层都不响应鼠标，再单独开放头像和姓名的悬停区域 */
 .stage-set, .role-scene::after, .figure, .player, .role-notes {
-  position: absolute; inset: 0; pointer-events: none;
+  position: absolute; inset: 0;
+  pointer-events: none;
 }
+
+/* 背景中央偏亮，四周逐渐变暗，人物剪影放在它的上方 */
 .stage-set {
-  background:
-    radial-gradient(ellipse 51% 64% at 50% 42%, #62190f9c, #1d0605db 55%, #050404 92%),
+  background: radial-gradient(ellipse 51% 64% at 50% 42%, #62190f9c, #1d0605db 55%, #050404 92%),
     url("../../images/stage.jpg") center 42% / cover;
   transition: opacity .4s;
 }
+
+/* 底部使用独立的渐变层，将人物肩部过渡到文章区的底色 */
 .role-scene::after {
-  content: ""; z-index: 5; transition: transform .42s;
-  background: linear-gradient(transparent 59%, #0b070535 71%, #0d0b0ada 86%, var(--black) 97%);
+  content: "";
+  z-index: 5;
+  /* 只移动底部渐变，背景图和人物原来的位置保持不变 */
+  transition: transform .42s;
+  /* 前排双眼在舞台高度的 72% 左右，暗色主要压在肩部和姓名后面 */
+  background: linear-gradient(transparent 73%, #0b070514 79%, #0d0b0ad4 87%, var(--black) 94%);
 }
-.role-scene.is-active::after { transform: translateY(7%) }
+
+/* 选中后稍微下移渐变，让单人剧照多露出一部分 */
+.role-scene.is-active::after { transform: translateY(4%); }
+
+/* 根据舞台高度限制群像宽度，避免宽屏上人物过于分散 */
 .players {
-  position: relative; margin: auto;
+  position: relative;
+  margin: auto;
   width: min(100%, calc(var(--stage) * 1.81)); height: 100%;
 }
 
-/* 五个人的眼睛各自落在指定位置。程蝶衣在上，两侧稍低，小四、菊仙在前景。 */
+/* 每个人只需给出一组参数，后面的定位和切换规则可以复用 */
+/* --x、--y 指定双眼在舞台上的目标位置，--eyes 把照片内的眼睛移到该点 */
 .yuan {
-  --x: 25.9%; --y: 41.6%; --width: 61%; --eyes: -42% -28%;
-  --layer: 2; --name: 18%; --hit: 15%; --light: 1.08;
+  --x: 25.9%; --y: 41.6%;
+  --width: 61%; --eyes: -42% -28%;
+  /* 图层决定遮挡顺序，亮度用于平衡不同来源的剧照 */
+  --layer: 2; --light: 1.08;
+  /* --name 是下方姓名的横坐标，--hit 控制头像可响应的宽度 */
+  --name: 18%; --hit: 15%;
+  /* 完整剧照的椭圆蒙版由中心和两个方向的半径确定 */
   --center: 42% 46%; --radius: 31% 46%;
 }
+
+/* 小四在前景，头像位置偏下，热区较窄以免和旁边的菊仙重叠 */
 .si {
-  --x: 36.7%; --y: 72.1%; --width: 57%; --eyes: -42.5% -61%;
-  --layer: 3; --name: 34%; --hit: 12%; --light: 1.14;
+  --x: 36.7%; --y: 72.1%;
+  --width: 57%; --eyes: -42.5% -61%;
+  --layer: 3; --light: 1.14;
+  --name: 34%; --hit: 12%;
   --center: 43% 50%; --radius: 42% 50%;
 }
+
+/* 程蝶衣在中央偏上，层级靠后，给前景的两个人物留出空间 */
 .yu {
-  --x: 51%; --y: 30.3%; --width: 70%; --eyes: -58.6% -47%;
-  --layer: 1; --name: 50%; --hit: 23%; --light: 1.14;
-  --center: 58% 50%; --radius: 36% 50%;
+  --x: 51%; --y: 30.3%;
+  /* 以金扇剧照的双眼中点对齐舞台，换图时只需重新测量照片内的位置 */
+  --width: 103%; --eyes: -52.4% -36.8%;
+  --layer: 1; --light: .95;
+  --name: 50%; --hit: 23%;
+  --center: 52% 49%; --radius: 32% 49%;
 }
+
+/* 菊仙的图层最高，肩部可以自然覆盖后排人物 */
 .ju {
-  --x: 56.6%; --y: 73%; --width: 52%; --eyes: -42.5% -37%;
-  --layer: 4; --name: 66%; --hit: 14%; --light: 1.14;
+  --x: 56.6%; --y: 73%;
+  --width: 52%; --eyes: -42.5% -37%;
+  --layer: 4; --light: 1.14;
+  --name: 66%; --hit: 14%;
   --center: 42% 47%; --radius: 32% 47%;
 }
+
+/* 段小楼靠右，照片中的脸偏左，因此横向偏移量较小 */
 .king {
-  --x: 77.1%; --y: 47.7%; --width: 69%; --eyes: -30% -25%;
-  --layer: 2; --name: 82%; --hit: 17%; --light: .98;
+  --x: 77.1%; --y: 47.7%;
+  --width: 69%; --eyes: -30% -25%;
+  --layer: 2; --light: .98;
+  --name: 82%; --hit: 17%;
   --center: 26% 47%; --radius: 26% 47%;
 }
 
-/* 透明头像和完整剧照的画布相同，同一容器内切换不会移动脸部。 */
+/* 外层同时定位完整照片和剪影，切换图片时脸部不会错位 */
 .still {
-  position: absolute; z-index: var(--layer);
-  left: var(--x); top: var(--y); width: var(--width);
+  position: absolute;
+  z-index: var(--layer);
+  /* left 和 top 按群像容器计算百分比 */
+  left: var(--x); top: var(--y);
+  width: var(--width);
+  /* translate 按照片自身的尺寸计算偏移 */
   translate: var(--eyes);
 }
+
+/* 宽度由人物参数决定，高度沿用图片原始比例 */
 .still img {
-  width: 100%; height: auto; user-select: none;
+  width: 100%; height: auto;
+  user-select: none;
   transition: opacity .42s, filter .42s;
 }
+
+/* 群像略微降饱和度。蒙版由黑色变到透明，使肩部逐渐消失 */
 .silhouette {
   filter: grayscale(.79) sepia(.21) brightness(var(--light));
   mask-image: linear-gradient(black 68%, transparent 100%);
 }
+
+/* 程蝶衣保留更多原色，额外淡化发顶上方的边缘 */
 .yu .silhouette {
   filter: saturate(.82) brightness(var(--light));
   mask-image: linear-gradient(transparent, black 15%, black 80%, transparent);
 }
-.yuan .silhouette { mask-image: linear-gradient(black 49%, transparent 92%) }
-.si .silhouette { mask-image: linear-gradient(black 84%, transparent 100%) }
-.king .silhouette { mask-image: linear-gradient(black 55%, transparent 96%) }
-/* 群像保留原来的肩部渐隐，单人背景不使用这组边缘。 */
-.cutout { position: relative; mask-image: linear-gradient(90deg, transparent, black 23%, black 80%, transparent) }
-.king .cutout { mask-image: linear-gradient(90deg, transparent, black 17%, black 35%, transparent 64%) }
-.yuan .cutout { mask-image: linear-gradient(90deg, transparent 14%, black 29%, black 70%, transparent) }
-.si .cutout { mask-image: linear-gradient(90deg, transparent 11%, black 24%, black 67%, transparent 82%) }
 
-/* 悬停时用清晰的透明人像盖住虚化的背景，背景围绕人物向外渐隐。 */
-.full-shot {
-  position: absolute; inset: 0; opacity: 0;
-  filter: blur(6px);
-  mask-image: radial-gradient(ellipse var(--radius) at var(--center),
-    black 23%, #0008 51%, #0002 78%, transparent 100%);
+/* 椭圆保住脸颊和下巴，竖向渐变只收起两侧挂饰、戏服和金扇 */
+.yu .still {
+  mask-image: radial-gradient(ellipse 10% 26% at 51.5% 39%, black 92%, transparent),
+    linear-gradient(black 80%, transparent);
+  mask-size: 100% 100%, 100% 66%;
+  mask-repeat: no-repeat;
+  transition: mask-size .42s;
 }
-.is-active .stage-set, .is-active .figure:not(.selected) .silhouette { opacity: 0 }
-.selected .full-shot { opacity: 1 }
-.selected .silhouette { filter: none }
-/* 戏服的下沿随肩线收拢，给下方姓名留出暗部。 */
+
+/* 悬停只展开第二层蒙版。实色部分覆盖整张剧照，面部始终清晰 */
+.yu.selected .still { mask-size: 100% 100%, 100% 125%; }
+
+/* 下面三张剪影的肩线高度不同，因此分别设置开始渐隐的位置 */
+.yuan .silhouette { mask-image: linear-gradient(black 49%, transparent 92%); }
+.si .silhouette { mask-image: linear-gradient(black 84%, transparent 100%); }
+.king .silhouette { mask-image: linear-gradient(black 55%, transparent 96%); }
+
+/* 外层 cutout 控制左右边缘，内层 silhouette 处理上下边缘 */
+.cutout {
+  position: relative;
+  mask-image: linear-gradient(90deg, transparent, black 23%, black 80%, transparent);
+}
+
+/* 根据人物轮廓移动遮罩边界，消除原图两侧的直线 */
+.king .cutout {
+  mask-image: linear-gradient(90deg, transparent, black 17%, black 35%, transparent 64%);
+}
+.yuan .cutout {
+  mask-image: linear-gradient(90deg, transparent 14%, black 29%, black 70%, transparent);
+}
+.si .cutout {
+  mask-image: linear-gradient(90deg, transparent 11%, black 24%, black 67%, transparent 82%);
+}
+
+/* 单人剧照与剪影都保留原图清晰度，只在剧照的外围渐隐 */
+.full-shot {
+  position: absolute; inset: 0;
+  opacity: 0;
+  /* 椭圆蒙版围绕各自的脸部向外渐隐，半径取自人物参数 */
+  mask-image: radial-gradient(ellipse var(--radius) at var(--center), black 23%, #0008 51%, #0002 78%, transparent 100%);
+}
+
+/* 选择一个人后隐藏舞台和其他剪影，只显示当前人物的两层图片 */
+.is-active .stage-set, .is-active .figure:not(.selected) .silhouette { opacity: 0; }
+.selected .full-shot { opacity: 1; }
+.selected .silhouette { filter: none; }
+
+/* 程蝶衣和菊仙的戏服面积较大，选中时用椭圆收窄肩部边缘 */
 .yu.selected .cutout {
-  mask-image: radial-gradient(ellipse 42% 61% at 56% 39%, black 52%, #000b 69%, transparent 100%);
+  mask-image: radial-gradient(ellipse 34% 65% at 52% 42%, black 52%, #000b 69%, transparent 100%);
 }
 .ju.selected .cutout {
   mask-image: radial-gradient(ellipse 25% 51% at 42% 32%, black 55%, #0009 72%, transparent 100%);
 }
 
-/* 小四的群像补过发顶。单人镜头直接露出清晰的托盆原照。 */
-.si.selected .silhouette { opacity: 0 }
+/* 小四的群像剪影补过发顶。选中后直接显示清晰原照，避免和水盆重叠 */
+.si.selected .silhouette { opacity: 0; }
 .si .full-shot {
-  filter: none;
-  mask-image: radial-gradient(ellipse var(--radius) at var(--center),
-    black 40%, #000e 60%, #0004 83%, transparent 100%);
+  mask-image: radial-gradient(ellipse var(--radius) at var(--center), black 40%, #000e 60%, #0004 83%, transparent 100%);
 }
 
-/* 只让头像和姓名接收鼠标，透明的画布不遮挡邻近人物。 */
+/* 透明按钮覆盖舞台，但实际能触发鼠标事件的只有两个子元素 */
 .player {
-  width: 100%; height: 100%; padding: 0; border: none; background: none;
-  z-index: calc(7 + var(--layer)); color: inherit; font-family: inherit;
+  width: 100%; height: 100%;
+  padding: 0;
+  border: none; background: none;
+  /* 保持按钮高于渐变和照片，交叠处沿用人物的前后顺序 */
+  z-index: calc(7 + var(--layer));
+  color: inherit;
+  font-family: inherit;
 }
+
+/* 头像与姓名恢复鼠标响应，共用 role.js 中的同一组事件 */
 .player > span {
-  position: absolute; pointer-events: auto; cursor: pointer;
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
 }
+
+/* 椭圆热区以眼睛位置为中心，宽度由对应人物的 --hit 决定 */
 .hotspot {
-  left: var(--x); top: var(--y); width: var(--hit); aspect-ratio: .76;
-  transform: translate(-50%, -50%); border-radius: 50%;
+  left: var(--x); top: var(--y);
+  width: var(--hit);
+  /* 高度由宽度和比例推算，响应范围接近脸部轮廓 */
+  aspect-ratio: .76;
+  /* 左上角移回半个宽高，使热区中心对准定位点 */
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
 }
-.king .hotspot { left: calc(var(--x) - 4%) }
+
+/* 段小楼向左侧身，响应区域也向左调整 */
+.king .hotspot { left: calc(var(--x) - 4%); }
+
+/* 姓名单独在下方排成一行，左右位置与照片分开设置 */
 .role-name {
-  bottom: 4%; left: var(--name); transform: translateX(-50%);
-  min-height: 44px; line-height: 2.6; font-size: clamp(17px,1.48vw,29px);
-  letter-spacing: .15em; padding-left: .15em; white-space: nowrap;
-  color: #d7cbbd; transition: color .24s;
+  bottom: 4%;
+  left: var(--name);
+  transform: translateX(-50%);
+  /* 入口高度大于文字本身，便于鼠标悬停 */
+  min-height: 44px;
+  line-height: 2.6;
+  font-size: clamp(17px, 1.48vw, 29px);
+  letter-spacing: .15em;
+  padding-left: .15em;
+  white-space: nowrap;
+  color: #d7cbbd;
+  transition: color .24s;
 }
-.yu .role-name { font-weight: 700; font-size: clamp(19px,1.68vw,31px); color: #fff4e2 }
+
+/* 居中人物的名字稍大，和上方群像的视觉中心一致 */
+.yu .role-name {
+  font-weight: 700;
+  font-size: clamp(19px, 1.68vw, 31px);
+  color: #fff4e2;
+}
+
+/* 姓名下方的短线初始压缩到零宽，选中后从中间向两侧展开 */
 .role-name::after {
-  content: ""; position: absolute; bottom: 0; left: 50%;
-  width: 1.5em; height: 1px; background: #e04034;
-  transform: translateX(-50%) scaleX(0); transition: transform .32s var(--motion);
+  content: "";
+  position: absolute;
+  bottom: 0;
+  /* 水平居中由 left 和 translateX 配合完成 */
+  left: 50%;
+  width: 1.5em; height: 1px;
+  background: #e04034;
+  /* 横线在姓名正下方缩放，初始长度为零 */
+  transform: translateX(-50%) scaleX(0);
+  transition: transform .32s var(--motion);
 }
-.is-active .role-name { color: #a89e95 }
-.selected .role-name { color: #fff7ed }
-.selected .role-name::after { transform: translateX(-50%) }
-.feature-site .player:focus-visible { outline: none }
-.player:focus-visible .role-name { outline: 1px solid currentColor; outline-offset: 3px }
 
-/* 单人画面的留白处只显示角色名及演员。 */
-.role-notes { z-index: 6; margin: auto; max-width: calc(var(--stage) * 1.81) }
+/* 先降低整排姓名的亮度，再单独高亮当前项 */
+.is-active .role-name { color: #a89e95; }
+.selected .role-name { color: #fff7ed; }
+.selected .role-name::after { transform: translateX(-50%); }
+
+/* 焦点框画在姓名周围，避免整块透明按钮出现边框 */
+.feature-site .player:focus-visible { outline: none; }
+.player:focus-visible .role-name { outline: 1px solid currentColor; outline-offset: 3px; }
+
+/* 演员信息的最大宽度与群像一致，超宽窗口中两者仍然对齐 */
+.role-notes {
+  z-index: 6;
+  margin: auto;
+  max-width: calc(var(--stage) * 1.81);
+}
+
+/* 演员信息以容器高度为参照，整体在留白处居中 */
 .bio {
-  position: absolute; top: 49%; left: 12%;
-  transform: translateY(-50%); text-shadow: 0 2px 12px #000b;
-  visibility: hidden; opacity: 0; transition: opacity .17s, visibility 0s .17s;
+  position: absolute; top: 49%;
+  left: 12%;
+  transform: translateY(-50%);
+  /* 浅色剧照上用暗色阴影区分文字轮廓 */
+  text-shadow: 0 2px 12px #000b;
+  /* 淡出完成后再隐藏，切换时能看完透明度过渡 */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .17s, visibility 0s .17s;
 }
-#bio-yuan, #bio-yu { left: 75% }
-#bio-ju { left: 22%; top: 59% }
-#bio-si { left: 68%; top: 59% }
-#bio-king { left: 21% }
-.bio[aria-hidden=false] { visibility: visible; opacity: 1; transition: opacity .4s .1s }
-.bio h2 { font-size: clamp(41px, min(5vw, calc(var(--stage) * .1)), 96px); letter-spacing: .1em; line-height: 1.2 }
-.actor {
-  display: flex; align-items: center; gap: 1em; letter-spacing: .17em;
-  font-size: clamp(17px, 1.52vw, 28px); margin-top: 1em; color: #f3d8b3;
-}
-.actor::before { content: ""; width: 2em; height: 2px; background: #df392c }
 
-@media (max-aspect-ratio: 7/5) {
-  .players { width: 124%; left: -12% }
-  .role-name, .yu .role-name { font-size: clamp(15px, 2.4vw, 22px); letter-spacing: .06em; padding-left: .06em }
-  .bio { left: 5% }
-  #bio-si, #bio-yuan, #bio-yu { left: 77% }
+/* 不同角色的介绍分别放在画面空白处，避开人物面部 */
+#bio-yuan, #bio-yu { left: 75%; }
+#bio-ju { left: 22%; top: 59%; }
+#bio-si { left: 68%; top: 59%; }
+#bio-king { left: 21%; }
+
+/* 脚本对当前信息块设定 aria-hidden 后，延迟 0.1 秒再淡入 */
+.bio[aria-hidden=false] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .4s .1s;
 }
-@media (max-aspect-ratio: 4/5), (max-width: 680px) {
-  .players { width: 130%; left: -15% }
-  .yu { --width: 94%; --y: 29%; --hit: 30% }
-  .yuan { --width: 73%; --y: 42%; --x: 25%; --hit: 18% }
-  .king { --width: 79%; --y: 46%; --x: 79%; --hit: 19% }
-  .si { --width: 76%; --y: 63%; --x: 37%; --hit: 16% }
-  .ju { --width: 65%; --y: 63.5%; --x: 58%; --hit: 17% }
-  .role-name { bottom: 4%; min-width: 50px }
-  .yuan .role-name { left: 20% }
-  .king .role-name { left: 80% }
-  .bio, #bio-king, #bio-si, #bio-ju, #bio-yuan, #bio-yu {
-    left: 50%; top: 78%; width: max-content; transform: translate(-50%,-50%);
-    display: flex; align-items: center; gap: 1em;
+
+/* 角色名字号同时受窗口宽度和舞台高度限制 */
+.bio h2 {
+  font-size: clamp(41px, min(5vw, calc(var(--stage) * .1)), 96px);
+  letter-spacing: .1em;
+  line-height: 1.2;
+}
+
+/* 演员名左侧的小横线用伪元素绘制，随文字一起垂直居中 */
+.actor {
+  display: flex; align-items: center;
+  gap: 1em;
+  letter-spacing: .17em;
+  font-size: clamp(17px, 1.52vw, 28px);
+  margin-top: 1em;
+  color: #f3d8b3;
+}
+
+.actor::before {
+  content: "";
+  width: 2em; height: 2px;
+  background: #df392c;
+}
+
+/* 接近方形的电脑窗口中，群像向左右等量延伸，姓名与介绍同步调整 */
+@media (max-aspect-ratio: 7/5) {
+  /* 放大后两侧各超出 12%，将左边界反向偏移同样的距离 */
+  .players { width: 124%; left: -12%; }
+  .role-name, .yu .role-name {
+    font-size: clamp(15px, 2.4vw, 22px);
+    letter-spacing: .06em;
+    padding-left: .06em;
   }
-  #bio-ju, #bio-si { top: 19% }
-  .bio h2 { font-size: 30px }
-  .actor { margin: 0; font-size: 16px; gap: .7em }
+  .bio { left: 5%; }
+  #bio-si, #bio-yuan, #bio-yu { left: 77%; }
 }

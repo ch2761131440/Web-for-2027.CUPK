@@ -1,99 +1,121 @@
 @charset "utf-8";
-@import url("shelf.css");
-@import url("stage.css");
 
-/* 画面一：两条胶片共用一格底片。1200 宽的格子里开 1182 宽的窗，左右各留 9。 */
-body[data-section="image"] { --photo-focus: 50% 45% }
+/* 画面首屏采用两条胶片。外层限制可视范围，内部用蒙版控制剧照露出的部分 */
 .face-pair {
   position: relative;
-  height: var(--window);
-  min-height: 280px;
+  height: var(--window); min-height: 280px;
+  /* 抵消文章区预留的间距，让半圆与胶片下沿衔接 */
   margin-bottom: calc(-1 * var(--gutter));
   overflow: hidden;
   background: #0e0c0b;
   user-select: none;
   pointer-events: none;
-  /* 普通横屏优先跟随宽度，过窄或过宽时根据高度限制画格大小。 */
+  /* 高度取首屏可用空间，至少保留 280px */
   --height: max(280px, var(--window));
+  /* 一格胶片的宽度随窗口变化，上下限按高度计算 */
   --frame: clamp(calc(var(--height) * .84), 58.6vw, calc(var(--height) * 1.26));
   --tilt: -15deg;
+  /* image.js 写入 0 到 1 的滚动进度，初始值对应页面顶部 */
   --scroll-film: 0;
+  /* 胶片最多移动 1.23 格。照片本身只轻移 1.45%，避免主体移出画面 */
   --travel: calc(var(--frame) * 1.23 * var(--scroll-film));
   --drift: calc(1.45% * var(--scroll-film));
 }
 
-/* 用固定的底片图案平铺，上下各一排齿孔。图案随 CSS 一起读入，可离线使用。 */
+/* 胶片层放大为容器的两倍，再以中心点旋转，四角也能覆盖到 */
 .film-band {
   position: absolute;
-  width: 200%; height: 200%; left: -50%; top: -50%;
+  width: 200%; height: 200%;
+  left: -50%; top: -50%;
   transform: rotate(var(--tilt));
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 494'%3E%3Cdefs%3E%3Cpattern id='holes' width='60' height='494' patternUnits='userSpaceOnUse'%3E%3Crect x='14' y='10' width='32' height='22' rx='4'/%3E%3Crect x='14' y='462' width='32' height='22' rx='4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1200' height='494' fill='url(%23holes)'/%3E%3Crect x='9' y='54' width='1182' height='386' rx='8'/%3E%3C/svg%3E");
+  /* SVG 宽 1200，画窗宽 1182，左右各留 9 个单位作为接缝 */
+  mask-image:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 494'%3E%3Cdefs%3E%3Cpattern id='holes' width='60' height='494' patternUnits='userSpaceOnUse'%3E%3Crect x='14' y='10' width='32' height='22' rx='4'/%3E%3Crect x='14' y='462' width='32' height='22' rx='4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1200' height='494' fill='url(%23holes)'/%3E%3Crect x='9' y='54' width='1182' height='386' rx='8'/%3E%3C/svg%3E");
+  /* 上下两排齿孔和中间画窗沿水平方向连续平铺 */
   mask-repeat: repeat-x;
+  /* 修改一格的宽度时，齿孔与图案会按比例一起缩放 */
   mask-size: var(--frame) auto;
 }
-/* 画面二：上下胶片分别加、减同一段位移，所以滚动方向相反。 */
+
+/* 上条胶片的初始位置偏左，页面下滚时加上位移 */
 .film-band.king {
   --start: -18.5vw;
+  /* 第一个值控制水平位移，第二个值控制它与中线的距离 */
   mask-position: calc(50% + var(--start) + var(--travel)) calc(50% - var(--frame) * .246);
 }
+
+/* 下条胶片减去同一段位移，两条胶片因此反向移动 */
 .film-band.yu {
   --start: 12vw;
   mask-position: calc(50% + var(--start) - var(--travel)) calc(50% + var(--frame) * .246);
 }
 
-/* 外层倾斜，内层反向旋转同一个角度，演员仍然直立。 */
+/* 内层向相反方向转回相同角度，画框倾斜而照片仍然直立 */
 .face-pair .picture {
-  position: absolute; inset: 25%;
+  position: absolute;
+  /* 外层放大过两倍，四边各收回 25% 后恢复首屏尺寸 */
+  inset: 25%;
   transform: rotate(calc(-1 * var(--tilt)));
 }
-.face-pair img {
-  position: absolute; display: block; max-width: none; object-fit: cover;
-}
-/* 换剧照时，在这里分别调整两张照片的大小、位置和取景中心。 */
-.king img {
-  width: 119%; height: 152%; left: 28%; top: calc(50% - var(--frame) * .172);
-  object-position: 31.4% 24%;
-  transform: translate(-31.4%,-24%) translate(var(--drift),var(--drift));
-}
-.yu img {
-  width: 155%; height: 157%; left: 65%; top: calc(50% + var(--frame) * .161);
-  object-position: 58.6% 42%;
-  transform: translate(-58.6%,-42%) translate(calc(-1 * var(--drift)),calc(-1 * var(--drift)));
-}
-/* 让剧照中远离主体的另一张脸隐入暗部。 */
-.face-pair .picture::after { content:""; position:absolute; inset:0 }
-.king .picture::after { background:linear-gradient(to right,transparent 37%,#26140f73 53%,#211412f7 71%,#1a1210 100%) }
-.yu .picture::after { background:linear-gradient(to right,#171819 0%,#212222 24%,#292827ed 34%,#34312e66 45%,transparent 57%) }
 
-/* 用几档倾角适应不同长宽比，不用在滚动中计算坐标和角度。 */
+/* 允许照片超出容器宽度，最终可见区域由胶片蒙版决定 */
+.face-pair img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* 霸王的面部偏左，取景中心和移动基准使用同一组百分比 */
+.king img {
+  width: 119%; height: 152%;
+  left: 28%; top: calc(50% - var(--frame) * .172);
+  object-position: 31.4% 24%;
+  /* 先确定人像相对画框的位置，再叠加轻微的滚动偏移 */
+  transform: translate(-31.4%, -24%) translate(var(--drift), var(--drift));
+}
+
+/* 虞姬与另一幅照片共用进度，漂移方向相反 */
+.yu img {
+  width: 155%; height: 157%;
+  left: 65%; top: calc(50% + var(--frame) * .161);
+  object-position: 58.6% 42%;
+  transform: translate(-58.6%, -42%) translate(calc(-1 * var(--drift)), calc(-1 * var(--drift)));
+}
+
+/* 每张照片上方叠一层横向渐变，压暗远离主体的另一张脸 */
+.face-pair .picture::after {
+  content: "";
+  position: absolute; inset: 0;
+}
+
+/* 两个渐变的暗部方向相反，保留各自的面部亮度 */
+.king .picture::after {
+  background: linear-gradient(to right, transparent 37%, #26140f73 53%, #211412f7 71%, #1a1210 100%);
+}
+.yu .picture::after {
+  background: linear-gradient(to right, #171819 0%, #212222 24%, #292827ed 34%, #34312e66 45%, transparent 57%);
+}
+
+/* 文章区单独调整缩略图取景，避免裁掉画面上方的细节 */
+.shelf { --photo-focus: 50% 45%; }
+
+/* 以下比例是窗口宽度除以高度。窗口越宽，胶片倾角越小 */
 @media (min-aspect-ratio: 17/10) {
-  .face-pair { --tilt: -12deg }
-  .king img { height: 144%; top: calc(50% - var(--frame) * .185) }
-  .yu img { top: calc(50% + var(--frame) * .17) }
+  .face-pair { --tilt: -12deg; }
+  .king img { height: 144%; top: calc(50% - var(--frame) * .185); }
+  .yu img { top: calc(50% + var(--frame) * .17); }
 }
+
+/* 超宽显示器上调整两张照片的纵向位置，保持面部落在画窗内 */
 @media (min-aspect-ratio: 23/10) {
-  .face-pair { --tilt: -10deg }
-  .king img { top: 26% }
-  .yu img { top: 72% }
+  .face-pair { --tilt: -10deg; }
+  .king img { top: 26%; }
+  .yu img { top: 72%; }
 }
+
+/* 接近 5 比 4 的显示器需要更大的倾角，避免两幅剧照挤在中央 */
 @media (max-aspect-ratio: 5/4) {
-  .face-pair { --tilt: -19deg }
-  .king img { height: 159%; top: 35% }
-  .yu img { top: 62% }
-}
-@media (max-aspect-ratio: 1/1) {
-  .face-pair { --tilt: -24deg }
-  .film-band.king { --start: -11vw }
-  .film-band.yu { --start: 11vw }
-  .king img { left: 26% }
-  .yu img { height: 128%; left: 72% }
-  .king .picture::after { background:linear-gradient(to right,transparent 53%,#211412ed 100%) }
-  .yu .picture::after { background:linear-gradient(to right,#1b1b1c 0%,transparent 55%) }
-}
-@media (max-aspect-ratio: 2/3) {
-  .face-pair { --tilt: -28deg }
-  .film-band.king { --start: -4vw }
-  .film-band.yu { --start: 5vw }
-  .king img { height: 139%; top: 30.7% }
-  .yu img { top: 65.5% }
+  .face-pair { --tilt: -19deg; }
+  .king img { height: 159%; top: 35%; }
+  .yu img { top: 62%; }
 }

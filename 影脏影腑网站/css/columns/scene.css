@@ -1,20 +1,46 @@
 @charset "utf-8";
-@import url("masthead.css?v=2");
-/* 专栏和文章阅读页共用。字体文件取自现有目录，避免联网。 */
-@font-face{font-family:ColumnSong;src:url("../../fonts/SourceHanSerifSC-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:ColumnSong;src:url("../../fonts/SourceHanSerifSC-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-/* 将页面颜色限定在专栏的 body，不把样式传给目录的同名元素。 */
-.feature-site{
-  --black:#0d0b0a;--ivory:#f6f1e7;--light:#ece4d4;--muted:#b9b1a2;
-  --fine:rgba(236,228,212,.18);--red:#b4261c;
-  --song:ColumnSong,"Songti SC",SimSun,"Noto Serif CJK SC",serif;
-  --latin:Georgia,"Times New Roman",serif;
-  margin:0;background:var(--black);color:var(--ivory);
-  font:400 16px/1.75 var(--song);text-align:left;
+/* 共用顶栏由这里引入，专栏和阅读页只需链接 scene.css */
+@import url("masthead.css");
+
+/* 基础字体。两种字重共用同一名称，浏览器根据 font-weight 选择本地文件 */
+@font-face {
+  font-family: ColumnSong;
+  src: url("../../fonts/SourceHanSerifSC-Regular.woff2") format("woff2");
+  font-weight: 400;
+  /* 字体下载期间先使用系统字体，避免文字区域长时间空白 */
+  font-display: swap;
 }
-.feature-site :where(h1,h2,h3,p,figure){margin:0}
-.feature-site :is(img,svg){display:block}
-.feature-site [hidden]{display:none!important}
-.feature-site a:hover{text-decoration:none}
-.feature-site :focus-visible{outline:2px solid currentColor;outline-offset:5px}
-.feature-site :is(a,button){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+@font-face {
+  font-family: ColumnSong;
+  src: url("../../fonts/SourceHanSerifSC-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* 页面配色和字体统一从 .feature-site 继承 */
+.feature-site {
+  --black: #0d0b0a; --ivory: #f6f1e7;
+  /* 半透明分隔线可叠在深色背景上 */
+  --fine: rgba(236, 228, 212, .18);
+  /* 优先使用站内字体，缺少的字形再从后面的字体查找 */
+  --song: ColumnSong, "Songti SC", SimSun, "Noto Serif CJK SC", serif;
+  --latin: Georgia, "Times New Roman", serif;
+  margin: 0;
+  background: var(--black); color: var(--ivory);
+  font: 400 16px/1.75 var(--song);
+  text-align: left;
+}
+
+/* 清除默认段间距，各区域单独设置留白。:where 不增加选择器的优先级 */
+.feature-site :where(h1, h2, h3, p, figure) { margin: 0; }
+
+/* 块级图片不参与文字基线对齐，可消除下方多出的空隙 */
+.feature-site :is(img, svg) { display: block; }
+
+/* 按钮即使设了 flex 或 grid，也要在带 hidden 时保持隐藏 */
+.feature-site [hidden] { display: none !important; }
+.feature-site a:hover { text-decoration: none; }
+
+/* 键盘操作时显示焦点轮廓。currentColor 取当前文字颜色 */
+.feature-site :focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }

@@ -1,125 +1,220 @@
 @charset "utf-8";
-@import url("shelf.css");
-@import url("stage.css");
 
-/* 章名始终占据原来的行高，快速划过时没有重新排版。 */
-.chapter-scene{
-  --row:clamp(40px,min(calc(var(--stage) * .0858),5.4vw),105px);
-  --type:clamp(22px,min(calc(var(--row) * .66),3.46vw),67px);
-  display:grid;place-items:center;
-  min-height:max(var(--stage),calc(var(--row) * 10 + 66px));
-  padding:clamp(30px,calc(var(--stage) * .065),83px) 0;
+/* 剧情目录。十行章名始终居中，选中时保持每一行的高度不变 */
+.chapter-scene {
+  /* 先按舞台高度和窗口宽度取较小值，再把行高限制在 40 到 105px */
+  --row: clamp(40px, min(calc(var(--stage) * .0858), 5.4vw), 105px);
+  /* 字号跟随行高，给描边和行间距留出空间 */
+  --type: clamp(22px, min(calc(var(--row) * .66), 3.46vw), 67px);
+  display: grid; place-items: center;
+  /* 当十行加留白超过一屏时，优先保证最末一章完整显示 */
+  min-height: max(var(--stage), calc(var(--row) * 10 + 66px));
+  padding: clamp(30px, calc(var(--stage) * .065), 83px) 0;
 }
-.chapter-scene::before{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.64;
-  background:linear-gradient(0deg,#050404fb,transparent 38%,transparent 69%,#050404cb),
-    linear-gradient(90deg,#05040466,#050404ef 34%,#050404 52%,#050404e8 68%,#0504045c),
+
+/* 未选中章节时，整幅剧照作为目录背景 */
+.chapter-scene::before {
+  content: "";
+  position: absolute; inset: 0;
+  /* 装饰层不拦截章名的鼠标事件 */
+  pointer-events: none;
+  opacity: .64;
+  /* 纵向渐变压暗上下边缘，横向渐变让中间的文字更清楚 */
+  background: linear-gradient(0deg, #050404fb, transparent 38%, transparent 69%, #050404cb),
+    linear-gradient(90deg, #05040466, #050404ef 34%, #050404 52%, #050404e8 68%, #0504045c),
     url("../../images/columns/stills/c9.jpg") 50% 51%/cover no-repeat;
-  mask-image:var(--fade-out);filter:grayscale(.72);transition:opacity .48s;
-}
-.chapter-scene.is-active::before{opacity:0}
-.chapter-list{
-  display:flex;flex-direction:column;z-index:2;width:max-content;max-width:100%;
-  position:relative;align-items:stretch;
-}
-.chapter{
-  font:700 var(--type)/1.12 var(--title-font);color:#f8f1e5;
-  position:relative;display:grid;place-items:center;height:var(--row);
-  white-space:nowrap;cursor:pointer;padding:0 1.55vw;
-  letter-spacing:.055em;word-spacing:.01em;user-select:none;
-  background:none;border:none;scroll-margin-top:90px;
-}
-.chapter span{
-  position:relative;pointer-events:none;
-  -webkit-text-stroke:.016em currentColor;
-  transition:opacity .24s,color .18s,-webkit-text-stroke-color .21s;
-}
-/* 章号以章名左端为基准，不占用目录的排版宽度。 */
-.chapter em{
-  position:absolute;right:calc(100% + .76em);top:50%;
-  font-size:.56em;font-style:normal;font-weight:400;letter-spacing:.09em;
-  line-height:1.25;color:#ffe6c7;-webkit-text-stroke:0;
-  opacity:0;transform:translate(-.4em,-50%);
-  transition:opacity .15s,transform .23s var(--motion);
-}
-.chapter[aria-pressed=true] em{
-  transform:translate(0,-50%);opacity:1;
-  transition:opacity .22s .06s,transform .32s var(--motion) .04s;
-}
-.chapter::before{
-  content:"";pointer-events:none;position:absolute;
-  top:0;bottom:0;left:50%;width:100vw;
-  background:#b42117;opacity:0;transform:translateX(-50%) scaleX(.25);
-  transition:opacity .14s,transform .21s var(--motion);
-}
-.chapter[aria-pressed=true]::before{
-  opacity:1;transform:translateX(-50%);transition:opacity .1s,transform .37s var(--motion);
-}
-.chapter-scene.is-active .chapter[aria-pressed=false]:not(:focus-visible) span{opacity:0}
-.chapter-scene.is-active .chapter.neighbor[aria-pressed=false]:not(:focus-visible) span{
-  opacity:1;color:rgba(255,247,230,.2);
-  -webkit-text-stroke:clamp(.7px,.068vw,1.3px) rgba(255,248,233,.78);
-  filter:drop-shadow(0 1px 5px #050302b5);
-}
-.chapter[aria-pressed=true] span{color:#fff8ec;transition:opacity .12s,color .12s}
-.feature-site .chapter:focus-visible{outline:none}
-.chapter:focus-visible span{outline:1px solid #f7eee1b0;outline-offset:5px}
-@supports not (-webkit-text-stroke:1px black){
-  .chapter-scene.is-active .chapter.neighbor[aria-pressed=false]:not(:focus-visible) span{color:#f8eedaab}
+  /* 下沿与文章区的深色背景衔接 */
+  mask-image: var(--fade-out);
+  filter: grayscale(.72);
+  transition: opacity .48s;
 }
 
-/* 剧照从选中行向上下展开。切换时，旧照片在下层逐渐隐去。 */
-.chapter-panels,.act,.act-art,.act-art::after{
-  position:absolute;inset:0;pointer-events:none;
-}
-.act{opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
-.act[aria-hidden=false]{z-index:1;visibility:visible;opacity:1;transition:opacity .25s}
-.act-art{overflow:hidden;mask-image:var(--fade-out)}
-.act[aria-hidden=false] .act-art{animation:open-frame .49s var(--motion)}
-@keyframes open-frame{
-  from{clip-path:inset(var(--origin) 0 calc(100% - var(--origin)) 0)}
-  to{clip-path:inset(0)}
-}
-.act-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)}
-.act.right{--shade:-90deg}
-.act-art::after{
-  content:"";
-  background:radial-gradient(ellipse 42% 22% at center var(--origin,50%),#0b04014f 38%,transparent),
-    linear-gradient(var(--shade,90deg),#050303e3,transparent 60%),
-    linear-gradient(0deg,#040202a8,transparent 46%,#06030245);
-}
-#act-1 img{height:121%;--focus:68% 0}
-#act-2 img{--focus:54% 41%}
-#act-3 img{--focus:66% 6%}
-#act-4 img{height:161%;--focus:50% 0}
-#act-5 img{height:113%;--focus:51% 0}
-#act-6 img{height:137%;position:absolute;bottom:0;--focus:48% bottom}
-#act-7 img{--focus:60% 41%}
-#act-8 img{--focus:50% 0}
-#act-9 img{--focus:68% 48%}
-#act-10 img{--focus:51% 45%}
+/* 选择章节后，默认背景淡出，改为显示对应剧照 */
+.chapter-scene.is-active::before { opacity: 0; }
 
-/* 窄屏居中排列十章，最长的章名左边也留出章号宽度。 */
-@media(max-width:840px){
-  .chapter-scene{
-    --row:clamp(38px,calc(var(--stage) * .084),64px);
-    --type:min(5.65vw,calc(var(--row) * .63),39px);
-    padding:32px 0;
-  }
-  .chapter{letter-spacing:.035em}
-  .chapter em{right:calc(100% + .55em);letter-spacing:.055em}
-  .chapter-scene.is-active .chapter.neighbor[aria-pressed=false]:not(:focus-visible) span{
-    -webkit-text-stroke-width:.65px;color:#fff9ee3d;
-  }
-  .act-art::after{
-    background:linear-gradient(0deg,#050404 0,#04030319 48%,#0504044a),
-      radial-gradient(ellipse 75% 23% at 50% var(--origin,50%),#02010194,transparent);
-  }
-  #act-1 img{height:100%}
-  #act-4 img{height:135%;--focus:55% 0}
-  #act-5 img{height:105%}
-  #act-6 img{height:127%}
+/* 列表宽度由最长的章名决定，所有按钮都铺满这一列 */
+.chapter-list {
+  display: flex; flex-direction: column;
+  /* 章名处在照片上方，展开剧照后仍能继续切换 */
+  z-index: 2;
+  width: max-content;
+  max-width: 100%;
+  /* 在 plot.js 中，各行的 offsetTop 都以目录为参照 */
+  position: relative;
+  align-items: stretch;
 }
-@media(max-width:680px) and (max-height:682px){
-  .chapter-scene{--stage:max(470px,var(--scene-height))}
+
+/* 章名按钮保留固定高度，内容横向和纵向都居中 */
+.chapter {
+  font: 700 var(--type)/1.12 var(--title-font);
+  color: #f8f1e5;
+  position: relative;
+  display: grid; place-items: center;
+  height: var(--row);
+  /* 较长的章节名也保持单行 */
+  white-space: nowrap;
+  cursor: pointer;
+  /* 左右增加可悬停区域，移向相邻章节时不易离开列表 */
+  padding: 0 1.55vw;
+  letter-spacing: .055em;
+  word-spacing: .01em;
+  /* 连续划过目录时避免误选文字 */
+  user-select: none;
+  background: none;
+  border: none;
+  scroll-margin-top: 90px;
 }
+
+/* 内层 span 作为章号的定位参照，文字描边也只作用于这一层 */
+.chapter span {
+  position: relative;
+  pointer-events: none;
+  -webkit-text-stroke: .016em currentColor;
+  transition: opacity .24s, color .18s, -webkit-text-stroke-color .21s;
+}
+
+/* 将章号放在标题左侧，绝对定位不会挤动原本居中的章名 */
+.chapter em {
+  position: absolute;
+  /* 向左移到文字起点后，额外留出 0.76 个字宽 */
+  right: calc(100% + .76em);
+  top: 50%;
+  font-size: .56em;
+  font-style: normal; font-weight: 400;
+  letter-spacing: .09em;
+  line-height: 1.25;
+  color: #ffe6c7;
+  /* 章号较小，取消从标题继承的描边 */
+  -webkit-text-stroke: 0;
+  opacity: 0;
+  /* 纵向居中，横向预留一小段滑入距离 */
+  transform: translate(-.4em, -50%);
+  transition: opacity .15s, transform .23s var(--motion);
+}
+
+/* 仅选中的章号恢复到对齐位置并逐渐显现 */
+.chapter[aria-pressed=true] em {
+  transform: translate(0, -50%); opacity: 1;
+  transition: opacity .22s .06s, transform .32s var(--motion) .04s;
+}
+
+/* 红色横条以按钮中心为基准，宽度覆盖整个窗口 */
+.chapter::before {
+  content: "";
+  pointer-events: none;
+  position: absolute; top: 0;
+  bottom: 0;
+  /* 定位在中线，下面的 translateX 再向左移动自身宽度的一半 */
+  left: 50%;
+  width: 100vw;
+  background: #b42117;
+  opacity: 0;
+  /* 初始宽度压到四分之一，展开时只需恢复横向比例 */
+  transform: translateX(-50%) scaleX(.25);
+  transition: opacity .14s, transform .21s var(--motion);
+}
+
+/* aria-pressed 由脚本设置，选中后红条和章号同时出现 */
+.chapter[aria-pressed=true]::before {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition: opacity .1s, transform .37s var(--motion);
+}
+
+/* 其余章名先隐藏，但保留按钮本身的位置和鼠标响应 */
+.chapter-scene.is-active .chapter[aria-pressed=false]:not(:focus-visible) span {
+  opacity: 0;
+}
+
+/* 与当前下标相差 1 的两行重新显示，浅色填充搭配较亮的文字轮廓 */
+.chapter-scene.is-active .chapter.neighbor[aria-pressed=false]:not(:focus-visible) span {
+  opacity: 1;
+  color: rgba(255, 247, 230, .2);
+  -webkit-text-stroke: clamp(.7px, .068vw, 1.3px) rgba(255, 248, 233, .78);
+  filter: drop-shadow(0 1px 5px #050302b5);
+}
+
+/* 当前章名保留实色，让它在红色横条上更醒目 */
+.chapter[aria-pressed=true] span { color: #fff8ec; transition: opacity .12s, color .12s; }
+
+/* 键盘焦点框只围住章名，不扩展到整行 */
+.feature-site .chapter:focus-visible { outline: none; }
+.chapter:focus-visible span { outline: 1px solid #f7eee1b0; outline-offset: 5px; }
+
+/* 浏览器缺少描边支持时，适当提高邻行的填充亮度 */
+@supports not (-webkit-text-stroke: 1px black) {
+  .chapter-scene.is-active .chapter.neighbor[aria-pressed=false]:not(:focus-visible) span {
+    color: #f8eedaab;
+  }
+}
+
+/* 所有剧照叠在同一块区域，鼠标始终由上方的按钮接收 */
+.chapter-panels, .act, .act-art, .act-art::after {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+
+/* 离开时先把透明度降到 0，等 0.28 秒再隐藏图层 */
+.act {
+  opacity: 0; visibility: hidden;
+  transition: opacity .28s, visibility 0s .28s;
+}
+
+/* 新照片立即可见，并排在淡出中的旧照片之上 */
+.act[aria-hidden=false] {
+  z-index: 1;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .25s;
+}
+
+/* 超出舞台的部分裁掉，底部沿用公共渐隐蒙版 */
+.act-art { overflow: hidden; mask-image: var(--fade-out); }
+
+/* 只有 aria-hidden 变为 false 的面板才播放展开动画 */
+.act[aria-hidden=false] .act-art { animation: open-frame .49s var(--motion); }
+
+/* inset 的四个值依次表示上、右、下、左的裁切量 */
+/* 起初上下裁切量相加刚好等于整张图的高度，交界线就是所选章名的中心 */
+@keyframes open-frame {
+  from { clip-path: inset(var(--origin) 0 calc(100% - var(--origin)) 0); }
+  to { clip-path: inset(0); }
+}
+
+/* 图片填满舞台，--focus 决定裁切后保留哪一部分 */
+.act-art img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+}
+
+/* 默认左侧较暗，带 right 的照片把渐变方向反过来 */
+.act.right { --shade: -90deg; }
+
+/* 第一层渐变沿着所选行移动，其余两层压暗图片边缘 */
+.act-art::after {
+  content: "";
+  background: radial-gradient(ellipse 42% 22% at center var(--origin, 50%), #0b04014f 38%, transparent),
+    linear-gradient(var(--shade, 90deg), #050303e3, transparent 60%),
+    linear-gradient(0deg, #040202a8, transparent 46%, #06030245);
+}
+
+/* 十幅剧照的取景参数。高度超过 100% 时，相当于放大后裁去边缘 */
+#act-1 img { height: 121%; --focus: 68% 0; }
+#act-2 img { --focus: 54% 41%; }
+#act-3 img { --focus: 66% 6%; }
+#act-4 img { height: 161%; --focus: 50% 0; }
+#act-5 img { height: 113%; --focus: 51% 0; }
+
+/* 第六幅保留下半部分，放大时以底边为准 */
+#act-6 img {
+  height: 137%;
+  position: absolute;
+  bottom: 0;
+  --focus: 48% bottom;
+}
+#act-7 img { --focus: 60% 41%; }
+#act-8 img { --focus: 50% 0; }
+#act-9 img { --focus: 68% 48%; }
+#act-10 img { --focus: 51% 45%; }

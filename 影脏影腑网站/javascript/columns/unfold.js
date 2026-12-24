@@ -1,29 +1,19 @@
-// 五个专栏共用。判断标题是否已进入可见区域，展开与收起由 CSS 完成。
+// 五个专栏共用的“精选帖子”标题。只切换 folded 类，半圆和横线由 stage.css 绘制
 (function () {
   const title = document.getElementById("featuredTitle");
-  const bar = document.getElementById("scrollbar");
 
-  // 红色半圆中的小箭头只作装饰。
-  const arrow = document.createElement("i");
-  arrow.setAttribute("aria-hidden", "true");
-  title.appendChild(arrow);
-
-  function update() {
-    // 标题露出一行时展开，往回滚动时收起。矮屏也按实际位置判断。
-    const height = document.documentElement.clientHeight;
+  function updateTitle() {
+    // bottom 和 innerHeight 都从浏览器可视区域的顶部开始量，单位是像素
     const bottom = title.getBoundingClientRect().bottom;
-    title.classList.toggle("open", bottom <= height);
+    const belowWindow = bottom > window.innerHeight;
 
-    // 顶栏细线表示本页阅读进度，和唱片的播放进度无关。
-    const distance = document.documentElement.scrollHeight - height;
-    // 页面不足一屏时没有可滚动距离，进度保持为零。
-    const percent = distance > 0 ? window.scrollY / distance : 0;
-    bar.style.setProperty("--scroll", Math.max(0, Math.min(1, percent)));
+    // 标题下沿还在窗口外就保持半圆。等整行进入窗口，再让红线向两边展开
+    title.classList.toggle("folded", belowWindow);
   }
 
-  // 初次打开、从文章返回以及调整窗口后，都要对齐页面位置。
-  window.addEventListener("scroll", update);
-  window.addEventListener("resize", update);
-  window.addEventListener("pageshow", update);
-  update();
+  // 下滚和上滚共用一个判断。调整窗口或从文章返回时也要按当前位置判断
+  window.addEventListener("scroll", updateTitle);
+  window.addEventListener("resize", updateTitle);
+  window.addEventListener("pageshow", updateTitle);
+  updateTitle();
 })();

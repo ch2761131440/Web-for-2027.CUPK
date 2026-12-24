@@ -2,42 +2,61 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 阅读页在 essays 目录内，向上三级回到网站根目录 -->
   <base href="../../../">
   <title>虞兮奈若何 · 剧情专栏 · 影脏影腑</title>
+  <!-- 页面简介供搜索工具读取，正文导语放在标题下方 -->
   <meta name="description" content="电影在剑落处散场，李碧华却让蝶衣活到了晚年。等到容颜老去，虞姬还认得自己的霸王吗？">
   <link rel="icon" href="images/logo.png">
+
+  <!-- 先加载基础样式，再由 scene.css 引入共用顶栏 -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/comments.css?v=4">
-  <link rel="stylesheet" href="css/columns/article.css?v=2">
-  <link rel="stylesheet" href="css/columns/scene.css?v=2">
-  <link rel="stylesheet" href="css/columns/reader.css?v=3">
-<link rel="stylesheet" href="css/tour.css?v=6">
+  <link rel="stylesheet" href="css/columns/scene.css">
+  <!-- reader.css 负责纸面和正文排版，评论框外观由 comments.css 控制 -->
+  <link rel="stylesheet" href="css/columns/reader.css">
+  <link rel="stylesheet" href="css/tour.css?v=6">
 </head>
+
+<!-- 公共脚本读取 body 的 data-page，据此执行文章页的初始化 -->
 <body class="feature-site reader" data-page="article">
+
+  <!-- 顶栏随页面滚动吸顶，左右两组按钮之间是专栏名 -->
   <header class="topbar">
     <div class="mast-actions">
+      <!-- 本篇是剧情栏第 5 篇。链接末尾的 #slot-5 对应专栏页中原入口的 id -->
+      <!-- 该入口位于“探索更多”，浏览器可直接定位到对应的一行 -->
       <a class="back" href="pages/columns/plot.html#slot-5" aria-label="返回剧情专栏的对应帖子" title="返回剧情专栏的对应帖子">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span>
       </a>
+      <!-- aria-controls 指向目录，aria-expanded 记录开关状态 -->
       <button type="button" id="openContents" class="contents-key" aria-label="打开目录" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
       </button>
     </div>
+
+    <!-- 栏名链接回电影目录，文章自己的主标题放在正文的 h1 中 -->
     <div class="column-title" id="columnTitle"><a href="catalog.html#columns" title="返回《霸王别姬》影片目录">剧情</a></div>
+    <!-- 导航图标只作装饰，链接名称取自旁边的文字 -->
     <nav class="topnav" aria-label="全站导航">
       <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
       <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
     </nav>
+
+    <!-- reader.js 根据滚动距离横向缩放顶栏下的进度线 -->
     <span class="reading-progress" aria-hidden="true"></span>
   </header>
+
+  <!-- 原生 dialog 打开后聚焦“收起”按钮，也支持 Esc 关闭 -->
   <dialog id="contents" aria-label="目录导航">
     <button type="button" class="contents-key" aria-label="关闭目录" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>收起</span>
     </button>
+    <!-- 带 # 的地址会定位到目标页面内的指定区域 -->
     <nav aria-label="影片与专栏">
       <a href="catalog.html#hero">影片介绍</a>
       <a href="catalog.html#columns">五个专题</a>
+      <!-- aria-current 标出所属的剧情专栏，右侧红线由 masthead.css 绘制 -->
       <div class="contents-list">
         <a href="pages/columns/plot.html" aria-current="location">剧情</a>
         <a href="pages/columns/role.html">人物</a>
@@ -48,28 +67,49 @@
       <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
     </nav>
   </dialog>
+
+  <!-- 正文和讨论区平级，进度只计算到 article 末尾 -->
   <main class="sheet">
     <article>
+      <!-- 首图靠近页顶，fetchpriority 提示浏览器优先加载 -->
       <figure class="lead-art">
         <img fetchpriority="high" src="images/columns/essays/post-12-09.jpg" alt="虞兮奈若何 · 《霸王别姬》配图">
       </figure>
+
+      <!-- 标题和导语使用较宽的版面，下面的长段落另设行宽 -->
       <header class="headline">
         <h1>虞兮奈若何</h1>
         <p class="standfirst">电影在剑落处散场，李碧华却让蝶衣活到了晚年。等到容颜老去，虞姬还认得自己的霸王吗？</p>
+
+        <!-- 收藏标识 article:fmc-plot-05 与下方评论区的 data-page 相同 -->
+        <!-- 标题用于个人中心显示，判断是否已收藏则依据标识 -->
         <div class="byline">
-          <button class="save-slot" type="button" data-fav-key="article:fmc-plot-05" data-fav-type="article" data-fav-title="虞兮奈若何" data-fav-source="剧情专栏" data-fav-url="pages/columns/essays/plot-05.html">收藏</button>
+          <!-- data-fav-url 保存本篇地址，点击收藏记录时可以直接回到这里 -->
+          <button class="save-slot" type="button"
+              data-fav-key="article:fmc-plot-05"
+              data-fav-type="article"
+              data-fav-title="虞兮奈若何"
+              data-fav-source="剧情专栏"
+              data-fav-url="pages/columns/essays/plot-05.html">收藏</button>
         </div>
       </header>
+
+      <!-- 正文最长一行约 36 个汉字，宽度由 reader.css 限制 -->
       <div class="measure">
         <p>花一上午时间，读完了李碧华的原著《霸王别姬》。书和电影，是不同的两种载体。不过，孰优孰劣，到底难以辩清，也没有比试的必要吧？</p>
         <p>电影我看过、听过，花了不少眼泪在上边，也写了几千字了。单单说书。</p>
         <p>文字精美而透辟，幽雅而凌厉，一针针刺见人心里的血。叙述里，常常横空出世一句似乎不着边际的探问，像云端观戏的冥冥之神的责拷，又仿佛是那个惶苦凄迷的人儿自己的呓语。短短的几个字，问得人心惊。</p>
         <p>在电影里，蝶衣当死。毕竟光影音画交融之下，是一出畅通的戏，也是人间的美梦。便让人间和美梦重合了罢！让蝶衣做他的虞姬，绝美地化羽归去，伤也好痛也罢，统统变成梦魇。联想化羽的故人，也觉得这才是最好的归宿。人们毕竟不忍心让那般的桃腮与凤眼老去。</p>
         <p>在书里，自刎的剑锋与绽血的飞花不过是一场幻象。他从痴梦中醒来，披着九色的华服，拖着老瘦的残躯，淡淡一笑。笑的是什么呢？芳华暗换，那两抹吊梢的眼角，还带着媚气么？那是一个痴怨的情种呵！凄迷而懵懂地下世，却永远寻不到出口。</p>
+
+        <!-- 文中插图按需加载，接近可视区时再请求 -->
+        <!-- width 和 height 提供原图比例，图片下载前就能预留版面 -->
         <figure class="inset"><img loading="lazy" decoding="async" src="images/columns/stills/im5-3.jpg" width="800" height="400" alt="冷光下的霸王与虞姬"></figure>
         <p>蝶衣，重重叠叠，幻灭着摇曳着，究竟有几重呵？他是那扯断脐带后被弃的娃娃，死在冬日的古井边？或是那个断了骨肉染了血污的幼童，死在凄厉的哀号中？或是那受伤的怒兽，死在焚烧着“才子佳人”旧梦的火光里？还是，如那明媚忠诚的妃子，死在君王的悲叹里？抑或终于成为一个屈服于世界的卑微的肉体，瑟缩着，破碎了，消逝在尘滓飞舞之间……他死了几重，生了几重？问不清楚。</p>
         <p>一生两旦，舞台上的豪气干云、榴裙翩飞和灯火外的“婊子无情”、“戏子无义”。谁合该无情？谁合该无义？谁又合该有情，合该有义！台上的旦与台下的旦，虚拟的旦与真实的旦，一样地忠烈，一样地挚灼！两个世界走出来的两个“错位”的“女子”，争夺着她们戏里戏外的霸王。谁比谁更懂彼此呢？谁比谁更恨彼此？他戏里的霸王，她终究夺不去；她戏外的霸王，他一样夺不来呵！一生两旦，累苦了无袍的霸王。一个是情同手足，一个是血肉交融，怎舍，怎得？</p>
         <p>他终究不是力能拔山的项羽，他只是一个求活的男人。曾经唾弃小楼，恨他是无情的丈夫，恨他是下跪的霸王。两个“女子”肯为情为义舍身忘命，他却偷生于莽乱的世间。然而，情义，生死，又是孰轻孰重呢？放在你身上，要舍哪一个？蝶衣菊仙为的是一个念，小楼呢，活的是一个人。为他欠下的请和他们受下的苦，上天也惩罚了他。罚的是蝶衣的杳无音信，是菊仙的生死两隔，还有他必须负着老迈和愧疚，一直一直一直活下去。</p>
+
+        <!-- 独立引文使用 blockquote，左侧竖线和缩进统一由样式表设置 -->
         <blockquote><p>君王意气尽，贱妾何聊生？</p></blockquote>
         <p>菊仙弃世自尽。蝶衣又当如何？他的恨有了报偿，他的爱呢？死了吧？死了吧！如果当初死去的真的是那个带血的娃娃，活来的是一个孤凄的鬼魂，那么这一次当真也是那叫做“蝶衣”的鬼魂了却尘缘的时候。魂魄也归去了，只剩下老去的空壳。如果没有菊仙，小楼可以托付他的爱吧？有了菊仙，她便背起了那些怨恨，这怨恨，经年历久，怕是淹没了对爱的渴望。然后，命数一闪，他恨的人死了，他的恨也无从寄托，回望斯人，爱竟也难觅踪影。看清的一瞬，孤独执著的灵魂也一并燃烧。灰烬，与爱恨一起，堕入地狱，永不往生。</p>
         <figure class="inset"><img loading="lazy" decoding="async" src="images/columns/stills/p14-11.jpg" width="690" height="373" alt="灯下，镜框中的虞姬扮相"></figure>
@@ -78,27 +118,48 @@
         <p>合该是错。茫茫的轮回中有谁暗笑，写下大字，痴怨情种，不得翻身。</p>
       </div>
     </article>
+
+    <!-- 讨论区复用全站评论表单，新增评论不改变正文高度 -->
     <div class="discussion">
-      <section class="comments" id="comments" data-page="article:fmc-plot-05" data-source="文章：虞兮奈若何" data-url="pages/columns/essays/plot-05.html">
-    <div class="chead"><h2>评论</h2></div>
-    <form class="cform" id="cform">
-      <div class="quote-preview" id="quotePreview"></div>
-      <textarea id="cinput" aria-label="评论内容" placeholder="写下你的看法，或回复别人的评论"></textarea>
-      <div class="bar">
-        <span id="chint"></span>
-        <button class="btn" type="submit">发表</button>
-      </div>
-    </form>
-    <ul class="clist" id="clist"></ul>
-  </section>
+      <!-- 这里的 data-page 区分具体文章，公共脚本按它筛选评论 -->
+      <!-- data-source 记录来源标题，data-url 供个人中心跳转到原文 -->
+      <section class="comments" id="comments"
+          data-page="article:fmc-plot-05"
+          data-source="文章：虞兮奈若何"
+          data-url="pages/columns/essays/plot-05.html">
+        <!-- 评论条数由公共脚本统计，显示在标题旁边 -->
+        <div class="chead"><h2>评论</h2></div>
+
+        <!-- 提交时阻止表单跳转，保存后局部更新评论列表 -->
+        <form class="cform" id="cform">
+          <!-- 取消回复时收起预览，已经输入的文字仍然保留 -->
+          <div class="quote-preview" id="quotePreview"></div>
+          <!-- 提交前会去掉首尾空白，只有空格的内容不会写入 -->
+          <textarea id="cinput" aria-label="评论内容" placeholder="写下你的看法，或回复别人的评论"></textarea>
+          <div class="bar">
+            <span id="chint"></span>
+            <button class="btn" type="submit">发表</button>
+          </div>
+        </form>
+
+        <!-- 公共脚本按文章编号读取评论，把回复排在对应评论下方 -->
+        <ul class="clist" id="clist"></ul>
+      </section>
     </div>
   </main>
+
+  <!-- common.js 依赖文章清单，因此先加载 data.js -->
+  <!-- 文件路径用于匹配文章，后面的评论锚点不影响匹配结果 -->
   <script src="javascript/data.js?v=pc-2"></script>
-  <script src="javascript/columns/registry.js"></script>
   <script src="javascript/common.js?v=pc-4"></script>
+
+  <!-- 本页处理目录和阅读进度，发表评论、回复和收藏都交给公共脚本 -->
   <script src="javascript/columns/masthead.js"></script>
+  <!-- 滚动或调整窗口时重新计算进度，从其他页面返回时也会更新 -->
   <script src="javascript/columns/reader.js"></script>
-<script src="javascript/soundtrack.js"></script>
-<script src="javascript/tour.js?v=8"></script>
+
+  <!-- 背景音乐和网站引导由小组公共脚本处理 -->
+  <script src="javascript/soundtrack.js"></script>
+  <script src="javascript/tour.js?v=8"></script>
 </body>
 </html>

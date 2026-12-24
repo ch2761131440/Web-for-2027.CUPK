@@ -2,42 +2,62 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 阅读页在 essays 目录内，向上三级回到网站根目录 -->
   <base href="../../../">
   <title>经典文艺片电影《霸王别姬》剧本台词文稿整理（节选） · 台词专栏 · 影脏影腑</title>
+  <!-- 页面简介供搜索工具读取，正文导语放在标题下方 -->
   <meta name="description" content="从重逢时的“二十二年”与“十一年”，回到小豆子初入戏班、背《思凡》和小癞子逃出去看戏的日子。">
   <link rel="icon" href="images/logo.png">
+
+  <!-- 先加载基础样式，再由 scene.css 引入共用顶栏 -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/comments.css?v=4">
-  <link rel="stylesheet" href="css/columns/article.css?v=2">
-  <link rel="stylesheet" href="css/columns/scene.css?v=2">
-  <link rel="stylesheet" href="css/columns/reader.css?v=3">
-<link rel="stylesheet" href="css/tour.css?v=6">
+  <link rel="stylesheet" href="css/columns/scene.css">
+  <!-- reader.css 负责纸面和正文排版，评论框外观由 comments.css 控制 -->
+  <link rel="stylesheet" href="css/columns/reader.css">
+  <link rel="stylesheet" href="css/tour.css?v=6">
 </head>
+
+<!-- 公共脚本读取 body 的 data-page，据此执行文章页的初始化 -->
 <body class="feature-site reader" data-page="article">
+
+  <!-- 顶栏随页面滚动吸顶，左右两组按钮之间是专栏名 -->
   <header class="topbar">
     <div class="mast-actions">
+      <!-- 本篇是台词栏第 5 篇。链接末尾的 #slot-5 对应专栏页中原入口的 id -->
+      <!-- 该入口位于“探索更多”，浏览器可直接定位到对应的一行 -->
       <a class="back" href="pages/columns/line.html#slot-5" aria-label="返回台词专栏的对应帖子" title="返回台词专栏的对应帖子">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span>
       </a>
+      <!-- aria-controls 指向目录，aria-expanded 记录开关状态 -->
       <button type="button" id="openContents" class="contents-key" aria-label="打开目录" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
       </button>
     </div>
+
+    <!-- 栏名链接回电影目录，文章自己的主标题放在正文的 h1 中 -->
     <div class="column-title" id="columnTitle"><a href="catalog.html#columns" title="返回《霸王别姬》影片目录">台词</a></div>
+    <!-- 导航图标只作装饰，链接名称取自旁边的文字 -->
     <nav class="topnav" aria-label="全站导航">
       <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
       <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
     </nav>
+
+    <!-- reader.js 根据滚动距离横向缩放顶栏下的进度线 -->
+    <!-- aria-hidden 仅从辅助阅读中隐藏装饰，不影响进度线显示 -->
     <span class="reading-progress" aria-hidden="true"></span>
   </header>
+
+  <!-- 原生 dialog 打开后聚焦“收起”按钮，也支持 Esc 关闭 -->
   <dialog id="contents" aria-label="目录导航">
     <button type="button" class="contents-key" aria-label="关闭目录" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>收起</span>
     </button>
+    <!-- 带 # 的地址会定位到目标页面内的指定区域 -->
     <nav aria-label="影片与专栏">
       <a href="catalog.html#hero">影片介绍</a>
       <a href="catalog.html#columns">五个专题</a>
+      <!-- aria-current 标出所属的台词专栏，右侧红线由 masthead.css 绘制 -->
       <div class="contents-list">
         <a href="pages/columns/plot.html">剧情</a>
         <a href="pages/columns/role.html">人物</a>
@@ -48,26 +68,51 @@
       <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
     </nav>
   </dialog>
+
+  <!-- 正文和讨论区平级，进度只计算到 article 末尾 -->
   <main class="sheet">
     <article>
+      <!-- 首图靠近页顶，fetchpriority 提示浏览器优先加载 -->
       <figure class="lead-art">
         <img fetchpriority="high" src="images/bts.jpg" alt="《霸王别姬》开场与戏班对白 · 《霸王别姬》配图">
       </figure>
+
+      <!-- 标题和导语使用较宽的版面，下面的长段落另设行宽 -->
       <header class="headline">
+        <!-- 片名包在同一个 span 中，避免书名号和片名被分到两行 -->
         <h1>经典文艺片电影<span class="film-name">《霸王别姬》</span>剧本台词文稿整理（节选）</h1>
         <p class="standfirst">从重逢时的“二十二年”与“十一年”，回到小豆子初入戏班、背《思凡》和小癞子逃出去看戏的日子。</p>
+
+        <!-- 收藏标识 article:fmc-line-05 与下方评论区的 data-page 相同 -->
+        <!-- 标题用于个人中心显示，判断是否已收藏则依据标识 -->
         <div class="byline">
-          <button class="save-slot" type="button" data-fav-key="article:fmc-line-05" data-fav-type="article" data-fav-title="经典文艺片电影《霸王别姬》剧本台词文稿整理（节选）" data-fav-source="台词专栏" data-fav-url="pages/columns/essays/line-05.html">收藏</button>
+          <!-- data-fav-url 保存本篇地址，点击收藏记录时可以直接回到这里 -->
+          <button class="save-slot" type="button"
+              data-fav-key="article:fmc-line-05"
+              data-fav-type="article"
+              data-fav-title="经典文艺片电影《霸王别姬》剧本台词文稿整理（节选）"
+              data-fav-source="台词专栏"
+              data-fav-url="pages/columns/essays/line-05.html">收藏</button>
         </div>
       </header>
+
+      <!-- 正文最长一行约 36 个汉字，宽度由 reader.css 限制 -->
       <div class="measure">
+
+        <!-- 署名与正文使用不同的字号和对齐方式 -->
+        <!-- 演职员信息在同一段内用 br 分行，下面的对白单独排版 -->
         <p class="credit">《霸王别姬》<br>张国荣饰程蝶衣 巩俐饰菊仙<br>张丰毅饰段小楼 葛优饰袁世卿 蒋雯丽饰艳红</p>
+
+        <!-- 对白使用两列布局，strong 放说话人，span 放台词 -->
+        <!-- 开场对白。每次发言独占一个段落，姓名和台词分列排版 -->
         <p class="dialogue"><strong>戏院主：</strong><span>干什么的？</span></p>
+        <!-- 说话人列宽固定，姓名长短不影响台词起始位置 -->
         <p class="dialogue"><strong>段小楼：</strong><span>喔，京剧院来走台的。</span></p>
         <p class="dialogue"><strong>戏院主：</strong><span>哎哟，是您二位啊？我是您二位的戏迷。</span></p>
         <p class="dialogue"><strong>段小楼：</strong><span>是啊？哎哟，呵。</span></p>
         <p class="dialogue"><strong>戏院主：</strong><span>您二位，有二十多年没来一块唱了吧？</span></p>
         <p class="dialogue"><strong>段小楼：</strong><span>二十一年了。</span></p>
+        <!-- 两列间距由 CSS 的 gap 设置，无需在姓名后补空格 -->
         <p class="dialogue"><strong>程蝶衣：</strong><span>二十二年。</span></p>
         <p class="dialogue"><strong>段小楼：</strong><span>对，二十二年了，我们哥俩也有十年没见面了。</span></p>
         <p class="dialogue"><strong>程蝶衣：</strong><span>十一年。</span></p>
@@ -80,8 +125,14 @@
         <p class="dialogue"><strong>段小楼：</strong><span>可不，现在，好了，是，是。</span></p>
         <p class="dialogue"><strong>戏院主：</strong><span>您二位在这等一会儿啊，我去给您开灯去啊。</span></p>
         <p class="dialogue"><strong>段小楼：</strong><span>喔喔，您受累。</span></p>
+
+        <!-- 文中插图按需加载，接近可视区时再请求 -->
+        <!-- width 和 height 提供原图比例，图片下载前就能预留版面 -->
+
+        <!-- 场景转换，从重逢时的空场转入童年戏班 -->
         <figure class="inset"><img loading="lazy" decoding="async" src="images/columns/essays/still-011.jpg" width="554" height="318" alt="空场上的两个人"></figure>
         <p class="dialogue"><strong>乙：</strong><span>哟，这不是艳红吗？老没见了，你可想死我了。臭婊子你！</span></p>
+        <!-- 多人对白沿用同一列宽，较长的称呼在左列内折行 -->
         <p class="dialogue"><strong>戏班上的人：</strong><span>各位爷，多捧场了啊！</span></p>
         <p class="dialogue"><strong>丙：</strong><span>小癞子又跑了！</span></p>
         <p class="dialogue"><strong>班主：</strong><span>好小子，我看你往哪儿跑！去，给我追回来！</span></p>
@@ -98,12 +149,15 @@
         <p class="dialogue"><strong>小豆子：</strong><span>娘，手冷，水都冻冰了。</span></p>
         <p class="dialogue"><strong>班主：</strong><span>抓住他！</span></p>
         <p class="dialogue"><strong>小豆子：</strong><span>娘！</span></p>
+
+        <!-- 此处剧照与上下文共用正文列，后续对白继续用原来的两列对齐 -->
         <figure class="inset"><img loading="lazy" decoding="async" src="images/columns/shot-9-85.webp" width="1280" height="720" alt="小豆子初到戏班"></figure>
         <p class="dialogue"><strong>小癞子：</strong><span>哪儿来的窑子里的，一边去！</span></p>
         <p class="dialogue"><strong>戏班里的一个小孩：</strong><span>窑子里的东西掉地上啦！</span></p>
         <p class="dialogue"><strong>小石头：</strong><span>你们是不是欺负他来着？过来，跟我睡吧！呵呵，够横的啊你，小癞子，睡和尚被窝去。接着！外边冷极了，小爷我撒的尿在牛牛眼就结成冰溜子了，差点没顶我一跟头！哈哈哈。</span></p>
         <p class="dialogue"><strong>班主：</strong><span>他是人呢，就得听戏，不听戏的，他就不是人，什么猪啊狗啊，它就不听戏，是人吗？它是畜生！所以啊，有戏就有咱梨园儿行！</span></p>
         <p class="dialogue"><strong>戏班里的师傅：</strong><span>立腰！</span></p>
+        <!-- 练戏片段。连续问答之间保留小段距，方便区分说话人 -->
         <p class="dialogue"><strong>关师傅：</strong><span>别嚷嚷，别嚷嚷，我不爱听！</span></p>
         <p class="dialogue"><strong>某师傅：</strong><span>立腰！</span></p>
         <p class="dialogue"><strong>关师傅：</strong><span>要想人前显贵，您必定人后受罪。今儿个是破题，文章还在后头哪！</span></p>
@@ -119,6 +173,7 @@
         <p class="dialogue"><strong>小石头：</strong><span>是，在班结党者，罚！</span></p>
         <p class="dialogue"><strong>小癞子：</strong><span>我他妈小癞子，什么都不怕！</span></p>
         <p class="dialogue"><strong>班主：</strong><span>打自有唱戏的行当起，哪朝哪代，也没有咱京剧这么红过！你们算是赶上了！</span></p>
+        <!-- 集体对白与个人对白使用相同的段落结构 -->
         <p class="dialogue"><strong>戏班的孩子们：</strong><span>没错！</span></p>
         <p class="dialogue"><strong>小石头：</strong><span>此乃天亡我楚，非战之罪！小爷我今儿练的是九转金炉的火丹功，我到外头凉快凉快凉快去...我成火人了，离我远点。</span></p>
         <p class="dialogue"><strong>戏班的孩子们：</strong><span>力拔山兮气盖世，时不利兮，力拔山兮...气盖世，时不利兮骓不逝。传于我辈门人 ，诸生须当敬听，自古人生于世，需有一技之能，我辈既务斯业，便当专心用功，以后名扬四海，根基即在年轻。</span></p>
@@ -129,6 +184,8 @@
         <p class="dialogue"><strong>关师傅：</strong><span>顾不得忠和孝！</span></p>
         <p class="dialogue"><strong>小石头：</strong><span>想俺项羽乎，力拔山兮气盖世，时不利兮骓不逝，骓不逝兮可奈何，虞兮虞兮奈若何！</span></p>
         <p class="dialogue"><strong>关师傅：</strong><span>成，一字不差，伸手。打你，是让你记着，下回还得这么背！</span></p>
+
+        <!-- 同场景内更换说话人时，每次发言单独占一行 -->
         <figure class="inset"><img loading="lazy" decoding="async" src="images/still-plot.jpg" width="1681" height="900" alt="小豆子和小石头在院中"></figure>
         <p class="dialogue"><strong>小豆子：</strong><span>小尼姑年方二八，正青春被师夫们割去了头发 …</span></p>
         <p class="dialogue"><strong>关师傅：</strong><span>下文呢？</span></p>
@@ -153,6 +210,7 @@
         <p class="dialogue"><strong>小癞子：</strong><span>都是他妈狗屁，不好吃！</span></p>
         <p class="dialogue"><strong>又一个人：</strong><span>那你说说什么好吃？</span></p>
         <p class="dialogue"><strong>小癞子：</strong><span>天下最好吃的，冰糖葫芦数第一。我要是成了角儿，天天得拿冰糖葫芦当饭吃。</span></p>
+        <!-- 这里的称呼超过左列宽度，右侧台词仍从首行开始 -->
         <p class="dialogue"><strong>卖冰糖葫芦的人：</strong><span>冰糖葫芦！冰糖葫芦！</span></p>
         <p class="dialogue"><strong>小癞子：</strong><span>甭这么瞧着朕，朕又不是冰糖葫芦。</span></p>
         <p class="dialogue"><strong>小石头：</strong><span>癞子，哈喇子都流出来了！你干嘛呢你？回来，回来！</span></p>
@@ -160,6 +218,8 @@
         <p class="dialogue"><strong>小石头：</strong><span>站住！小豆子！</span></p>
         <p class="dialogue"><strong>小豆子：</strong><span>师哥，枕席底下那三个大子儿，你别忘了。</span></p>
         <p class="dialogue"><strong>小石头：</strong><span>反正你废了，滚吧！</span></p>
+
+        <!-- 连续短句各自成段，竖向间距由 dialogue 统一设置 -->
         <figure class="inset"><img loading="lazy" decoding="async" src="images/columns/stills/im5-1.jpg" width="515" height="393" alt="小豆子望向远方"></figure>
         <p class="dialogue"><strong>小豆子：</strong><span>诶，哪来的！</span></p>
         <p class="dialogue"><strong>小癞子：</strong><span>你那三大子儿买的，小石头甭想花了，让朕受用了吧，一串儿十个，我给你俩怎么样？哎，怎么了，你？</span></p>
@@ -172,7 +232,10 @@
         <p class="dialogue"><strong>角儿：</strong><span>您受累。</span></p>
         <p class="dialogue"><strong>戏院主：</strong><span>今天不挤出几条人命就上上大吉了。</span></p>
         <p class="dialogue"><strong>小癞子：</strong><span>你先驮着我，呆会儿我驮你。霸王！霸王！他们怎么成的角儿啊？得挨多少打呀？我什么时候才能成角儿啊？怎么个意思？你怎么尿我一脸啊你！我就知道你要回来，离了小石头你就活不了！回去你又要挨刀胚子，我可是不怕，早就打皮实了，师父打我就跟挠痒痒似的。吃了糖葫芦我就他妈角儿了。我他妈怕谁呀。</span></p>
+
+        <!-- 戏园段落。剧照插在段落之间，不占用任一行的说话人列 -->
         <figure class="inset"><img loading="lazy" decoding="async" src="images/columns/stills/im2-1.jpg" width="656" height="490" alt="戏园中的观众与舞台"></figure>
+        <!-- 回到戏班。较长的对白会在右列内自动换行 -->
         <p class="dialogue"><strong>师父：</strong><span>好小子，你们还回来呀？让你跑。</span></p>
         <p class="dialogue"><strong>小石头：</strong><span>打得好！打得好！</span></p>
         <p class="dialogue"><strong>班主：</strong><span>反了你了！你开门放人！开门放人？我打死你啊！</span></p>
@@ -188,31 +251,55 @@
         <p class="dialogue"><strong>小石头：</strong><span>你把小豆子打死了！我跟你拼了！</span></p>
         <p class="dialogue"><strong>师父：</strong><span>关爷关爷，了不得了！他小癞子...</span></p>
         <p class="dialogue"><strong>班主：</strong><span>霸王别姬讲的是楚汉相争的故事，楚霸王何许人也？那是天下无敌的盖世英雄，横扫千军的勇将猛帅，可老天偏偏不成全他。在垓下中了汉军的十面埋伏，让刘邦给困死了，那天晚上刮着大风，刘邦的兵唱了一宿的楚歌。楚国的人马以为刘邦得了楚地，全都慌了神了，跑光了。听得霸王也掉下泪来。人纵有万般能耐，可终也敌不过天命啊！那霸王风云一世，临到头，就剩下一个女人和一匹马还跟着他，霸王让乌骓马逃命，乌骓马不去，让虞姬走，虞姬不肯，那虞姬最后一次为霸王斟 酒，最后一回为霸王舞剑。尔后拔剑自刎，从一而终啊！</span></p>
+        <!-- 末段讲戏。进度线会继续计算到整段对白结束 -->
         <p class="dialogue"><strong>班主：</strong><span>讲这出戏，里边有个唱戏和做人的道理。人，得自个儿成全自个儿。</span></p>
         <p class="dialogue"><strong>戏班的孩子们：</strong><span>力拔山兮，气盖世，时不利兮，骓不逝。</span></p>
       </div>
     </article>
+
+    <!-- 讨论区复用全站评论表单，新增评论不改变正文高度 -->
     <div class="discussion">
-      <section class="comments" id="comments" data-page="article:fmc-line-05" data-source="文章：经典文艺片电影《霸王别姬》剧本台词文稿整理（节选）" data-url="pages/columns/essays/line-05.html">
-    <div class="chead"><h2>评论</h2></div>
-    <form class="cform" id="cform">
-      <div class="quote-preview" id="quotePreview"></div>
-      <textarea id="cinput" aria-label="评论内容" placeholder="写下你的看法，或回复别人的评论"></textarea>
-      <div class="bar">
-        <span id="chint"></span>
-        <button class="btn" type="submit">发表</button>
-      </div>
-    </form>
-    <ul class="clist" id="clist"></ul>
-  </section>
+      <!-- 这里的 data-page 区分具体文章，公共脚本按它筛选评论 -->
+      <!-- data-source 记录来源标题，data-url 供个人中心跳转到原文 -->
+      <section class="comments" id="comments"
+          data-page="article:fmc-line-05"
+          data-source="文章：经典文艺片电影《霸王别姬》剧本台词文稿整理（节选）"
+          data-url="pages/columns/essays/line-05.html">
+        <!-- 评论条数由公共脚本统计，显示在标题旁边 -->
+        <div class="chead"><h2>评论</h2></div>
+
+        <!-- 提交时阻止表单跳转，保存后局部更新评论列表 -->
+        <form class="cform" id="cform">
+          <!-- 取消回复时收起预览，已经输入的文字仍然保留 -->
+          <div class="quote-preview" id="quotePreview"></div>
+          <!-- 提交前会去掉首尾空白，只有空格的内容不会写入 -->
+          <!-- cinput 是输入框的固定 id，公共脚本据此读取评论内容 -->
+          <textarea id="cinput" aria-label="评论内容" placeholder="写下你的看法，或回复别人的评论"></textarea>
+          <div class="bar">
+            <span id="chint"></span>
+            <!-- 提交事件绑定在表单上，按钮只负责触发它 -->
+            <button class="btn" type="submit">发表</button>
+          </div>
+        </form>
+
+        <!-- 公共脚本按文章编号读取评论，把回复排在对应评论下方 -->
+        <ul class="clist" id="clist"></ul>
+      </section>
     </div>
   </main>
+
+  <!-- common.js 依赖文章清单，因此先加载 data.js -->
+  <!-- 文件路径用于匹配文章，后面的评论锚点不影响匹配结果 -->
   <script src="javascript/data.js?v=pc-2"></script>
-  <script src="javascript/columns/registry.js"></script>
   <script src="javascript/common.js?v=pc-4"></script>
+
+  <!-- 本页处理目录和阅读进度，发表评论、回复和收藏都交给公共脚本 -->
   <script src="javascript/columns/masthead.js"></script>
+  <!-- 滚动或调整窗口时重新计算进度，从其他页面返回时也会更新 -->
   <script src="javascript/columns/reader.js"></script>
-<script src="javascript/soundtrack.js"></script>
-<script src="javascript/tour.js?v=8"></script>
+
+  <!-- 背景音乐和网站引导由小组公共脚本处理 -->
+  <script src="javascript/soundtrack.js"></script>
+  <script src="javascript/tour.js?v=8"></script>
 </body>
 </html>
