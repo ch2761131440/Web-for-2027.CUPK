@@ -1,176 +1,262 @@
 @charset "utf-8";
-/* 精选区与「探索更多」对齐。两侧按钮占据原有留白。 */
-.shelf{
-  --accent:#e04034;--hot:#ff6355;--gap:clamp(18px,1.8vw,34px);
-  --curve:cubic-bezier(.2,.75,.24,1);
-  width:min(87%,1520px);margin:auto;padding:clamp(36px,3.7vw,76px) 0 50px
+
+/* 五栏共用的文章区。前三篇进入轮播，后两篇按行排列 */
+.shelf {
+  --accent: #e04034;
+  --hot: #ff6355;
+  /* 卡片间距同时用于计算单张宽度和轮播步长 */
+  --gap: clamp(18px, 1.8vw, 34px);
+  /* 版心占窗口的 87%，最大宽度为 1520px */
+  width: min(87%, 1520px);
+  margin: auto;
+  padding-bottom: 50px;
 }
-.section-heading{
-  display:flex;justify-content:center;gap:clamp(17px,2vw,33px);align-items:center;
-  font-size:clamp(24px,2.04vw,36px);letter-spacing:.15em;line-height:1.5
+
+/* 标题两侧的线条由伪元素绘制，展开和收起见 stage.css */
+.section-heading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(24px, 2.04vw, 36px);
+  letter-spacing: .15em;
+  line-height: 1.5;
 }
-.section-heading::before,.section-heading::after{
-  content:"";height:2px;width:clamp(45px,6.2vw,110px);background:var(--accent);border-radius:2px
+.section-heading::before, .section-heading::after { content: ""; }
+
+/* 轮播按钮以整个轮播区为定位参照 */
+.reel {
+  /* 左右各留一小段距离，防止卡片放大时边缘被截断 */
+  --pad: calc(var(--gap) * .7);
+  --button: clamp(42px, 3.65vw, 62px);
+  /* 两个箭头到轮播区边缘的距离相等 */
+  --offset: clamp(31px, 3.25vw, 70px);
+  --radius: clamp(12px, 1.15vw, 20px);
+  position: relative;
+  margin-top: clamp(10px, 1.2vw, 25px);
 }
-.reel{
-  --pad:calc(var(--gap)*.7);--button:clamp(42px,3.65vw,62px);
-  --offset:clamp(31px,3.25vw,70px);--radius:clamp(12px,1.15vw,20px);
-  position:relative;margin-top:clamp(10px,1.2vw,25px)
+
+/* 外层裁掉多余画面，负外边距为两侧卡片留出放大空间 */
+.reel-view {
+  overflow: clip;
+  margin-inline: calc(-1 * var(--pad));
+  padding: 26px 0 17px;
+  /* 切换卡片时避免浏览器自动调整页面的纵向位置 */
+  overflow-anchor: none;
 }
-/* 两侧补出抬升空间，切换时额外的衔接帧不进入焦点顺序。 */
-.reel-view{
-  overflow:hidden;overflow:clip;margin-inline:calc(-1 * var(--pad));padding:26px 0 17px;
-  overflow-anchor:none
+
+/* 轨道本身只有一张卡片宽，其余卡片沿水平方向依次排开 */
+.reel-track {
+  /* 每次移动一张卡片的宽度，再加一个间距 */
+  --step: calc(100% + var(--gap));
+  /* 从可用宽度扣除两侧留白和两个间距，余下部分由三张卡片平分 */
+  width: calc((100% - 2 * var(--pad) - 2 * var(--gap)) / 3);
+  margin: auto;
+  display: flex;
+  gap: var(--gap);
+  /* 轨道先居中再左移一格，第二张就落在页面中央 */
+  transform: translateX(calc(-1 * var(--step)));
 }
-.reel-track{
-  width:calc((100% - 2 * var(--pad) - 2 * var(--gap)) / 3);position:relative;
-  margin:auto;display:flex;gap:var(--gap);align-items:stretch
+
+/* data-move 存在时播放动画，暂时禁止点击轨道内部的链接 */
+.reel-track[data-move] {
+  pointer-events: none;
+  /* both 让轨道在动画开始和结束时保持对应的关键帧位置 */
+  animation: shift .48s cubic-bezier(.2, .78, .23, 1) both;
 }
-/* 一格等于一张卡片和一个间距。平时左移两格，点击箭头时多移或少移一格。 */
-.reel:not(.static) .reel-track{
-  --step:calc(100% + var(--gap));
-  transform:translateX(calc(-2 * var(--step)))
+
+/* 后退时反向播放同一组关键帧，同时反转速度曲线，仍然先快后慢 */
+.reel-track[data-move="prev"] {
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(.77, 0, .8, .22);
 }
-.reel[data-move="next"] .reel-track{transform:translateX(calc(-3 * var(--step)))}
-.reel[data-move="prev"] .reel-track{transform:translateX(calc(-1 * var(--step)))}
-.reel[data-move] .reel-track{transition:transform .48s cubic-bezier(.2,.78,.23,1)}
-.reel:not(.static) .entry:not(.center){transform:scale(.966);opacity:.88}
-.reel[data-move] .entry{pointer-events:none;transition:transform .48s,opacity .48s}
-@media(max-width:900px){
-  .reel:not(.static) .entry:not(.center){opacity:.52}
-  .reel:not(.static) .entry:not(.center) .caption{opacity:0}
-  .reel[data-move] .caption{transition:opacity .35s}
+
+/* 前进时从左移一格变为左移两格，第一张刚好移出可视区 */
+@keyframes shift {
+  from { transform: translateX(calc(-1 * var(--step))); }
+  to { transform: translateX(calc(-2 * var(--step))); }
 }
-.reel-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-.entry{flex:0 0 100%;min-width:0;position:relative;scroll-margin-top:120px;transform-origin:center 32%}
-.card-link{
-  display:block;position:relative;isolation:isolate;height:100%;border-radius:var(--radius);
-  -webkit-user-drag:none;user-select:none;
-  transform:translate3d(0,0,0);transition:transform .35s var(--curve)
+
+/* 每张卡片占满轨道宽度。flex 的前两个零分别禁止拉伸和压缩 */
+.entry {
+  flex: 0 0 100%;
+  min-width: 0;
+  /* 从正文定位回卡片时，顶部留出标题和导航栏的空间 */
+  scroll-margin-top: 120px;
+  transform-origin: center 32%;
 }
-.frame{
-  display:block;aspect-ratio:1.62;position:relative;isolation:isolate;overflow:hidden;
-  background:#1f1a15;border-radius:var(--radius)
+
+/* center 标出即将居中的卡片，另外两张略微缩小并降低亮度 */
+.entry:not(.center) { transform: scale(.966); opacity: .88; }
+
+/* 切换过程中，卡片缩放与轨道移动用相同的时长 */
+.reel-track[data-move] .entry { transition: transform .48s, opacity .48s; }
+
+/* 读屏软件可以获取更新后的文章标题，页面上无需重复显示 */
+.reel-status {
+  position: absolute;
+  width: 1px; height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
 }
-.frame img,.row-art{
-  width:100%;height:100%;object-fit:cover;object-position:var(--photo-focus,center);-webkit-user-drag:none
+
+/* 箭头对准封面中线，标题换行不影响它的高度 */
+.turn {
+  display: grid; place-items: center;
+  position: absolute;
+  /* --arrow-y 由 shelf.js 测量，脚本执行前先按轮播高度的 40% 定位 */
+  top: var(--arrow-y, 40%);
+  z-index: 4;
+  /* 让按钮中心对准指定坐标，消除半个按钮宽高的偏移 */
+  transform: translate(-50%, -50%);
+  width: var(--button); height: var(--button);
+  padding: 0;
+  color: #c9c1b6; background: rgba(245, 232, 218, .13);
+  /* 按钮保留圆形底色，不绘制外边框 */
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background .22s, color .22s;
 }
-.frame img{position:absolute;inset:0}
-/* 专栏的两种入口都使用一张照片。恢复原色与展开文字分开处理。 */
-.frame img,.row-art{filter:grayscale(1);transition:filter .48s ease,transform .73s var(--curve)}
-.card-link:is(:focus-visible,:active) img,.row:is(:focus-visible,:active) .row-art{filter:none}
-@media(hover:hover){
-  .row:hover .row-art{filter:none}
+
+/* 上一张按钮放在左侧，下一张从右边缘向外偏移相同距离 */
+.turn-prev { left: calc(-1 * var(--offset)); }
+.turn-next { left: calc(100% + var(--offset)); }
+
+/* SVG 箭头随按钮等比缩放，描边使用当前文字颜色 */
+.turn svg {
+  width: 53%; height: 53%;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+  fill: none;
 }
-.peek{
-  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
-  gap:8px;padding:6% 7%;color:#fffaf3;
-  background:linear-gradient(0deg,rgba(0,0,0,.91),rgba(0,0,0,.62) 42%,rgba(0,0,0,.02) 96%);
-  opacity:0;transition:opacity .29s ease;border-radius:inherit;pointer-events:none
+
+/* 悬停或键盘选中时，红色底和白色箭头共同标记当前按钮 */
+.turn:is(:hover, :focus-visible) { background: var(--accent); color: white; }
+
+/* 用按钮本身的颜色显示焦点，避免继承公共样式的外轮廓 */
+.feature-site .turn:focus-visible { outline: none; }
+
+/* 图片和标题属于同一链接，整张卡片都能打开文章 */
+.card-link {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius);
 }
-.peek span{
-  display:block;transform:translateY(8px);transition:transform .4s var(--curve);
-  font-size:clamp(14px,1.09vw,19px);line-height:1.72;text-shadow:0 1px 5px #0009
+
+/* 固定封面比例，圆角容器同时裁切图片与高亮边框 */
+.frame {
+  position: relative;
+  aspect-ratio: 1.62;
+  overflow: hidden;
+  border-radius: var(--radius);
 }
-.peek b{font:500 clamp(12px,.94vw,16px)/1.55 var(--sans);color:#ff9388}
-.entry h3,.row h3{
-  font-size:clamp(19px,1.41vw,26px);letter-spacing:.035em;line-height:1.6;
-  overflow-wrap:anywhere;transition:color .24s ease;text-wrap:balance
+
+/* 不同尺寸的原图等比填充，超出部分由封面容器裁掉 */
+.frame img, .row-art {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  /* 专栏可以指定取景中心，未指定时默认居中 */
+  object-position: var(--photo-focus, center);
+  /* 平时使用灰度图，移入时逐渐恢复原色 */
+  filter: grayscale(1);
+  transition: filter .45s;
 }
-.entry h3{margin:17px 0 0}
-/* 轮播只在主动操作时移动，圆形箭头始终对准图像的中线。 */
-.turn{
-  display:grid;place-items:center;position:absolute;top:var(--arrow-y,40%);z-index:4;
-  transform:translate(-50%,-50%);width:var(--button);height:var(--button);padding:0;
-  color:#c9c1b6;background:rgba(245,232,218,.13);border:0;border-radius:50%;cursor:pointer;
-  transition:background .22s,color .22s,box-shadow .25s,scale .22s;
-  box-shadow:inset 0 0 0 1px rgba(249,238,225,.12),0 2px 14px #0005
+
+/* 长标题允许换行，balance 尽量保持各行长度接近 */
+.entry h3, .row h3 {
+  font-size: clamp(19px, 1.41vw, 26px);
+  letter-spacing: .035em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.turn-prev{left:calc(-1 * var(--offset))}
-.turn-next{left:calc(100% + var(--offset))}
-.turn svg{width:53%;height:53%;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.turn:focus-visible{outline:2px solid var(--hot);outline-offset:4px}
-.turn:is(:active,:focus-visible){background:var(--accent);color:white;box-shadow:0 0 0 2px #100c0a,0 0 0 4px var(--accent)}
-@media(hover:hover){
-  .turn:hover{background:var(--accent);color:white;box-shadow:0 0 0 3px var(--black),0 0 0 5px var(--accent)}
+.entry h3 { margin: 17px 0 0; }
+
+/* 两类文章入口共享颜色与缩放过渡，移动时标题和图片保持对齐 */
+.card-link, .row { transition: transform .32s ease-out, color .24s; }
+
+/* 精选卡片放大到原来的 1.024 倍，布局宽度保持不变 */
+.card-link:is(:hover, :focus-visible), .row:is(:hover, :focus-visible) {
+  color: var(--hot);
+  transform: scale(1.024);
 }
-/* 恢复原色时不等候。悬停稍久才展示摘要，移出立即撤下内侧红框。 */
-@media(hover:hover){
-  .card-link:hover{transform:translateY(-5px) scale(1.024);transition-delay:.105s}
-  .card-link:hover .frame img{filter:none;transform:scale(1.035);transition-delay:0s,.105s}
-  .card-link:hover .peek{opacity:1;box-shadow:inset 0 0 0 2px var(--accent);transition-delay:.105s}
-  .card-link:hover .peek span{transform:none;transition-delay:.105s}
-  .card-link:hover h3{color:var(--hot);transition-delay:.105s}
+
+/* 取消滤镜就能显示原色，不需要重新加载图片 */
+.card-link:is(:hover, :focus-visible) img, .row:is(:hover, :focus-visible) img {
+  filter: none;
 }
-/* 探索更多保留原有的独立描边。 */
-.row::after{
-  pointer-events:none;content:"";position:absolute;inset:0;z-index:2;
-  border:2px solid var(--accent);border-radius:inherit;opacity:0;transition:opacity .24s ease
+
+/* 返回专栏时，浏览器可能把焦点还给原来的文章链接 */
+/* 用下方的红框提示焦点，避免公共样式再画一圈轮廓 */
+.shelf .card-link:focus-visible, .shelf .row:focus-visible {
+  outline: none;
 }
-.feature-site .card-link:focus-visible,.feature-site .row:focus-visible{outline:2px solid var(--hot);outline-offset:4px}
-/* 同栏其余文章只在下方出现。 */
-.explore{margin-top:clamp(42px,4.6vw,88px)}
-.more-head{padding-bottom:24px;border-bottom:1px solid var(--fine)}
-.more-head h2{font-size:clamp(23px,1.93vw,33px);letter-spacing:.12em}
-.row{
-  display:grid;position:relative;align-items:center;grid-template-columns:clamp(130px,14vw,222px) minmax(0,1fr) auto;
-  gap:clamp(20px,2.4vw,42px);padding:24px 0;margin-block:6px;scroll-margin-top:76px;
-  transition:transform .32s var(--curve),background-color .28s;isolation:isolate;border-radius:14px
+
+/* 精选卡片的红框贴着封面，普通文章的红框包住整行 */
+.frame::after, .row::after {
+  content: "";
+  position: absolute; inset: 0;
+  /* 边框不拦截点击，鼠标事件交给下方链接处理 */
+  pointer-events: none;
+  /* 边框与图片沿用相同的圆角，避免悬停结束后边角残留 */
+  border-radius: inherit;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  transition: opacity .24s;
 }
-.row::after{inset:0 -16px;border-width:1.5px}
-.row::before{content:"";position:absolute;inset:auto 0 -3px;height:1px;background:var(--fine);transition:opacity .22s}
-.row-art{aspect-ratio:1.9;height:auto;border-radius:12px}
-.row-arrow{font:26px/1 var(--latin);margin-right:2vw;transition:transform .24s,color .24s}
-.row:focus-visible h3,.row:focus-visible .row-arrow{color:var(--hot)}
-@media(hover:hover){
-  .row:hover{transform:translateY(-3px) scale(1.009)}
-  .row:hover::after{opacity:1}
-  .row:hover::before{opacity:0}
-  .row:hover h3,.row:hover .row-arrow{color:var(--hot)}
-  .row:hover .row-arrow{transform:translate(3px,-3px)}
+
+/* 鼠标悬停和键盘聚焦共用这道红框，两种状态都结束后再淡出 */
+.card-link:is(:hover, :focus-visible) .frame::after, .row:is(:hover, :focus-visible)::after {
+  opacity: 1;
 }
-.no-content{font:13px/1.8 var(--sans);color:var(--muted)}
-.no-content{padding:48px 0;text-align:center}
-.reel.static .reel-track{width:100%;justify-content:center;transform:none}
-.reel.static .entry{flex-basis:min(90%,470px)}
-/* 缩窄至平板时仍完整显示简介。手机留出左右相邻照片的局部。 */
-@media(min-width:901px) and (max-width:1100px){
-  .frame{aspect-ratio:1.32}
-  .peek{padding:5% 6%;gap:5px}
-  .peek span{font-size:14px;line-height:1.6}
-  .entry h3{font-size:18px}
+
+/* 轮播下方固定显示两篇普通文章 */
+.explore { margin-top: clamp(42px, 4.6vw, 88px); }
+.more-head { padding-bottom: 24px; border-bottom: 1px solid var(--fine); }
+.more-head h2 { font-size: clamp(23px, 1.93vw, 33px); letter-spacing: .12em; }
+
+/* 每行分成缩略图、标题和箭头三列，中间一列占用剩余空间 */
+.row {
+  display: grid;
+  /* 红框和分隔线都以整行作为定位参照 */
+  position: relative;
+  align-items: center;
+  grid-template-columns: clamp(130px, 14vw, 222px) minmax(0, 1fr) auto;
+  gap: clamp(20px, 2.4vw, 42px);
+  padding: 24px 0;
+  margin-block: 6px;
+  /* 文章返回后留出顶栏高度，避免遮住标题 */
+  scroll-margin-top: 76px;
+  border-radius: 14px;
 }
-@media(max-width:900px){
-  .shelf{padding-top:48px;--gap:16px}
-  .reel{--offset:0px;--button:40px}
-  /* 以实际栏宽推回两侧的 6.5% 留白，避免把垂直滚动条计入宽度。 */
-  .reel-view{margin-inline:calc(-100% * 6.5 / 87);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-  .reel-track{width:min(72vw,540px)}
-  .entry h3{font-size:21px}
-  .row h3{font-size:18px}
-  .reel.static .reel-track{display:grid;width:80%}
+
+/* 普通行横跨整个版心，悬停时只放大 0.9% */
+.row:is(:hover, :focus-visible) { transform: scale(1.009); }
+
+/* 红框在左右各多留 16px，避免紧贴缩略图和箭头 */
+.row::after { inset: 0 -16px; }
+
+/* 分隔线单独定位，改变边框透明度时仍保留行间分隔 */
+.row::before {
+  content: "";
+  position: absolute; inset: auto 0 -3px;
+  height: 1px;
+  background: var(--fine);
 }
-@media(max-width:680px){
-  .shelf{--gap:13px}
-  .reel-track{width:78vw}
-  .reel{--button:36px;--radius:14px}
-  .reel-view{padding-top:19px}
-  .entry h3{margin:12px 0 0;font-size:20px}
-  .section-heading{gap:14px}
-  .row{grid-template-columns:28% minmax(0,1fr) 17px;gap:12px;padding:18px 0}
-  .row::after{inset:0 -9px}
-  .row-art{aspect-ratio:1.25;border-radius:10px}
-  .row h3{font-size:16px}
-  .row-arrow{margin:0;font-size:19px}
-  .more-head{padding-bottom:14px}
+
+/* 下方缩略图比精选图更宽，实际高度由宽高比决定 */
+.row-art {
+  aspect-ratio: 1.9;
+  height: auto;
+  border-radius: 12px;
 }
-@media(max-width:480px){.reel{--offset:-1.7vw}.reel-view{mask-image:none}}
-@media(hover:none),(max-width:680px){
-  /* 窄屏只保留标题和图片，图内不显示摘要。 */
-  .entry .peek{background:none}
-  .entry .peek > *{display:none}
-}
-@media(prefers-reduced-motion:reduce){
-  .reel[data-move] .reel-track,.reel[data-move] .entry,.entry *,.turn,.row,.row *,.row::after{transition:none!important}
-  .card-link,.card-link:hover,.card-link:hover .frame img,.row:hover{transform:none}
+.row-arrow { font: 26px/1 var(--latin); margin-right: 2vw; }
+
+/* 减少动态效果时，脚本直接调整顺序，样式表同时关闭位移和过渡 */
+@media (prefers-reduced-motion: reduce) {
+  .reel-track[data-move] { animation: none; }
+  .entry *, .turn, .row, .row *, .frame::after, .row::after { transition: none; }
+  .card-link:is(:hover, :focus-visible), .row:is(:hover, :focus-visible) { transform: none; }
 }

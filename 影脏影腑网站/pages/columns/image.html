@@ -2,40 +2,56 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- 保持从站点根目录解析本地资源，可直接离线打开。 -->
+  <!-- 向上两级回到根目录，统一后续资源的相对路径 -->
   <base href="../../">
   <title>画面专栏 · 霸王别姬 · 影脏影腑</title>
   <link rel="icon" href="images/logo.png">
+
+  <!-- 先加载基础样式，再由 scene.css 引入共用顶栏 -->
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/columns/scene.css?v=2">
+  <link rel="stylesheet" href="css/columns/scene.css">
+  <!-- 五栏共用文章入口和标题动画。首屏的布局细节放在本栏同名样式表里 -->
+  <link rel="stylesheet" href="css/columns/shelf.css">
+  <link rel="stylesheet" href="css/columns/stage.css">
   <link rel="stylesheet" href="css/columns/image.css">
-<link rel="stylesheet" href="css/tour.css?v=6">
+  <link rel="stylesheet" href="css/tour.css?v=6">
 </head>
-<body id="top" class="feature-site" data-page="column" data-column="画面" data-section="image">
+
+<!-- feature-site 限定样式的作用范围，避免专栏样式影响其他页面 -->
+<body id="top" class="feature-site" data-page="column">
+
+  <!-- 顶栏随页面滚动吸顶，左右两组按钮之间是专栏名 -->
   <header class="topbar">
     <div class="mast-actions">
+      <!-- 返回链接中的 #card-image 指向电影目录中的画面卡片 -->
       <a class="back" href="catalog.html#card-image" aria-label="返回《霸王别姬》专题区" title="返回《霸王别姬》专题区">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span>
       </a>
+      <!-- aria-controls 指向目录，aria-expanded 记录开关状态 -->
       <button type="button" id="openContents" class="contents-key" aria-label="打开目录" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
       </button>
     </div>
+
+    <!-- 页面只设一个主标题，首屏和文章列表在 main 中分区 -->
     <h1 class="column-title" id="columnTitle"><a href="catalog.html#card-image" title="返回《霸王别姬》影片目录">画面</a></h1>
+    <!-- 导航图标只作装饰，链接名称取自旁边的文字 -->
     <nav class="topnav" aria-label="全站导航">
       <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
       <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
     </nav>
-    <span class="scrollbar" id="scrollbar" aria-hidden="true"></span>
   </header>
+
+  <!-- 原生 dialog 打开后聚焦“收起”按钮，也支持 Esc 关闭 -->
   <dialog id="contents" aria-label="目录导航">
     <button type="button" class="contents-key" aria-label="关闭目录" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>收起</span>
     </button>
+    <!-- 带 # 的地址会定位到目标页面内的指定区域 -->
     <nav aria-label="影片与专栏">
       <a href="catalog.html#hero">影片介绍</a>
       <a href="catalog.html#columns">五个专题</a>
+      <!-- aria-current 标出所属的画面专栏，右侧红线由 masthead.css 绘制 -->
       <div class="contents-list">
         <a href="pages/columns/plot.html">剧情</a>
         <a href="pages/columns/role.html">人物</a>
@@ -43,53 +59,113 @@
         <a href="pages/columns/image.html" aria-current="page">画面</a>
         <a href="pages/columns/line.html">台词</a>
       </div>
-      <a href="pages/discuss/board.html">话题榜 <em>Board</em></a>
+      <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
     </nav>
   </dialog>
+
+  <!-- 画面专栏的首屏从这里开始，下面依次是三篇精选和两篇普通文章 -->
   <main class="columnmain">
     <section id="stage" class="face-pair" aria-label="霸王与虞姬，两条平行的斜向胶片">
+      <!-- 上方胶片显示霸王。胶片外层负责旋转与遮罩，内层反向旋转让人物保持直立 -->
+      <!-- 胶片齿孔与画格都来自 image.css 中重复平铺的 SVG 图案 -->
       <div class="film-band king">
         <div class="picture"><img src="images/columns/stills/still6.png" alt="望向右方的霸王" draggable="false"></div>
       </div>
+
+      <!-- 下方胶片显示虞姬。两层共用父元素上的滚动进度，位移方向相反 -->
+      <!-- 剧照跟随胶片轻微移动，主体位置由各自的 object-position 调整 -->
       <div class="film-band yu">
         <div class="picture"><img src="images/columns/shot-2-18.png" alt="望向左方的虞姬" draggable="false"></div>
       </div>
     </section>
-    <!-- 每栏三篇精选，两篇普通图文。 -->
+
+    <!-- 文章区的五个入口都写在本页。每个链接直接指向一篇 HTML，脚本只改变展示效果 -->
     <div class="shelf" id="shelf">
       <section class="featured" aria-labelledby="featuredTitle">
-        <h2 class="section-heading" id="featuredTitle"><span>精选帖子</span></h2>
+        <!-- 标题的两个伪元素组成半圆。整行进入窗口后，unfold.js 移除 folded 类 -->
+        <!-- span 始终为文字预留位置，i 用边框画向下的小箭头 -->
+        <h2 class="section-heading" id="featuredTitle"><span>精选帖子</span><i aria-hidden="true"></i></h2>
+
+        <!-- 左右按钮控制同一条轨道，一次移动一张卡片 -->
         <div class="reel" role="region" aria-roledescription="轮播" aria-label="精选文章">
           <button type="button" class="turn turn-prev" aria-label="上一张" aria-controls="featuredGrid">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg>
           </button>
+          <!-- 外层裁掉超出范围的部分，内层轨道一次移动一张卡片和一个间距 -->
           <div class="reel-view">
-            <div id="featuredGrid" class="reel-track"></div>
+            <!-- 三个入口随节点一起移动，卡片的 id 和链接保持配对 -->
+            <div id="featuredGrid" class="reel-track">
+              <!-- 第 1 篇从 image-01.html 返回时，浏览器按 #slot-1 找到这张卡片 -->
+              <!-- 封面和标题共用一个链接，图片的 alt 留空以免重复朗读标题 -->
+              <article class="entry" id="slot-1">
+                <a class="card-link" href="pages/columns/essays/image-01.html" aria-label="影片解读 |《霸王别姬》里的小“心思”，你真的看到了吗">
+                  <div class="frame"><img src="images/still-line.jpg" alt="" draggable="false"></div>
+                  <h3>《霸王别姬》里的小“心思”</h3>
+                </a>
+              </article>
+
+              <!-- 初始时第二张位于正中，两侧卡片由 CSS 略微缩小 -->
+              <article class="entry" id="slot-2">
+                <a class="card-link" href="pages/columns/essays/image-02.html">
+                  <div class="frame"><img src="images/columns/shot-11-96.webp" alt="" draggable="false"></div>
+                  <h3>《霸王别姬》与精神分析理论</h3>
+                </a>
+              </article>
+
+              <!-- 最后一张切到中间后，下一次前进会重新显示第一张居中 -->
+              <article class="entry" id="slot-3">
+                <a class="card-link" href="pages/columns/essays/image-03.html">
+                  <div class="frame"><img src="images/columns/shot-8-15.webp" alt="" draggable="false"></div>
+                  <h3>浅析电影《霸王别姬》中光线的作用</h3>
+                </a>
+              </article>
+            </div>
           </div>
           <button type="button" class="turn turn-next" aria-label="下一张" aria-controls="featuredGrid">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5"/></svg>
           </button>
+          <!-- 开始切换时写入目标卡片的标题，供读屏软件播报 -->
           <span class="reel-status" aria-live="polite" aria-atomic="true"></span>
         </div>
       </section>
-      <!-- 扩展区采用普通图文列表，和精选互斥。 -->
+
+      <!-- 下方两篇按行排列，整行都能点击。slot-4 和 slot-5 也各有独立的返回位置 -->
       <section class="explore" id="explore" aria-labelledby="moreTitle">
         <div class="more-head"><h2 id="moreTitle">探索更多</h2></div>
-        <div id="moreList"></div>
+        <div id="moreList">
+          <!-- 图片在页面下方，loading="lazy" 允许浏览器在接近可视区域时再加载 -->
+          <a class="row" id="slot-4" href="pages/columns/essays/image-04.html" aria-label="陈凯歌的90年代电影论之《霸王别姬》《风月》">
+            <img class="row-art" src="images/columns/stills/im6-5.jpg" alt="" loading="lazy">
+            <h3>陈凯歌的九十年代影像</h3>
+            <span class="row-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <!-- 方向箭头只提示可以进入文章，不额外绑定点击事件 -->
+          <a class="row" id="slot-5" href="pages/columns/essays/image-05.html" aria-label="顶级手稿！他的手稿让无数经典得以诞生《霸王别姬》《卧虎藏龙》……">
+            <img class="row-art" src="images/columns/essays/still-203.jpg" alt="" loading="lazy">
+            <h3>杨占家手稿里的电影世界</h3>
+            <span class="row-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </section>
-      <noscript>请开启 JavaScript 查看本栏文章。</noscript>
-      <p id="empty" class="no-content" hidden>本专栏暂未收录帖子。</p>
     </div>
   </main>
-  <!-- 专栏清单先于公共入口载入。 -->
+
+  <!-- 公共脚本记录目录和个人中心的返回位置，文章入口仍直接写在本页 -->
   <script src="javascript/data.js?v=pc-2"></script>
-  <script src="javascript/columns/registry.js"></script>
   <script src="javascript/common.js?v=pc-4"></script>
+
+  <!-- 脚本放在正文之后，此时上面的按钮、卡片和标题都已解析完成 -->
+  <!-- 五个专栏共用目录、精选轮播和半圆展开这三个脚本 -->
   <script src="javascript/columns/masthead.js"></script>
   <script src="javascript/columns/shelf.js"></script>
   <script src="javascript/columns/unfold.js"></script>
-  <script src="javascript/columns/frames.js"></script>
-<script src="javascript/soundtrack.js"></script>
-<script src="javascript/tour.js?v=8"></script>
+
+  <!-- 画面首屏的事件处理集中在 hero/image.js，和本页及其样式表同名 -->
+  <script src="javascript/columns/hero/image.js"></script>
+
+  <!-- 背景音乐和网站引导由小组公共脚本处理 -->
+  <script src="javascript/soundtrack.js"></script>
+  <script src="javascript/tour.js?v=8"></script>
 </body>
 </html>

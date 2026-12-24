@@ -1,47 +1,51 @@
-/* 只给两幅专栏首屏加载字形，含原有站点字体中缺少的「兮」「妾」等字。 */
-@font-face{
-  font-family:SceneSerif;src:url("fonts/Regular.woff2") format("woff2");
-  font-weight:400;font-display:swap;
-}
-@font-face{
-  font-family:SceneSerif;src:url("fonts/Bold.woff2") format("woff2");
-  font-weight:700;font-display:swap;
-}
-/* 五栏首屏在下沿预留半圆。内容较高时，允许自然滚动到引导位置。 */
-.columnmain{
-  --gutter:38px;
-  --window:calc(100vh - var(--mast-height));
-  --scene-height:calc(var(--window) - var(--gutter));
-}
-@supports (height:100svh){
-  .columnmain{--window:calc(100svh - var(--mast-height))}
-}
-.columnmain > .shelf{padding-top:var(--gutter);scroll-margin-top:var(--mast-height)}
-.chapter-scene,.role-scene{
-  --title-font:SceneSerif,var(--song);
-  --motion:cubic-bezier(.18,.77,.22,1);
-  --stage:max(500px,var(--scene-height));
-  --fade-out:linear-gradient(#000 59%,#000d 71%,#0006 84%,transparent 99%);
-  position:relative;overflow:hidden;isolation:isolate;
-  font-family:var(--title-font);
-  background:linear-gradient(#050404 58%,var(--black) 98%);
-}
-@media(max-width:840px){
-  .chapter-scene,.role-scene{--stage:max(595px,var(--scene-height))}
-}
-@media(max-width:680px){
-  .columnmain{--gutter:33px}
-}
-@media(prefers-reduced-motion:reduce){
-  :is(.chapter-scene,.role-scene) *,
-  :is(.chapter-scene,.role-scene) ::before,
-  :is(.chapter-scene,.role-scene)::before{
-    transition:none!important;animation:none!important
-  }
+@charset "utf-8";
+
+/* 剧情和人物使用同一套宋体，常规和粗体分别加载 */
+@font-face {
+  font-family: SceneSerif;
+  src: url("fonts/Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
 
-/* 标题本身始终占一行，变化的只是两侧装饰和文字的透明度。 */
+@font-face {
+  font-family: SceneSerif;
+  src: url("fonts/Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* 首屏高度由窗口高度、顶栏和下沿留白共同决定 */
+.columnmain {
+  --gutter: 38px;
+  /* 100vh 是当前窗口的可视高度 */
+  --window: calc(100vh - var(--mast-height));
+  /* 预留 38px，确保半圆能在首屏下方露出 */
+  --scene-height: calc(var(--window) - var(--gutter));
+}
+
+/* 文章区用相同数值补回留白，锚点定位时避开顶栏 */
+.columnmain > .shelf { padding-top: var(--gutter); scroll-margin-top: var(--mast-height); }
+
+/* 剧情目录和人物群像共用舞台。其他三个首屏各自定义布局 */
+.chapter-scene, .role-scene {
+  --title-font: SceneSerif, var(--song);
+  --motion: cubic-bezier(.18, .77, .22, 1);
+  /* 窗口较矮时保留 500px 的排版高度，超出部分随页面滚动 */
+  --stage: max(500px, var(--scene-height));
+  /* 蒙版的黑色部分完全可见，透明部分逐渐隐去 */
+  --fade-out: linear-gradient(#000 59%, #000d 71%, #0006 84%, transparent 99%);
+  position: relative;
+  overflow: hidden;
+  /* 把剧照的叠放顺序限制在当前首屏内 */
+  isolation: isolate;
+  font-family: var(--title-font);
+  background: linear-gradient(#050404 58%, var(--black) 98%);
+}
+
+/* “精选帖子”始终占据同一行，展开时只改变装饰与文字的外观 */
 #featuredTitle {
+  /* 半径由窗口宽度决定，同时限制最小值和最大值 */
   --radius: clamp(24px, 2.15vw, 33px);
   --space: clamp(17px, 2vw, 33px);
   position: relative;
@@ -49,67 +53,74 @@
   margin: 0 auto;
 }
 
-/* 收起时，左右两段红线在中间合成一个半圆。 */
+/* 两个伪元素各画四分之一圆。合拢时都贴在标题上沿 */
 #featuredTitle::before, #featuredTitle::after {
   position: absolute;
+  /* bottom 取 100% 时，下边缘对准标题顶部 */
   bottom: 100%;
-  width: var(--radius);
-  height: var(--radius);
+  width: var(--radius); height: var(--radius);
   background: #bd271c;
   pointer-events: none;
-  /* 回到首屏时先合拢，再变圆。 */
+  /* 收起时先横向合拢，延后 0.11 秒再恢复圆角和高度 */
   transition: all .22s ease .11s, left .23s ease, right .23s ease;
 }
-#featuredTitle::before {
-  right: calc(50% - .5px);
-  border-radius: 100% 0 0 0;
-}
-#featuredTitle::after {
-  left: calc(50% - .5px);
-  border-radius: 0 100% 0 0;
-}
 
-/* 展开时先压成细线，再移到文字的左右两侧。 */
-#featuredTitle.open::before, #featuredTitle.open::after {
+/* 两块各越过中线半个像素，避免缩放时中间出现细缝 */
+#featuredTitle::before { right: calc(50% - .5px); border-radius: 100% 0 0 0; }
+#featuredTitle::after { left: calc(50% - .5px); border-radius: 0 100% 0 0; }
+
+/* unfold.js 移除 folded 后，圆角归零，两个色块压成细线 */
+#featuredTitle:not(.folded)::before, #featuredTitle:not(.folded)::after {
+  /* 横线高 2px，减去 1px 后与标题中心对齐 */
   bottom: calc(50% - 1px);
-  width: clamp(45px, 6.2vw, 110px);
-  height: 2px;
+  width: clamp(45px, 6.2vw, 110px); height: 2px;
   background: var(--accent);
   border-radius: 0;
+  /* 先变形再分开。分别指定 left 和 right 的延迟 */
   transition: all .20s ease, left .25s ease .11s, right .25s ease .11s;
 }
-#featuredTitle.open::before { right: calc(100% + var(--space)) }
-#featuredTitle.open::after  { left: calc(100% + var(--space)) }
 
-/* 给红线让出中间的位置，再淡入文字。 */
+/* 以标题的左右边缘为起点，再向外留出一个间隔 */
+#featuredTitle:not(.folded)::before { right: calc(100% + var(--space)); }
+#featuredTitle:not(.folded)::after { left: calc(100% + var(--space)); }
+
+/* 文字透明时依然参与排版，因此滚动判断可以一直读取标题高度 */
 #featuredTitle span {
   opacity: 0;
   transform: scale(.65);
   transition: opacity .1s, transform .2s;
 }
-#featuredTitle.open span {
+
+/* 等两侧线条让出空间后再显示标题 */
+#featuredTitle:not(.folded) span {
   opacity: 1;
   transform: scale(1);
   transition: opacity .16s .20s, transform .21s ease-out .14s;
 }
+
+/* 一个小方框只保留下边和右边，旋转 45 度形成向下的箭头 */
 #featuredTitle i {
   z-index: 1;
   position: absolute;
-  top: calc(var(--radius) / -2);
-  left: 50%;
-  width: 11px;
-  height: 11px;
+  /* 箭头中心位于半圆中间 */
+  top: calc(var(--radius) / -2); left: 50%;
+  width: 11px; height: 11px;
   border: solid #fff4dd;
   border-width: 0 1.5px 1.5px 0;
+  /* 先写居中偏移，再写旋转，避免旋转后偏离中线 */
   transform: translate(-50%, -50%) rotate(45deg);
   transition: opacity .1s .23s;
 }
-#featuredTitle.open i { opacity: 0; transition-delay: 0s }
 
-@media (max-width: 680px) {
-  #featuredTitle { --space: 14px }
-}
+/* 展开时先隐藏箭头 */
+#featuredTitle:not(.folded) i { opacity: 0; transition-delay: 0s; }
+
+/* 减少动态效果时保留最终状态，跳过剧照和标题的过渡 */
 @media (prefers-reduced-motion: reduce) {
+  :is(.chapter-scene, .role-scene) *, :is(.chapter-scene, .role-scene) ::before, :is(.chapter-scene, .role-scene)::before {
+    transition: none !important;
+    animation: none !important;
+  }
   #featuredTitle::before, #featuredTitle::after, #featuredTitle span, #featuredTitle i {
     transition: none !important;
   }

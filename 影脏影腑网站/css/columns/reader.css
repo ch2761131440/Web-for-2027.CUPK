@@ -1,97 +1,202 @@
 @charset "utf-8";
-/* 深色外框与暖白纸面，阅读时无视差、无滚动动画。 */
-.reader{background:#080706}
-.reader :is(.comments,.cc,.byline){scroll-margin-top:76px}
-.sheet{
-  width:min(90%,1136px);margin:clamp(20px,3vw,55px) auto 80px;
-  padding:clamp(26px,4.1vw,60px) clamp(32px,6vw,91px) clamp(50px,6vw,98px);
-  background:#f6f3ec;color:#1f1a15;--print:#645e56;--rule:rgba(31,26,21,.2)
-}
-.byline{display:flex;align-items:center;gap:13px;font:14px/1.6 var(--sans)}
-/* 收藏键：纸面上的墨色药丸，抬起—落下与顶栏按钮、评论区的「发表」同一套手感 */
-.save-slot{
-  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
-  min-height:36px;padding:0 21px;border:1px solid #3b332b;border-radius:999px;
-  background:#fbf8f2;color:#3b332b;
-  box-shadow:inset 0 1px #fff,0 2px 0 #1a15103d,0 4px 7px rgba(31,26,21,.09);
-  transition:translate .14s,box-shadow .14s,background-color .16s,color .16s,border-color .16s
-}
-.byline,.inset figcaption{color:var(--print)}
-/* 首图比正文宽，正文列固定在约 36 个汉字。 */
-.sheet img{width:100%;height:auto;object-fit:cover;border-radius:12px}
-.lead-art img{aspect-ratio:16/9;object-position:50% 43%}
-.headline h1{font:700 clamp(32px,3.45vw,52px)/1.42 var(--song);margin:.6em 0 .28em;letter-spacing:.03em}
-.standfirst{font:400 clamp(17px,1.5vw,21px)/1.8 var(--song);color:var(--print)}
-.byline{border-bottom:1px solid var(--rule);padding:23px 0 26px;flex-wrap:wrap}
-.save-slot{margin-left:auto;cursor:pointer;font:inherit}
-.measure{max-width:36em;margin:2.8em auto 0;font:19px/2 var(--song)}
-.inset{margin:2.5em 0}
-.inset img{max-height:540px;width:auto;max-width:100%;margin:auto;border-radius:6px}
-.inset figcaption{text-align:center;margin-top:12px;font:13px/1.6 var(--sans)}
-/* 手机让出两侧边距，把空间归还给文字和图片。 */
-@media(max-width:680px){
-  .sheet{width:100%;margin:0;padding:24px 5.4% 55px}
-  .sheet img{border-radius:9px}
-  .byline{font-size:12px;gap:7px}
-  .save-slot{min-height:32px;padding:0 14px}
-  .measure{font-size:17px;margin-top:2em}
-  .byline{padding:18px 0}
-  .headline h1{font-size:29px}
-  .standfirst{font-size:16px}
+
+/* 阅读页。深色背景衬出浅色纸面，边线和次要文字另设颜色 */
+.reader {
+  background: #080706;
+  --line: #c2baad; --ink-3: #655f57;
 }
 
-.reader{--line:#c2baad;--ink-3:#655f57}
-.save-slot[aria-pressed=true]{
-  background:#26221d;color:#f7f2e8;border-color:#26221d;
-  box-shadow:inset 0 1px #ffffff26,0 2px 0 #1a15104d,0 4px 7px rgba(31,26,21,.14)
-}
-@media(hover:hover){
-  .save-slot:hover{
-    translate:0 -2px;background:#26221d;color:#f7f2e8;border-color:#26221d;
-    box-shadow:inset 0 1px #ffffff33,0 3px 0 #1a15104d,0 6px 12px rgba(31,26,21,.18)
-  }
-}
-.save-slot:active{
-  translate:0 2px;box-shadow:inset 0 2px 5px rgba(13,10,7,.45);transition-duration:50ms
-}
-.save-slot:focus-visible{outline:2px solid #922e24;outline-offset:3px}
-.measure>p{margin:0 0 1.4em;text-align:justify;overflow-wrap:anywhere}
-.measure blockquote{margin:1.8em 0;padding:2px 0 2px 1.25em;border-left:3px solid #922e24}
-.measure blockquote p{font:700 1.15em/1.75 var(--song);color:#392921}
-.translation{display:block;font:400 17px/1.9 var(--song)}
-.measure .inset{margin:2em auto}
-.discussion{max-width:684px;margin:auto;font:16px/1.8 var(--sans);overflow-wrap:anywhere}
-.discussion .comments{border:0;margin-top:18px}
-@media(max-width:680px){
-  .measure blockquote p{font-size:18px}
-  .byline{row-gap:5px}
-  .sheet .headline h1{font-size:clamp(24px,6vw,30px);text-wrap:balance}
-}
-/* 导语在宽屏换行时尽量均分两行，避免行末只剩单个字。 */
-.standfirst{text-wrap:balance}
+/* 从个人中心返回某条评论时，向上预留顶栏的高度 */
+.reader :is(.comments, .cc, .byline) { scroll-margin-top: 76px; }
 
-.reader .discussion .comments{border-top:1px solid var(--rule);margin-top:2.8em}
-
-/* 长文与采访保留原文的层级。对白用窄列标出说话人。 */
-.reader .headline h1{overflow-wrap:anywhere;text-wrap:balance}
-.reader .measure :is(h2,h3){font:700 1.29em/1.58 var(--song);letter-spacing:.025em;margin:2em 0 .83em;color:#241c18;text-wrap:pretty}
-.reader .measure h3{font-size:1.12em;margin-top:1.65em}
-.reader .measure h2>span{font:400 1.05em/1.2 var(--latin);color:#85291f;letter-spacing:.07em}
-.reader .measure .question{font-weight:700;line-height:1.82;margin:1.95em 0 .7em}
-.reader .measure .verse{text-align:left}
-.reader .measure .credit{font:400 .85em/1.9 var(--song);text-align:left;color:var(--print)}
-.reader .measure .dialogue{display:grid;grid-template-columns:5.8em 1fr;text-align:left;line-height:1.87;margin:0 0 .72em;gap:.8em}
-.reader .dialogue strong{color:#792d25;font-size:.92em;line-height:2}
-.reader .measure .inset img+img{margin-top:12px}
-.reader .measure .inset:has(figcaption) img{max-height:none}
-.reader .measure .inset img[src$=".gif"]{width:min(100%,460px)}
-.reader .measure>:first-child{margin-top:0}
-@media(max-width:620px){
-  .reader .measure .dialogue{grid-template-columns:4.1em 1fr;gap:.46em;margin-bottom:.8em}
-  .reader .measure h2{font-size:1.19em}
+/* 纸面居中显示，最大宽度为 1136px。内边距随窗口宽度变化 */
+.sheet {
+  width: min(90%, 1136px);
+  margin: clamp(20px, 3vw, 55px) auto 80px;
+  padding: clamp(26px, 4.1vw, 60px) clamp(32px, 6vw, 91px) clamp(50px, 6vw, 98px);
+  background: #f6f3ec; color: #1f1a15;
+  /* 导语、图注和表单提示都采用较浅的文字颜色 */
+  --print: #645e56; --rule: rgba(31, 26, 21, .2);
 }
-.reader .headline h1 .film-name{white-space:nowrap}
 
-@media(prefers-reduced-motion:reduce){
-  .save-slot{transition:none;translate:none!important}
+/* 图像默认按原比例缩放，首图和文中插图再分别限制尺寸 */
+.sheet img {
+  width: 100%; height: auto;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* 首图统一裁成 16 比 9，取景中心稍微上移 */
+.lead-art img { aspect-ratio: 16/9; object-position: 50% 43%; }
+
+/* 文章标题与首图同宽。行高比正文字体紧凑，适合多行标题 */
+.headline h1 {
+  font: 700 clamp(32px, 3.45vw, 52px)/1.42 var(--song);
+  margin: .6em 0 .28em;
+  letter-spacing: .03em;
+}
+
+/* 长标题尽量均匀分行，连续的长字符串允许在行内折断 */
+.reader .headline h1 { overflow-wrap: anywhere; text-wrap: balance; }
+
+/* 书名号包裹的片名保持完整，换行时整段一起移动 */
+.reader .headline h1 .film-name { white-space: nowrap; }
+
+/* 导语使用较小的宋体，balance 可以减少最后一行只剩一两个字的情况 */
+.standfirst {
+  font: 400 clamp(17px, 1.5vw, 21px)/1.8 var(--song);
+  color: var(--print);
+  text-wrap: balance;
+}
+
+/* 收藏操作区与正文之间用细线分隔 */
+.byline {
+  display: flex; align-items: center;
+  gap: 13px;
+  font: 14px/1.6 var(--sans);
+  border-bottom: 1px solid var(--rule);
+  padding: 23px 0 26px;
+  flex-wrap: wrap;
+}
+
+/* 图片说明和操作区共用次要文字色 */
+.byline, .inset figcaption { color: var(--print); }
+
+/* margin-left 取 auto 时，左侧剩余空间会把按钮推向右端 */
+.save-slot {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 5px 19px;
+  margin-left: auto;
+  color: #3b332b;
+  cursor: pointer;
+  font: inherit;
+  background: transparent;
+}
+
+/* 点击后由 common.js 同步 aria-pressed，移开鼠标也保留收藏状态 */
+.save-slot[aria-pressed=true], .save-slot:hover {
+  background: #26221d; color: #faf5ed;
+  border-color: #26221d;
+}
+
+/* 正文列最多约 36 个汉字宽。每一行的高度取字号的两倍 */
+.measure {
+  max-width: 36em;
+  margin: 2.8em auto 0;
+  font: 19px/2 var(--song);
+}
+
+/* 首个元素可能是段落、章节标题或引文，统一取消顶部多余间距 */
+.reader .measure > :first-child { margin-top: 0; }
+
+/* 仅直接子段落两端对齐，引用及图注可保留各自的排版 */
+.measure > p {
+  margin: 0 0 1.4em;
+  text-align: justify;
+  overflow-wrap: anywhere;
+}
+
+/* 正文内部先定义二、三级标题共用的字重和行高 */
+.reader .measure :is(h2, h3) {
+  font: 700 1.29em/1.58 var(--song);
+  letter-spacing: .025em;
+  margin: 2em 0 .83em;
+  color: #241c18;
+  text-wrap: pretty;
+}
+
+/* 三级标题字号略小，用较短的上间距表示从属关系 */
+.reader .measure h3 { font-size: 1.12em; margin-top: 1.65em; }
+
+/* 小节序号使用单独的字体和颜色 */
+.reader .measure h2 > span {
+  font: 400 1.05em/1.2 var(--latin);
+  color: #85291f;
+  letter-spacing: .07em;
+}
+
+/* 引文左侧加红色竖线，内边距让文字与竖线保持距离 */
+.measure blockquote {
+  margin: 1.8em 0; padding: 2px 0 2px 1.25em;
+  border-left: 3px solid #922e24;
+}
+
+/* 引文内的段落沿用宋体，单独设置字号和行距 */
+.measure blockquote p { font: 700 1.15em/1.75 var(--song); color: #392921; }
+
+/* 采访问题加粗，问题和回答之间的距离小于两轮问答之间的距离 */
+.reader .measure .question {
+  font-weight: 700;
+  line-height: 1.82;
+  margin: 1.95em 0 .7em;
+}
+
+/* 诗句和署名靠左显示，保留短行原有的节奏 */
+.reader .measure .verse { text-align: left; }
+
+.reader .measure .credit {
+  font: 400 .85em/1.9 var(--song);
+  text-align: left;
+  color: var(--print);
+}
+
+/* 剧本对白分为两列。左列留给说话人，右列自动占满余下宽度 */
+.reader .measure .dialogue {
+  display: grid;
+  /* 右列内的长句自动换行，续行仍与台词首字对齐 */
+  grid-template-columns: 5.8em 1fr;
+  text-align: left;
+  line-height: 1.87;
+  margin: 0 0 .72em;
+  gap: .8em;
+}
+
+/* 说话人使用深红色，长姓名仍留在第一列内 */
+.reader .dialogue strong {
+  color: #792d25;
+  font-size: .92em; line-height: 2;
+}
+
+/* 插图上下各留 2em 的空间，使图片与相邻段落分开 */
+.measure .inset { margin: 2em auto; }
+
+/* 小图按实际尺寸居中，大图限制在正文列内 */
+.inset img {
+  /* 竖长剧照限制显示高度，避免一张图占据过多阅读空间 */
+  max-height: 540px;
+  width: auto;
+  max-width: 100%;
+  margin: auto;
+  border-radius: 6px;
+}
+
+/* 图注字号略小，与上方图片保持固定间距 */
+.inset figcaption {
+  text-align: center;
+  margin-top: 12px;
+  font: 13px/1.6 var(--sans);
+}
+
+/* 同一幅图中有多张图片时，从第二张开始留出间距 */
+.reader .measure .inset img + img { margin-top: 12px; }
+
+/* 带图注的资料图允许完整展开，避免纵向内容过度缩小 */
+.reader .measure .inset:has(figcaption) img { max-height: none; }
+
+/* 文件名以 .gif 结尾的动图最多显示 460px 宽 */
+.reader .measure .inset img[src$=".gif"] { width: min(100%, 460px); }
+
+/* 评论区独立于 article，宽度与 36 × 19px 的正文列对齐 */
+.discussion {
+  max-width: 684px;
+  margin: auto;
+  font: 16px/1.8 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+/* 用一条细线分开正文和讨论区，输入框与回复列表沿用公共样式 */
+.reader .discussion .comments {
+  border-top: 1px solid var(--rule);
+  margin-top: 2.8em;
 }

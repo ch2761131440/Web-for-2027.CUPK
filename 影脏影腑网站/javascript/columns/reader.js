@@ -1,23 +1,30 @@
-/* 正文末尾进入视口时读完。评论的增减不影响进度。 */
-(() => {
-  "use strict";
+// 阅读进度线。正文底边进入窗口时达到 100%，评论区不计入
+(function () {
   const article = document.querySelector(".sheet > article");
-  const line = document.querySelector(".reading-progress");
-  if (!article || !line) return;
+  const bar = document.querySelector(".reading-progress");
 
-  let end = 0;
-  function update() {
-    const ratio = end > 0 ? Math.min(1, Math.max(0, window.scrollY / end)) : 1;
-    line.style.transform = "scaleX(" + ratio.toFixed(5) + ")";
+  function updateProgress() {
+    // 已经从页顶滚过的距离。向上滚过头时按 0 计算
+    const scrolled = Math.max(0, window.scrollY);
+
+    // bottom 是文章底边相对窗口顶部的位置。减去窗口高度，得到还需滚动的距离
+    const bottom = article.getBoundingClientRect().bottom;
+    const remaining = bottom - window.innerHeight;
+
+    // 正文全部可见时直接记为 100%，短文也不会发生除以 0 的情况
+    let progress = 1;
+    if (remaining > 0) {
+      // 例如已滚动 300 像素，还剩 700 像素，进度就是 300 / 1000
+      progress = scrolled / (scrolled + remaining);
+    }
+
+    // masthead.css 把缩放原点放在左端。scaleX(0.3) 画出全宽的三成
+    bar.style.transform = "scaleX(" + progress + ")";
   }
-  function measure() {
-    end = article.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
-    update();
-  }
-  // 字体、插图和窗口变动时重算终点。滚动时只缩放进度线。
-  new ResizeObserver(measure).observe(article);
-  window.addEventListener("resize", measure);
-  window.addEventListener("pageshow", measure);
-  window.addEventListener("scroll", update, {passive: true});
-  measure();
+
+  // 页面显示、滚动或改变窗口大小时，按当前正文高度更新进度
+  window.addEventListener("scroll", updateProgress);
+  window.addEventListener("resize", updateProgress);
+  window.addEventListener("pageshow", updateProgress);
+  updateProgress();
 })();

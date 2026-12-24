@@ -1,95 +1,109 @@
 @charset "utf-8";
-@import url("shelf.css");
-@import url("stage.css");
-@font-face{font-family:RecordSong;src:url("fonts/Records-Bold.otf") format("opentype");font-weight:700;font-display:swap}
-@font-face{font-family:RecordSong;src:url("fonts/Records-Regular.otf") format("opentype");font-weight:400;font-display:swap}
-/* 桌面版左右分栏。首屏高度由公共顶栏和下方的半圆共同决定。 */
+
+/* 配乐首屏使用本地字体。曲名取粗体，署名取常规字重 */
+@font-face {
+  font-family: RecordSong;
+  src: url("fonts/Records-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* 站内字体未收录的字形会回退到公共宋体 */
+@font-face {
+  font-family: RecordSong;
+  src: url("fonts/Records-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* 封面位于左侧，曲名位于右侧，两部分都相对舞台定位 */
 #stage {
   position: relative;
   height: var(--scene-height);
+  /* 窗口较矮时，给竖排曲名保留足够高度 */
   min-height: 496px;
   color: #f8edda;
   font-family: RecordSong, var(--song);
+  /* 渐变中心偏向左上方，靠近封面堆叠的位置 */
   background: radial-gradient(ellipse at 24% 23%, #211810 0%, #100d0a 40%, #090807 79%);
 }
-#stage + .shelf { --photo-focus: 50% 50%; padding-bottom: 50px }
+
+/* 只裁掉左侧区域外的图片，保留右边文字的独立空间 */
 .art {
   position: absolute;
-  width: 59.3%;
-  height: 100%;
+  width: 59.3%; height: 100%;
   overflow: hidden;
   user-select: none;
 }
 
-/* 七张封面的层次由 HTML 中的 top 和 z-index 决定。 */
+/* 先将整组封面的左上角放到区域中点，再向左、向上各移自身的一半 */
 .stack {
-  position: absolute;
-  top: 50%;
+  position: absolute; top: 50%;
   left: 50%;
+  /* 宽度同时受舞台高度和左侧区域宽度限制 */
   width: min(47.5%, max(264px, calc(var(--scene-height) * .532)));
+  /* 固定为正方形，七张图片共用相同的旋转中心 */
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
 }
+
+/* 每张封面的上下位置和层次写在 HTML 的 top 与 z-index 中 */
 .sleeve {
   position: absolute;
   left: 0;
-  width: 100%;
-  height: 100%;
-  /* 先旋转正方形，再压低高度，形成倾斜叠放的效果。 */
+  width: 100%; height: 100%;
+  /* 变换从右向左生效。先旋转 43 度，再将纵向压到约一半 */
   transform: scale(1.065, .503) rotate(43deg);
 }
+
+/* 默认让外层接收悬停，图片本身可以单独移动 */
 .sleeve img {
-  width: 100%;
-  height: 100%;
+  width: 100%; height: 100%;
+  /* 非正方形的素材等比裁切到正方形中 */
   object-fit: cover;
-  /* 只移动图片，封面原来的位置仍然响应悬停。 */
   pointer-events: none;
+  /* 移出时按这条曲线收回封面 */
   transition: transform .25s cubic-bezier(.22, .68, .29, 1);
 }
-/* 悬停时朝右抽出，离开后回到原位。 */
-@media (hover: hover) {
-  .sleeve:hover img {
-    transform: translate(17%, -16%);
-    transition: transform .21s cubic-bezier(.16, .74, .24, 1);
-    pointer-events: auto;
-  }
+
+/* 图片沿旋转后的局部坐标移动，屏幕上看到的方向接近水平向右 */
+.sleeve:hover img {
+  transform: translate(17%, -16%);
+  transition: transform .21s cubic-bezier(.16, .74, .24, 1);
+  /* 抽出的部分也能接收鼠标，移到图边时仍保持悬停 */
+  pointer-events: auto;
 }
 
-/* 右边是曲名，向左排署名。长短曲名都沿分隔线居中。 */
+/* vertical-rl 表示文字自上而下，后面的列依次排在左边 */
 .track-info {
-  position: absolute;
-  top: 50%;
+  position: absolute; top: 50%;
   right: 21%;
+  /* 高度取实际文字长度，配合 translateY 使不同曲名都能居中 */
   height: max-content;
   transform: translateY(-50%);
   writing-mode: vertical-rl;
 }
+
+/* 字号同时参考屏幕宽度和高度，曲名始终放在同一列 */
 #trackName {
-  font-size: clamp(44px, min(6.4vw, 10vh), 89px);
-  line-height: 1.1;
+  font-size: clamp(44px, min(6.4vw, 10vh), 89px); line-height: 1.1;
   letter-spacing: .12em;
   white-space: nowrap;
 }
+
+/* 署名右侧的细线将曲名与作者分开 */
 #credit {
   margin: .4em clamp(22px, 3vw, 56px) 0 0;
   padding-right: clamp(16px, 1.9vw, 34px);
   border-right: 1px solid #d6bd9761;
-  font-size: clamp(17px, 1.65vw, 28px);
-  line-height: 1.85;
+  font-size: clamp(17px, 1.65vw, 28px); line-height: 1.85;
   letter-spacing: .15em;
   color: #d6bd97;
+  /* 保留 data-credit 里的换行，词曲和演唱各占一列 */
   white-space: pre;
 }
 
-/* 窄屏上方留给唱片，下方的竖排文字整体居中。 */
-@media (max-width: 784px) {
-  #stage { min-height: 553px; background-position: center top }
-  .art { width: 100%; height: 54.8% }
-  .stack { width: min(47.5%, max(161px, calc(var(--scene-height) * .292))) }
-  .track-info { top: 57%; right: 50%; transform: translateX(50%) }
-  #trackName { font-size: clamp(28px, min(10vw, 4.8vh), 45px) }
-  #credit { margin-right: 20px; padding-right: 13px; font-size: clamp(14px, 3.8vw, 18px) }
-}
+/* 减少动态效果时直接切换位置，曲名更新仍然有效 */
 @media (prefers-reduced-motion: reduce) {
-  .sleeve img, .sleeve:hover img { transition: none }
+  .sleeve img, .sleeve:hover img { transition: none; }
 }

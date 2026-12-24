@@ -1,103 +1,200 @@
 @charset "utf-8";
-/* 专栏和文章共用电影主页的漆面顶栏。两侧等宽，栏目名保持居中。 */
-/* 顶栏中部与目录页片名同一套马善政毛笔体（SIL OFL 1.1）。
-   这里只收五个专栏名的字：剧情 / 人物 / 配乐 / 画面 / 台词。 */
-@font-face{
-  font-family:"Ma Shan Zheng";
-  src:url("../../fonts/MaShanZheng/column-title.woff2") format("woff2");
-  font-weight:400;
-  font-display:swap;
+
+/* 顶栏沿用电影目录的毛笔字，这份本地字体只收录五个栏名用到的字 */
+@font-face {
+  font-family: "Ma Shan Zheng";
+  src: url("../../fonts/MaShanZheng/column-title.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
-.feature-site{--mast-height:64px}
-.feature-site .topbar{
-  position:sticky;top:0;z-index:60;
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
-  min-height:var(--mast-height);gap:12px;padding:10px clamp(12px,3vw,32px);
-  background:linear-gradient(175deg,#90262d,#731721 60%,#63171e);
-  box-shadow:inset 0 1px #ffffff24,0 3px 12px #17040838;
-  border-bottom:1px solid #450e16
+
+/* 顶栏高度同时用于计算专栏首屏的剩余空间 */
+.feature-site { --mast-height: 64px; }
+
+/* 左右两列平分剩余宽度，中间一列按标题宽度分配 */
+.feature-site .topbar {
+  /* sticky 保留原来的位置，滚动到顶后再吸附 */
+  position: sticky; top: 0;
+  /* 层级高于首屏剧照和轮播按钮 */
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: var(--mast-height);
+  gap: 12px;
+  /* 左右留白随窗口宽度调整，最小 12px，最大 32px */
+  padding: 10px clamp(12px, 3vw, 32px);
+  background: linear-gradient(175deg, #90262d, #731721 60%, #63171e);
+  /* 内阴影勾出亮边，外阴影将顶栏与下方内容分开 */
+  box-shadow: inset 0 1px #ffffff24, 0 3px 12px #17040838;
+  border-bottom: 1px solid #450e16;
 }
-.column-title{
-  color:#fff;white-space:nowrap;justify-self:center;
-  font:400 clamp(18px,2.5vw,32px)/1.15 "Ma Shan Zheng",var(--song);
-  letter-spacing:0
+
+/* 专栏和文章顶栏只显示两个字，标题链接仍能回到电影目录 */
+.column-title {
+  color: #fff;
+  white-space: nowrap;
+  justify-self: center;
+  font: 400 clamp(18px, 2.5vw, 32px)/1.15 "Ma Shan Zheng", var(--song);
+  letter-spacing: 0;
 }
-.column-title a{display:block}
-.feature-site .topbar :is(.mast-actions,.topnav){
-  display:flex;align-items:center;gap:8px
+.column-title a { display: block; }
+
+/* 两组操作各用一行 Flex 布局，组内间距相同 */
+.feature-site .topbar :is(.mast-actions, .topnav) {
+  display: flex; align-items: center;
+  gap: 8px;
 }
-.mast-actions{justify-self:start}
-.feature-site .topbar .topnav{justify-self:end}
-.feature-site :is(.contents-key,.topbar .back,.topbar .topnav a){
-  box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:7px;
-  padding:4px clamp(6px,1.1vw,14px);font:400 14px/1.75 var(--song);
-  border:1px solid #f4c5af73;border-radius:24px;color:#fff5e8;
-  background:linear-gradient(#ffffff12,#25030924),#84232b;
-  min-height:38px;cursor:pointer;white-space:nowrap;
-  box-shadow:inset 0 1px #fff3,0 2px 0 #23030899,0 4px 7px #15050533;
-  transition:translate .14s,box-shadow .14s,background-color .16s,color .16s
+
+/* 返回和目录靠左，全站入口靠右 */
+.mast-actions { justify-self: start; }
+.feature-site .topbar .topnav { justify-self: end; }
+
+/* :is 把三类按钮合并到同一条规则里 */
+.feature-site :is(.contents-key, .topbar .back, .topbar .topnav a) {
+  /* 指定尺寸包含内边距和边框，按钮高度更容易对齐 */
+  box-sizing: border-box;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  /* 图标与文字之间的间距只在两者同时出现时生效 */
+  gap: 7px;
+  padding: 4px clamp(6px, 1.1vw, 14px);
+  font: 400 14px/1.75 var(--song);
+  border: 1px solid #f4c5af73;
+  border-radius: 24px;
+  color: #fff5e8;
+  /* 上层半透明渐变保留了下方红色底色 */
+  background: linear-gradient(#ffffff12, #25030924), #84232b;
+  min-height: 38px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px #fff3, 0 2px 0 #23030899, 0 4px 7px #15050533;
+  /* 悬停和移出共用过渡，避免高度变化影响旁边的按钮 */
+  transition: translate .14s, box-shadow .14s, background-color .16s, color .16s;
 }
-.feature-site :is(.topbar,#contents) svg{
-  width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;
-  stroke-linecap:round;stroke-linejoin:round
+
+/* SVG 图标沿用文字颜色，线段的端点和转角都采用圆角 */
+.feature-site :is(.topbar, #contents) svg {
+  width: 17px; height: 17px;
+  /* 窗口变窄时仍保留图标原来的大小 */
+  flex: none;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
 }
-@media(hover:hover){
-  .feature-site :is(.contents-key,.topbar .back,.topbar .topnav a):hover{
-    translate:0 -2px;box-shadow:inset 0 1px #fff5,0 3px 0 #29040b99,0 6px 12px #15050555;
-    background:#a63939
+
+/* 悬停上移，阴影随之加深 */
+.feature-site :is(.contents-key, .topbar .back, .topbar .topnav a):hover {
+  translate: 0 -2px;
+  box-shadow: inset 0 1px #fff5, 0 3px 0 #29040b99, 0 6px 12px #15050555;
+  background: #a63939;
+}
+
+/* 按下时改为向下偏移，缩短反馈时间 */
+.feature-site :is(.contents-key, .topbar .back, .topbar .topnav a):active {
+  translate: 0 2px;
+  box-shadow: inset 0 2px 5px #20030970;
+  transition-duration: 50ms;
+}
+
+/* 用键盘依次访问顶栏和目录时，浅色外框标明焦点 */
+.feature-site :is(.topbar, #contents) :focus-visible {
+  outline: 2px solid #fff6dc;
+  outline-offset: 3px;
+}
+
+/* 阅读页的红线贴在顶栏下沿，由 reader.js 写入缩放比例 */
+.reading-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%; height: 2px;
+  background: #ff5045;
+  /* 进度线不接收点击，避免遮住链接 */
+  pointer-events: none;
+  /* 左边固定，右端随阅读进度向外延伸 */
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* 侧边目录。固定在窗口左侧，滚动正文不会改变它的位置 */
+#contents {
+  position: fixed; inset: 0 auto 0 0;
+  /* 取消原生 dialog 的自动居中 */
+  margin: 0; padding: 13px clamp(12px, 3vw, 32px);
+  width: min(340px, 88vw);
+  /* 覆盖浏览器对对话框宽高的默认限制 */
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-right: 1px solid #ffdeba42;
+  color: #fff2dc;
+  background: linear-gradient(165deg, #791e26, #46151c 65%, #321116);
+  /* 目录过长时只在面板内滚动 */
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+
+/* 浏览器在打开 dialog 时自动添加 open 属性 */
+#contents:not([open]) { display: none; }
+
+/* ::backdrop 属于模态对话框的遮罩层，用半透明色压暗背景 */
+#contents::backdrop { background: #12070b66; }
+
+/* 打开目录期间，页面主体暂停滚动 */
+html:has(#contents[open]) { overflow: hidden; }
+
+/* 导航上方的留白取决于窗口高度 */
+#contents nav { margin-top: clamp(20px, 7vh, 80px); font: 600 22px/1.45 var(--song); }
+
+/* 整行都属于链接，鼠标不必精确对准文字 */
+#contents a {
+  display: flex; align-items: center;
+  gap: 12px;
+  padding: 14px 6px;
+  color: inherit;
+  /* 用上边框区分主要入口 */
+  border-top: 1px solid #ffead534;
+  text-decoration: none;
+}
+#contents em { font: italic 20px var(--latin); }
+
+/* 五个专栏缩进一级，和影片介绍等入口区分开 */
+#contents .contents-list { padding: 0 0 16px 20px; }
+
+#contents .contents-list a {
+  border: 0;
+  font-size: 18px;
+  font-weight: 400;
+  padding-block: 9px;
+}
+
+/* 键盘焦点与鼠标悬停使用相同反馈 */
+#contents a:is(:hover, :focus-visible) { background: #ffffff12; translate: 4px; }
+
+/* 当前专栏的红色短线通过自动左边距推到最右 */
+#contents a[aria-current]::after {
+  content: "";
+  margin-left: auto;
+  width: 16px;
+  border-bottom: 3px solid #ff7260;
+}
+
+/* 目录刚打开时从自身宽度以外滑入，结束位置沿用默认布局 */
+@media (prefers-reduced-motion: no-preference) {
+  #contents[open] { animation: drawer-in .24s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes drawer-in {
+    from { transform: translateX(-100%); }
   }
 }
-.feature-site :is(.contents-key,.topbar .back,.topbar .topnav a):active{
-  translate:0 2px;box-shadow:inset 0 2px 5px #20030970;transition-duration:50ms
-}
-.feature-site :is(.topbar,#contents) :focus-visible{outline:2px solid #fff6dc;outline-offset:3px}
-/* 专栏以整页为范围，文章由 reader.js 单独按正文的末尾计算进度。 */
-.topbar :is(.scrollbar,.reading-progress){
-  position:absolute;left:0;bottom:-1px;width:100%;height:2px;
-  background:#ff5045;pointer-events:none;transform-origin:0 50%;transform:scaleX(var(--scroll,0))
-}
-#contents{
-  position:fixed;inset:0 auto 0 0;margin:0;padding:13px clamp(12px,3vw,32px);
-  width:min(340px,88vw);max-width:none;height:100%;max-height:none;
-  border:0;border-right:1px solid #ffdeba42;color:#fff2dc;
-  background:linear-gradient(165deg,#791e26,#46151c 65%,#321116);
-  overscroll-behavior:contain;overflow:auto
-}
-#contents:not([open]){display:none}
-#contents::backdrop{background:#12070b66}
-html:has(#contents[open]){overflow:hidden}
-#contents nav{margin-top:clamp(20px,7vh,80px);font:600 22px/1.45 var(--song)}
-#contents a{
-  display:flex;align-items:center;gap:12px;padding:14px 6px;
-  color:inherit;border-top:1px solid #ffead534;text-decoration:none
-}
-#contents em{font:italic 20px var(--latin)}
-#contents .contents-list{padding:0 0 16px 20px}
-#contents .contents-list a{border:0;font-size:18px;font-weight:400;padding-block:9px}
-#contents a:is(:hover,:focus-visible){background:#ffffff12;translate:4px}
-#contents a[aria-current]::after{content:"";margin-left:auto;width:16px;border-bottom:3px solid #ff7260}
-@media(prefers-reduced-motion:no-preference){
-  #contents[open]{animation:drawer-in .24s cubic-bezier(.2,.7,.2,1)}
-  @keyframes drawer-in{from{transform:translateX(-100%)}}
-}
-@media(max-width:720px){
-  .feature-site .topbar{gap:5px;padding-inline:10px}
-  .feature-site .topbar :is(.mast-actions,.topnav){gap:4px}
-  .feature-site :is(.contents-key,.topbar .back,.topbar .topnav a){font-size:13px}
-}
-@media(max-width:480px){
-  .feature-site :is(.contents-key,.topbar .back,.topbar .topnav a){
-    font-size:0;gap:0;width:40px;min-height:40px;padding:0
-  }
-  .contents-key span,.mast-actions .back span{display:none}
-}
-@media(max-width:295px){
-  .feature-site .topbar{padding-inline:5px;gap:2px}
-  .column-title{font-size:16px;letter-spacing:0;padding:0}
-  .feature-site :is(.contents-key,.topbar .back,.topbar .topnav a){width:34px}
-}
-@media(prefers-reduced-motion:reduce){
-  .feature-site :is(.contents-key,.topbar .back,.topbar .topnav a),#contents a:is(:hover,:focus-visible){
-    transition:none;translate:none!important
+
+/* 减少动态效果时取消位移，仍保留颜色变化 */
+@media (prefers-reduced-motion: reduce) {
+  .feature-site :is(.contents-key, .topbar .back, .topbar .topnav a),
+  #contents a:is(:hover, :focus-visible) {
+    transition: none;
+    translate: none !important;
   }
 }

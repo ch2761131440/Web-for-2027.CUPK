@@ -2,40 +2,56 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- 保持从站点根目录解析本地资源，可直接离线打开。 -->
+  <!-- 向上两级回到根目录，统一后续资源的相对路径 -->
   <base href="../../">
   <title>剧情专栏 · 霸王别姬 · 影脏影腑</title>
   <link rel="icon" href="images/logo.png">
+
+  <!-- 先加载基础样式，再由 scene.css 引入共用顶栏 -->
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/columns/scene.css?v=2">
+  <link rel="stylesheet" href="css/columns/scene.css">
+  <!-- 五栏共用文章入口和标题动画。首屏的布局细节放在本栏同名样式表里 -->
+  <link rel="stylesheet" href="css/columns/shelf.css">
+  <link rel="stylesheet" href="css/columns/stage.css">
   <link rel="stylesheet" href="css/columns/plot.css">
-<link rel="stylesheet" href="css/tour.css?v=6">
+  <link rel="stylesheet" href="css/tour.css?v=6">
 </head>
-<body id="top" class="feature-site" data-page="column" data-column="剧情" data-section="plot">
+
+<!-- feature-site 限定样式的作用范围，避免专栏样式影响其他页面 -->
+<body id="top" class="feature-site" data-page="column">
+
+  <!-- 顶栏随页面滚动吸顶，左右两组按钮之间是专栏名 -->
   <header class="topbar">
     <div class="mast-actions">
+      <!-- 返回链接中的 #card-plot 指向电影目录中的剧情卡片 -->
       <a class="back" href="catalog.html#card-plot" aria-label="返回《霸王别姬》专题区" title="返回《霸王别姬》专题区">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span>
       </a>
+      <!-- aria-controls 指向目录，aria-expanded 记录开关状态 -->
       <button type="button" id="openContents" class="contents-key" aria-label="打开目录" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
       </button>
     </div>
+
+    <!-- 页面只设一个主标题，首屏和文章列表在 main 中分区 -->
     <h1 class="column-title" id="columnTitle"><a href="catalog.html#card-plot" title="返回《霸王别姬》影片目录">剧情</a></h1>
+    <!-- 导航图标只作装饰，链接名称取自旁边的文字 -->
     <nav class="topnav" aria-label="全站导航">
       <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>首页</a>
       <a href="pages/account/personal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/></svg>个人</a>
     </nav>
-    <span class="scrollbar" id="scrollbar" aria-hidden="true"></span>
   </header>
+
+  <!-- 原生 dialog 打开后聚焦“收起”按钮，也支持 Esc 关闭 -->
   <dialog id="contents" aria-label="目录导航">
     <button type="button" class="contents-key" aria-label="关闭目录" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>收起</span>
     </button>
+    <!-- 带 # 的地址会定位到目标页面内的指定区域 -->
     <nav aria-label="影片与专栏">
       <a href="catalog.html#hero">影片介绍</a>
       <a href="catalog.html#columns">五个专题</a>
+      <!-- aria-current 标出所属的剧情专栏，右侧红线由 masthead.css 绘制 -->
       <div class="contents-list">
         <a href="pages/columns/plot.html" aria-current="page">剧情</a>
         <a href="pages/columns/role.html">人物</a>
@@ -43,13 +59,17 @@
         <a href="pages/columns/image.html">画面</a>
         <a href="pages/columns/line.html">台词</a>
       </div>
-      <a href="pages/discuss/board.html">话题榜 <em>Board</em></a>
+      <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
     </nav>
   </dialog>
+
+  <!-- 剧情专栏的首屏从这里开始，下面依次是三篇精选和两篇普通文章 -->
   <main class="columnmain">
     <section class="chapter-scene" aria-labelledby="columnTitle">
-      <!-- 章号只在选中时浮现，章名在屏幕中间保持原位。 -->
+      <!-- 章名是按钮，鼠标移入和键盘激活都能选择章节 -->
+      <!-- 每行高度相同，悬停时只改变显示状态，避免目录上下跳动 -->
       <div class="chapter-list" role="group" aria-label="李碧华《霸王别姬》原著目录">
+        <!-- 第一章对应 act-1。章号放在 em 里，由 CSS 定位在章名左侧 -->
         <button type="button" class="chapter" aria-pressed="false" aria-controls="act-1"><span><em>第一章</em>暑去寒来春复秋</span></button>
         <button type="button" class="chapter" aria-pressed="false" aria-controls="act-2"><span><em>第二章</em>野草闲花满地愁</span></button>
         <button type="button" class="chapter" aria-pressed="false" aria-controls="act-3"><span><em>第三章</em>力拔山兮气盖世</span></button>
@@ -59,12 +79,18 @@
         <button type="button" class="chapter" aria-pressed="false" aria-controls="act-7"><span><em>第七章</em>汉兵已略地 四面楚歌声</span></button>
         <button type="button" class="chapter" aria-pressed="false" aria-controls="act-8"><span><em>第八章</em>君王意气尽 贱妾何聊生</span></button>
         <button type="button" class="chapter" aria-pressed="false" aria-controls="act-9"><span><em>第九章</em>八千子弟俱散尽</span></button>
+        <!-- 按钮编号从 1 开始，脚本中的数组下标从 0 开始。末行对应下标 9 -->
         <button type="button" class="chapter" aria-pressed="false" aria-controls="act-10"><span><em>第十章</em>虞兮虞兮奈若何</span></button>
       </div>
+
+      <!-- 剧照层与章名列表分开。改动一张图片时，对应关系仍由按钮的 aria-controls 决定 -->
+      <!-- 进入页面时所有独立剧照都隐藏，显示的是目录的默认背景 -->
       <div class="chapter-panels" aria-live="polite" aria-atomic="true">
+        <!-- 外层 act 控制显隐，内层 act-art 负责从所选章名所在高度向上下展开 -->
         <div class="act" id="act-1" aria-hidden="true">
           <div class="act-art"><img src="images/columns/stills/im5-0.jpg" alt="练功的小豆子和小石头" decoding="async"></div>
         </div>
+        <!-- right 将暗部换到另一侧，给人物面部留出亮区 -->
         <div class="act right" id="act-2" aria-hidden="true">
           <div class="act-art"><img src="images/bts.jpg" alt="小豆子含着泪，嘴角带血" decoding="async"></div>
         </div>
@@ -77,6 +103,8 @@
         <div class="act right" id="act-5" aria-hidden="true">
           <div class="act-art"><img src="images/columns/shot-11-96.webp" alt="灯光下递出的宝剑" decoding="async"></div>
         </div>
+
+        <!-- 这张照片从底部对齐，裁切比例见 plot.css 中的 #act-6 img -->
         <div class="act right" id="act-6" aria-hidden="true">
           <div class="act-art"><img src="images/columns/stills/im6-3.jpg" alt="台上的程蝶衣" decoding="async"></div>
         </div>
@@ -94,41 +122,94 @@
         </div>
       </div>
     </section>
-    <!-- 每栏三篇精选，两篇普通图文。 -->
+
+    <!-- 文章区的五个入口都写在本页。每个链接直接指向一篇 HTML，脚本只改变展示效果 -->
     <div class="shelf" id="shelf">
       <section class="featured" aria-labelledby="featuredTitle">
-        <h2 class="section-heading" id="featuredTitle"><span>精选帖子</span></h2>
+        <!-- 标题的两个伪元素组成半圆。整行进入窗口后，unfold.js 移除 folded 类 -->
+        <!-- span 始终为文字预留位置，i 用边框画向下的小箭头 -->
+        <h2 class="section-heading" id="featuredTitle"><span>精选帖子</span><i aria-hidden="true"></i></h2>
+
+        <!-- 左右按钮控制同一条轨道，一次移动一张卡片 -->
         <div class="reel" role="region" aria-roledescription="轮播" aria-label="精选文章">
           <button type="button" class="turn turn-prev" aria-label="上一张" aria-controls="featuredGrid">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg>
           </button>
+          <!-- 外层裁掉超出范围的部分，内层轨道一次移动一张卡片和一个间距 -->
           <div class="reel-view">
-            <div id="featuredGrid" class="reel-track"></div>
+            <!-- 三个入口随节点一起移动，卡片的 id 和链接保持配对 -->
+            <div id="featuredGrid" class="reel-track">
+              <!-- 第 1 篇从 plot-01.html 返回时，浏览器按 #slot-1 找到这张卡片 -->
+              <!-- 封面和标题共用一个链接，图片的 alt 留空以免重复朗读标题 -->
+              <article class="entry" id="slot-1">
+                <a class="card-link" href="pages/columns/essays/plot-01.html">
+                  <div class="frame"><img src="images/columns/stills/still0.jpg" alt="" draggable="false"></div>
+                  <h3>《霸王别姬》电影浅析</h3>
+                </a>
+              </article>
+
+              <!-- 初始时第二张位于正中，两侧卡片由 CSS 略微缩小 -->
+              <article class="entry" id="slot-2">
+                <a class="card-link" href="pages/columns/essays/plot-02.html">
+                  <div class="frame"><img src="images/still-plot.jpg" alt="" draggable="false"></div>
+                  <h3>关于《霸王别姬》</h3>
+                </a>
+              </article>
+
+              <!-- 最后一张切到中间后，下一次前进会重新显示第一张居中 -->
+              <article class="entry" id="slot-3">
+                <a class="card-link" href="pages/columns/essays/plot-03.html" aria-label="原著好，但还不够好，陈凯歌的改编确实该吹一辈子。">
+                  <div class="frame"><img src="images/columns/stills/p14-9.jpg" alt="" draggable="false"></div>
+                  <h3>陈凯歌和芦苇改动了什么？</h3>
+                </a>
+              </article>
+            </div>
           </div>
           <button type="button" class="turn turn-next" aria-label="下一张" aria-controls="featuredGrid">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5"/></svg>
           </button>
+          <!-- 开始切换时写入目标卡片的标题，供读屏软件播报 -->
           <span class="reel-status" aria-live="polite" aria-atomic="true"></span>
         </div>
       </section>
-      <!-- 扩展区采用普通图文列表，和精选互斥。 -->
+
+      <!-- 下方两篇按行排列，整行都能点击。slot-4 和 slot-5 也各有独立的返回位置 -->
       <section class="explore" id="explore" aria-labelledby="moreTitle">
         <div class="more-head"><h2 id="moreTitle">探索更多</h2></div>
-        <div id="moreList"></div>
+        <div id="moreList">
+          <!-- 图片在页面下方，loading="lazy" 允许浏览器在接近可视区域时再加载 -->
+          <a class="row" id="slot-4" href="pages/columns/essays/plot-04.html" aria-label="在《霸王别姬》中，为何段小楼在被日军抓捕时宁死不屈，却在后期动乱中不惜出卖蝶衣菊仙以求自保？">
+            <img class="row-art" src="images/columns/essays/still-157.jpg" alt="" loading="lazy">
+            <h3>段小楼为什么会在批斗中改口？</h3>
+            <span class="row-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <!-- 方向箭头只提示可以进入文章，不额外绑定点击事件 -->
+          <a class="row" id="slot-5" href="pages/columns/essays/plot-05.html">
+            <img class="row-art" src="images/columns/essays/post-12-09.jpg" alt="" loading="lazy">
+            <h3>虞兮奈若何</h3>
+            <span class="row-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </section>
-      <noscript>请开启 JavaScript 查看本栏文章。</noscript>
-      <p id="empty" class="no-content" hidden>本专栏暂未收录帖子。</p>
     </div>
   </main>
-  <!-- 专栏清单先于公共入口载入。 -->
+
+  <!-- 公共脚本记录目录和个人中心的返回位置，文章入口仍直接写在本页 -->
   <script src="javascript/data.js?v=pc-2"></script>
-  <script src="javascript/columns/registry.js"></script>
   <script src="javascript/common.js?v=pc-4"></script>
-  <script src="javascript/columns/chapters.js"></script>
+
+  <!-- 剧情首屏的事件处理集中在 hero/plot.js，和本页及其样式表同名 -->
+  <script src="javascript/columns/hero/plot.js"></script>
+
+  <!-- 脚本放在正文之后，此时上面的按钮、卡片和标题都已解析完成 -->
+  <!-- 五个专栏共用目录、精选轮播和半圆展开这三个脚本 -->
   <script src="javascript/columns/masthead.js"></script>
   <script src="javascript/columns/shelf.js"></script>
   <script src="javascript/columns/unfold.js"></script>
-<script src="javascript/soundtrack.js"></script>
-<script src="javascript/tour.js?v=8"></script>
+
+  <!-- 背景音乐和网站引导由小组公共脚本处理 -->
+  <script src="javascript/soundtrack.js"></script>
+  <script src="javascript/tour.js?v=8"></script>
 </body>
 </html>
