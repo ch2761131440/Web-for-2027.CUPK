@@ -1,13 +1,32 @@
 body{background:#131211;color:#eee7db;font:17px/1.8 "Songti SC",SimSun,serif}
 body .topbar{background:#191715;border-color:#ffffff20;align-items:center}
-body .topbar :is(.credits-back,.pagename,.topnav a),.archive a{color:#e9e2d6}
+body .topbar .credits-back,.archive a{color:#e9e2d6}
+/* 与搜索页“个人中心”一致，悬停时由浅灰过渡到亮白。 */
+.topbar .topnav a{
+  color:rgba(246,244,239,.68);
+  text-decoration:none;
+  transition:color .2s ease;
+}
+.topbar .topnav a:focus-visible{outline:1px solid rgba(246,244,239,.62);outline-offset:4px}
+@media (hover:hover){
+  .topbar .topnav a:hover{color:#f6f4ef;text-decoration:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .topbar .topnav a{transition:none}
+}
 .archive{max-width:1540px;margin:auto;padding:0 6vw}
 .intro,.desk{display:grid;grid-template-columns:1.65fr 1fr;gap:5vw;align-items:center}
-.intro{padding:2vh 0}
-.intro>p,.crew p,#story{color:#c8bfb4}
+.intro{padding:32px 0}
+.crew p,#story{color:#c8bfb4}
+.group-name{
+  display:flex;align-items:center;gap:16px;margin:0;
+  font-size:clamp(21px,1.8vw,27px);font-weight:600;line-height:1.4;
+  letter-spacing:.14em;color:#e48a79;
+}
+.group-name::after{content:"";width:2.4em;height:1px;background:currentColor}
 .date{font:14px/2 Georgia,serif;letter-spacing:.12em;color:#d98070}
 h1,h2,h3{font-family:"Songti SC",serif;line-height:1.3;color:#fff6e6}
-h1{font-size:clamp(54px,5.2vw,100px);letter-spacing:.08em}
+h1{font-size:clamp(54px,5.2vw,100px);letter-spacing:.08em;margin:8px 0 0}
 h2{font-size:clamp(24px,2.1vw,40px);margin:8px 0 16px}
 .desk{align-items:start;border-top:1px solid #ffffff30;padding:22px 0 6vh}
 .frame{position:relative;aspect-ratio:1.6;overflow:hidden;background:black}
@@ -33,7 +52,6 @@ h2{font-size:clamp(24px,2.1vw,40px);margin:8px 0 16px}
 .crew{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;margin:36px 0}
 h3{font-size:26px;margin-bottom:10px}
 @media(max-width:850px){.intro,.desk,.crew{grid-template-columns:1fr;gap:20px}.intro br{display:none}.archive{font-size:16px}.desk{padding-top:20px}}
-.intro{padding:32px 0}
 .repo{justify-self:end;font:15px Georgia,serif;text-decoration:none}
 #log a{display:grid;grid-template-columns:3em 3.5em 1fr auto;gap:10px;font-size:15px;line-height:1.5;padding:15px 0}
 #log time{color:#b6aba1;font:14px Georgia,serif}

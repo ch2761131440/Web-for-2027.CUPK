@@ -5,15 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="../">
 <link rel="icon" href="images/logo.png">
-<title>制作成员 · 影脏影腑</title>
+<title>幕后花絮 · 影脏影腑</title>
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/members.css">
+<link rel="stylesheet" href="css/members.css?v=2">
 <link rel="stylesheet" href="css/tour.css?v=8">
 </head>
 <body data-page="members">
 <header class="topbar">
   <a class="credits-back" href="index.html">← 返回</a>
-  <span class="pagename">制作成员</span>
   <nav class="topnav" aria-label="全站导航">
     <a href="index.html">首页</a>
     <a href="pages/account/personal.html">个人</a>
@@ -22,7 +21,10 @@
 
 <main class="archive">
  <header class="intro">
-  <div><p class="date">第五组　／　2026.12.18 — 12.25</p><h1>幕后花絮</h1></div>
+  <div>
+    <p class="group-name">第五组</p>
+    <h1>幕后花絮</h1>
+  </div>
   <a class="repo" href="https://github.com/ch2761131440/Web-for-2027.CUPK/commits/main/" target="_blank" rel="noopener">GitHub 提交记录　↗</a>
  </header>
  <section class="desk" aria-label="制作记录">
@@ -30,7 +32,7 @@
    <div class="frame"><img id="still" src="images/credits/search.jpg" alt="搜索首页"><img id="draft" src="images/credits/sketch.jpg" alt="首页手稿中的站名和搜索框"><input type="range" id="wipe" aria-label="拖动比较首页手稿和成品" min="0" max="100" value="48"></div>
    <div class="controls"><button id="prev" aria-label="上一页">←</button><span id="caption">拖动分界线，对照手稿与首页</span><button id="next" aria-label="下一页">→</button></div>
   </div>
-  <div class="notes"><div id="parts"><button>首页</button><button>目录</button><button>人物</button><button>阅读</button><button>话题</button><button>个人</button></div>
+  <div class="notes"><div id="parts"><button>首页</button><button>目录</button><button>专栏</button><button>阅读</button><button>话题</button><button>个人</button></div>
    <article aria-live="polite"><p class="date" id="when"></p><h2 id="heading"></h2></article>
    <div id="log" aria-label="相关 GitHub 提交"></div>
   </div>
@@ -39,12 +41,11 @@
  <article><h3>陈昊</h3><p>首页字标、片名搜索与快门切镜</p><p>目录侧栏、文章剪报和五组专题动效</p><p>跨页引导、音乐控件与成员页</p></article>
  <article><h3>韩景博</h3><p>目录初版、视频展开与卡片堆叠</p><p>话题排序、撰写、详情弹窗和评论</p><p>个人中心、收藏、通知与返回定位</p></article>
  <article><h3>陈燊哲</h3><p>剧情十章、五人群像和唱片展示</p><p>双胶片画面、竖排台词与专题轮播</p><p>25 篇文章的整理排版、阅读页和配图</p></article>
- </div><a href="index.html">回到首页　↗</a></section>
+ </div></section>
 </main>
 <script src="javascript/members.js"></script>
 <script src="javascript/data.js?v=pc-2"></script>
 <script src="javascript/common.js?v=pc-4"></script>
-<script src="javascript/soundtrack.js"></script>
 <script src="javascript/tour.js?v=11"></script>
 </body>
 </html>
