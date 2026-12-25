@@ -5,7 +5,8 @@
   font-family: "Ma Shan Zheng";
   src: url("../../fonts/MaShanZheng/column-title.woff2") format("woff2");
   font-weight: 400;
-  font-display: swap;
+  /* 标题字体只有几 KB：先等字体到位再显示，避免回退字体一闪而过 */
+  font-display: block;
 }
 
 /* 顶栏高度同时用于计算专栏首屏的剩余空间 */

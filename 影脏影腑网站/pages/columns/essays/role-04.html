@@ -8,14 +8,15 @@
   <!-- 页面简介供搜索工具读取，正文导语放在标题下方 -->
   <meta name="description" content="蝶衣和菊仙都在等自己的霸王。换一个角度看，段小楼与他们究竟谁更像虞姬？">
   <link rel="icon" href="images/logo.png">
+  <link rel="preload" href="fonts/MaShanZheng/column-title.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- 先加载基础样式，再由 scene.css 引入共用顶栏 -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/comments.css?v=4">
-  <link rel="stylesheet" href="css/columns/scene.css">
+  <link rel="stylesheet" href="css/columns/scene.css?v=3">
   <!-- reader.css 负责纸面和正文排版，评论框外观由 comments.css 控制 -->
-  <link rel="stylesheet" href="css/columns/reader.css">
-  <link rel="stylesheet" href="css/tour.css?v=6">
+  <link rel="stylesheet" href="css/columns/reader.css?v=2">
+  <link rel="stylesheet" href="css/tour.css?v=8">
 </head>
 
 <!-- 公共脚本读取 body 的 data-page，据此执行文章页的初始化 -->
@@ -65,7 +66,7 @@
         <a href="pages/columns/image.html">画面</a>
         <a href="pages/columns/line.html">台词</a>
       </div>
-      <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
+      <a href="pages/discuss/board.html">话题榜 <em>Board</em></a>
     </nav>
   </dialog>
 
@@ -241,6 +242,6 @@
 
   <!-- 背景音乐和网站引导由小组公共脚本处理 -->
   <script src="javascript/soundtrack.js"></script>
-  <script src="javascript/tour.js?v=8"></script>
+  <script src="javascript/tour.js?v=10"></script>
 </body>
 </html>

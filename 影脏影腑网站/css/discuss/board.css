@@ -11,7 +11,8 @@
   font-family:"Ma Shan Zheng";
   src:url("../../fonts/MaShanZheng/topic-title.woff2") format("woff2");
   font-weight:400;
-  font-display:swap;
+  /* 标题字体只有几 KB：先等字体到位再显示，避免回退字体一闪而过 */
+  font-display:block;
 }
 .board-brand{
   grid-column:2;
@@ -53,6 +54,22 @@ body.feature-site{
   --hair-hi:rgba(236,228,212,.5);
   --ink-dk:#17130d;
   --motion:cubic-bezier(.18,.77,.22,1);
+  /* 按钮与高亮用色：原先由 scene.css 的 .feature-site 提供，现在榜页自己带着 */
+  --light:#ece4d4;
+  --muted:#b9b1a2;
+  --red:#b4261c;
+}
+
+/* 顶栏底边的阅读进度线：随滚动由 common.js 写入 --scroll。
+   绝对定位，不参与顶栏的网格排版（否则会把顶栏撑高一行）。 */
+.topbar .scrollbar{
+  position:absolute;
+  left:0; bottom:-1px;
+  width:100%; height:2px;
+  background:#ff5045;
+  pointer-events:none;
+  transform-origin:0 50%;
+  transform:scaleX(var(--scroll,0));
 }
 
 .feature-site .boardmain{

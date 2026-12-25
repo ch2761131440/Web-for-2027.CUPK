@@ -6,15 +6,16 @@
   <base href="../../">
   <title>剧情专栏 · 霸王别姬 · 影脏影腑</title>
   <link rel="icon" href="images/logo.png">
+  <link rel="preload" href="fonts/MaShanZheng/column-title.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- 先加载基础样式，再由 scene.css 引入共用顶栏 -->
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/columns/scene.css">
+  <link rel="stylesheet" href="css/columns/scene.css?v=3">
   <!-- 五栏共用文章入口和标题动画。首屏的布局细节放在本栏同名样式表里 -->
   <link rel="stylesheet" href="css/columns/shelf.css">
   <link rel="stylesheet" href="css/columns/stage.css">
   <link rel="stylesheet" href="css/columns/plot.css">
-  <link rel="stylesheet" href="css/tour.css?v=6">
+  <link rel="stylesheet" href="css/tour.css?v=8">
 </head>
 
 <!-- feature-site 限定样式的作用范围，避免专栏样式影响其他页面 -->
@@ -59,7 +60,7 @@
         <a href="pages/columns/image.html">画面</a>
         <a href="pages/columns/line.html">台词</a>
       </div>
-      <a href="catalog.html#boardSec">话题榜 <em>Board</em></a>
+      <a href="pages/discuss/board.html">话题榜 <em>Board</em></a>
     </nav>
   </dialog>
 
@@ -210,6 +211,6 @@
 
   <!-- 背景音乐和网站引导由小组公共脚本处理 -->
   <script src="javascript/soundtrack.js"></script>
-  <script src="javascript/tour.js?v=8"></script>
+  <script src="javascript/tour.js?v=10"></script>
 </body>
 </html>
