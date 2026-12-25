@@ -1,21 +1,31 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<!-- ==========================================================================
+     个人中心：资料展示与编辑、发表 / 收藏 / 通知三栏
+     body[data-page="personal"] 触发 common.js 创建话题弹窗，
+     account/personal.js 负责资料保存、三栏切换和列表渲染。
+     本页没有传统导航栏，顶部只留站标、圆形返回键和右侧“首页”。
+     ========================================================================== -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 页面在 pages/account/ 下，base 指向站点根目录，资源写法与其它子页一致。 -->
 <base href="../../">
 <link rel="icon" href="images/logo.png">
 <title>个人中心 · 影脏影腑</title>
-<link rel="stylesheet" href="css/base.css">
+<!-- base.css 全局变量；shelf.css 给文章行复用专栏卡片样式；
+     tmodal.css 与榜页共用话题弹窗；personal.css 只负责本页极简布局。 -->
+<link rel="stylesheet" href="css/base.css?v=4">
 <!-- 文章行沿用专栏「探索更多」的样式；话题弹窗与榜页共用同一套 -->
 <link rel="stylesheet" href="css/columns/shelf.css">
-<link rel="stylesheet" href="css/discuss/tmodal.css?v=4">
-<link rel="stylesheet" href="css/account/personal.css?v=7">
-<link rel="stylesheet" href="css/tour.css?v=8">
+<link rel="stylesheet" href="css/discuss/tmodal.css?v=5">
+<link rel="stylesheet" href="css/account/personal.css?v=8">
+<link rel="stylesheet" href="css/tour.css?v=9">
 </head>
 <body data-page="personal" class="pc">
 
-<!-- 顶部左侧：站标占住原来「返回」的位置，圆形返回钮贴在它下面；右侧是「首页」 -->
+<!-- 顶部左侧：站标占住原来「返回」的位置，圆形返回钮贴在它下面；右侧是「首页」。
+     #pcBack 的最终去向由 personal.js 和 common.js 根据来源地址计算。 -->
 <div class="pc-stack">
   <a class="pc-brand" href="index.html" aria-label="影脏影腑 · 首页"><img src="assets/home-logo.svg" alt="影脏影腑"></a>
   <a class="pc-back" id="pcBack" href="index.html" aria-label="返回" title="返回">
@@ -30,7 +40,8 @@
 </header>
 
 <main class="pc-main">
-  <!-- 资料：点头像或昵称都能改；头像压住皮肤下沿 -->
+  <!-- 资料：点头像或昵称都能改；头像压住皮肤下沿。
+     三个文字节点初始为空，personal.js 读取本地资料后填入，避免闪出默认昵称。 -->
   <section class="pc-id" aria-label="我的资料">
     <button class="pc-avatar" type="button" id="pcAvatar" aria-label="修改昵称与头像"></button>
     <div class="pc-idtext">
@@ -40,7 +51,8 @@
     </div>
   </section>
 
-  <!-- 三个主栏：图标在左，文字在右 -->
+  <!-- 三个主栏：图标在左，文字在右。
+       默认选中“收藏”，其余面板用 hidden 隐藏；切换只改 aria-selected 与 hidden。 -->
   <nav class="pc-tabs" role="tablist" aria-label="个人中心">
     <button type="button" role="tab" data-tab="posts" aria-selected="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/><path d="M14.5 6.5l3 3"/></svg><span>发表</span>
@@ -53,6 +65,8 @@
     </button>
   </nav>
 
+  <!-- 发表：话题做成收藏里那样的话题卡，评论做成通知里那样的一行。
+       二级按钮里的 b 标签显示数量，由 personal.js 在渲染后写入。 -->
   <!-- 发表：话题做成收藏里那样的话题卡，评论做成通知里那样的一行 -->
   <section class="pc-panel" data-panel="posts" hidden>
     <div class="pc-sub" role="group" aria-label="发表分类">
@@ -64,7 +78,8 @@
     <p class="pc-empty" id="pcPostEmpty" hidden></p>
   </section>
 
-  <!-- 收藏：话题 / 文章两栏；文章可按专题筛选 -->
+  <!-- 收藏：话题 / 文章两栏；文章可按专题筛选。
+       筛选行默认隐藏，收藏文章跨两个以上专题时才由 personal.js 显示。 -->
   <section class="pc-panel" data-panel="favs">
     <div class="pc-sub" role="group" aria-label="收藏分类">
       <button type="button" data-sub="topic" aria-pressed="true">话题<b id="pcTopicCount">0</b></button>
@@ -76,6 +91,8 @@
     <p class="pc-empty" id="pcEmpty" hidden></p>
   </section>
 
+  <!-- 通知：评论与回复 / 收藏；点一行（或它右侧的封面）直接弹窗或跳去文章。
+       列表项由 personal.js 生成，话题行带 data-topic-open 交给 common.js 弹窗。 -->
   <!-- 通知：评论与回复 / 收藏；点一行（或它右侧的封面）直接弹窗或跳去文章 -->
   <section class="pc-panel" data-panel="notice" hidden>
     <div class="pc-sub" role="group" aria-label="通知分类">
@@ -87,8 +104,13 @@
   </section>
 </main>
 
+<!-- 编辑资料：昵称、头像（首字 + 底色）、签名、简介，都存在本地。
+     默认隐藏（由 CSS 的 is-on 控制），遮罩 #pcVeil 点击或 Esc 都会关闭。
+     头像预览 #pcAvPreview 与色板 #pcTones 由 personal.js 动态更新。 -->
 <!-- 编辑资料：昵称、头像（首字 + 底色）、签名、简介，都存在本地 -->
 <div class="pc-veil" id="pcVeil" aria-hidden="true"></div>
+<!-- 输入限制与 common.js 的清洗规则一致：昵称 12 字、头像字 1 字、签名 40 字、简介 160 字，
+     超长内容在浏览器层就被截住，保存时不需要再提示。 -->
 <form class="pc-edit" id="pcEdit" aria-label="编辑资料" novalidate>
   <label class="pc-field">
     <span>昵称</span>
@@ -117,11 +139,13 @@
   </div>
 </form>
 
-<script src="javascript/data.js?v=pc-2"></script>
+<!-- 脚本顺序：data.js 提供初始内容，registry.js 补文章封面，
+     common.js 暴露 YZ.api 并挂载弹窗，personal.js 最后读取接口渲染本页。 -->
+<script src="javascript/data.js?v=pc-3"></script>
 <!-- 专栏清单给文章补上封面与卡片标题，收藏与通知里的文章封面才能和专栏一致 -->
 <script src="javascript/columns/registry.js?v=2"></script>
-<script src="javascript/common.js?v=pc-4"></script>
-<script src="javascript/account/personal.js?v=2"></script>
-<script src="javascript/tour.js?v=10"></script>
+<script src="javascript/common.js?v=pc-5"></script>
+<script src="javascript/account/personal.js?v=3"></script>
+<script src="javascript/tour.js?v=11"></script>
 </body>
 </html>

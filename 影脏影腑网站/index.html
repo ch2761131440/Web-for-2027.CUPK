@@ -1,27 +1,38 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<!-- ==========================================================================
+     首页：全屏搜索入口
+     body.home 决定全屏布局，背景照片、暗角、搜索框三层叠放；
+     CSS 锁住一屏高度，JavaScript 只负责表单校验与快门动画。
+     ========================================================================== -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="images/logo.png">
 <title>影脏影腑</title>
-<link rel="stylesheet" href="css/base.css?v=3">
-<link rel="stylesheet" href="css/index.css?v=14">
-<link rel="stylesheet" href="css/tour.css?v=8">
+<!-- 基础样式与首页专属样式分开加载，避免深色首页样式影响其它页面。 -->
+<link rel="stylesheet" href="css/base.css?v=4">
+<link rel="stylesheet" href="css/index.css?v=15">
+<link rel="stylesheet" href="css/tour.css?v=9">
 </head>
 <body data-page="home" class="home">
+<!-- 键盘用户可跳过装饰，直接聚焦到搜索主区域。 -->
 <a class="skip-link" href="index.html#main-content">跳到主要内容</a>
 <a class="me" href="pages/account/personal.html">个人中心</a>
 
+<!-- 背景照片与暗角固定在底层，不参与滚动也不接收鼠标事件。 -->
 <div class="bg" aria-hidden="true"><img src="assets/search-home-bg.jpg" alt=""></div>
 <div class="vignette" aria-hidden="true"></div>
 
 <main id="main-content" tabindex="-1" class="stage">
   <h1 class="sr-only">影脏影腑</h1>
+  <!-- 站标链接指向成员页；图片本身带 aria-hidden 外的文字，链接补 aria-label 说明用途。 -->
   <a class="logo" href="pages/members.html" aria-label="查看制作成员">
 <img src="assets/home-logo.svg?v=2" alt="影脏影腑">
   </a>
 
+  <!-- 搜索表单提交到目录页并带 q 参数；装饰构件全部 aria-hidden。
+       输入框、相机提交钮和底部横线组成老式取景器的视觉。 -->
   <form class="search" id="filmSearch" action="catalog.html" method="get" role="search" autocomplete="off">
     <i class="perf t" aria-hidden="true"></i><i class="perf b" aria-hidden="true"></i>
     <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
@@ -33,14 +44,17 @@
     </svg></button>
     <i class="bar" aria-hidden="true"></i>
   </form>
+  <!-- 搜索校验提示由 home.js 写入，role="status" 让读屏在内容变化时播报。 -->
   <p class="searchmsg" id="searchMsg" role="status"></p>
 </main>
 
+<!-- 两个全屏动效层：取景框四角用于聚焦动画，cut-flash 是页面转场的快门闪现。 -->
 <div class="focus-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="cut-flash" aria-hidden="true"></div>
 
-<script src="javascript/data.js?v=pc-2"></script>
-<script src="javascript/home.js?v=4"></script>
+<!-- 数据脚本先于交互脚本加载：home.js 校验片名，tour.js 提供首次访问引导。 -->
+<script src="javascript/data.js?v=pc-3"></script>
+<script src="javascript/home.js?v=5"></script>
 <script src="javascript/tour.js?v=11"></script>
 </body>
 </html>

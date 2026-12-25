@@ -11,11 +11,8 @@
 ├─ catalog.html               目录页
 ├─ pages/
 │  ├─ members.html            制作成员
-│  ├─ account/               个人中心相关
-│  │  ├─ personal.html
-│  │  ├─ my-posts.html
-│  │  ├─ replies.html
-│  │  └─ favorites.html
+│  ├─ account/               个人中心
+│  │  └─ personal.html
 │  ├─ discuss/               话题榜
 │  │  └─ board.html
 │  └─ columns/               五个专栏 + 文章模板
@@ -27,11 +24,10 @@
 │     └─ article.html
 ├─ css/
 │  ├─ base.css               字体、颜色、顶栏、按钮、表单
-│  ├─ cards.css              我的发表/回复/收藏共用卡片
 │  ├─ comments.css           话题/文章共用评论区
 │  ├─ index.css
 │  ├─ catalog.css
-│  ├─ account/               personal / my-posts / replies / favorites
+│  ├─ account/               personal
 │  ├─ discuss/               board / tmodal
 │  └─ columns/               plot / role / music / image / line / article
 ├─ javascript/
@@ -51,9 +47,6 @@
 | `catalog.html` | `css/catalog.css` |
 | `pages/members.html` | `css/members.css` |
 | `pages/account/personal.html` | `css/account/personal.css` |
-| `pages/account/my-posts.html` | `css/account/my-posts.css` + `css/cards.css` |
-| `pages/account/replies.html` | `css/account/replies.css` + `css/cards.css` |
-| `pages/account/favorites.html` | `css/account/favorites.css` + `css/cards.css` |
 | `pages/discuss/board.html` | `css/discuss/board.css` + `css/discuss/tmodal.css` |
 | `pages/columns/plot.html` | `css/columns/plot.css` |
 | `pages/columns/role.html` | `css/columns/role.css` |

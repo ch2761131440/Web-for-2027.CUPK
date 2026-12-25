@@ -1,261 +1,161 @@
 @charset "utf-8";
 /* 文章页底部评论区：对话结构照话题弹窗的评论（头像在左、名字正文在右、楼中楼回复），配色换成纸面 */
-
-.comments{
-  --cc-ink:#1f1a15;
-  --cc-muted:#645e56;
-  --cc-soft:#8a8377;
-  --cc-hair:rgba(31,26,21,.13);
-  --cc-red:#922e24;
-  display:flex;
-  flex-direction:column;
-  color:var(--cc-ink);
-  margin-top:58px;
-  border-top:1px solid var(--line);
-  padding-top:26px;
+/* 变量集中在 .comments 上，文章页和弹窗嵌入两种场景共用同一套颜色；
+   局部变量 --av 由脚本给每个头像写昵称哈希色。 */
+.comments {
+  --cc-ink:#1f1a15; --cc-muted:#645e56; --cc-soft:#8a8377; --cc-hair:rgba(31,26,21,.13); --cc-red:#922e24; display:flex; flex-direction:column;
+  color:var(--cc-ink); margin-top:58px; border-top:1px solid var(--line); padding-top:26px;
 }
-.discussion .comments{ border:0; margin-top:18px; }
 
+/* 弹窗里嵌文章讨论时只留列表与输入，不再重复外框线。 */
+.discussion .comments { border:0; margin-top:18px; }
 /* 标题：评论 + 条数，跟弹窗里的「共 N 条评论」同一行 */
-.chead{
-  order:0;
-  display:flex;
-  align-items:baseline;
-  gap:12px;
-  margin-bottom:6px;
-}
-.chead h2{
-  margin:0;
-  font:700 24px/1.5 var(--song, var(--serif));
-  letter-spacing:.02em;
-}
-.ccount{
-  font:400 12px/1.4 var(--latin, Georgia, serif);
-  color:var(--cc-soft);
-  letter-spacing:.06em;
-}
+.chead { order:0; display:flex; align-items:baseline; gap:12px; margin-bottom:6px; }
 
+/* 评论区标题固定 24px 宋体，条数用小号拉丁衬线字。 */
+.chead h2 { margin:0; font:700 24px/1.5 var(--song, var(--serif)); letter-spacing:.02em; }
+
+.ccount { font:400 12px/1.4 var(--latin, Georgia, serif); color:var(--cc-soft); letter-spacing:.06em; }
 /* 列表在写评论框上面，读完再写 */
-.clist{
-  order:1;
-  list-style:none;
-  margin:6px 0 0;
-  padding:0;
-}
-.cc{
-  display:grid;
-  grid-template-columns:34px minmax(0,1fr);
-  gap:12px;
-  padding:18px 0 2px;
-  scroll-margin-top:76px;
-}
-.cc-av{
-  display:grid;
-  place-items:center;
-  width:34px;
-  height:34px;
-  margin-top:-2px;
-  border-radius:50%;
-  background:var(--av, #3f4a4f);
-  color:#f6f1e7;
+.clist { order:1; list-style:none; margin:6px 0 0; padding:0; }
+
+/* 单条评论两列：左侧固定头像，右侧正文、时间、操作纵向排列。 */
+.cc { display:grid; grid-template-columns:34px minmax(0,1fr); gap:12px; padding:18px 0 2px; scroll-margin-top:76px; }
+
+/* 头像取昵称首字，底色由脚本按昵称哈希成低饱和色。 */
+.cc-av {
+  display:grid; place-items:center; width:34px; height:34px; margin-top:-2px; border-radius:50%; background:var(--av, #3f4a4f); color:#f6f1e7;
   font:600 14px/1 var(--song, var(--serif));
 }
-.cc-main{ min-width:0; }
-.cc-who{ display:flex; align-items:center; gap:8px; }
-.cc-name{
-  font:400 13.5px/1.4 var(--song, var(--serif));
-  color:var(--cc-muted);
-  letter-spacing:.02em;
-}
-.cc-text{
-  margin:3px 0 0;
-  font:400 15.5px/1.8 var(--song, var(--serif));
-  color:var(--cc-ink);
-  letter-spacing:.01em;
-  overflow-wrap:anywhere;
-}
-.cc-to{ margin-right:6px; color:var(--cc-muted); }
-.cc-meta{
-  margin-top:6px;
-  font:400 12px/1.4 var(--latin, Georgia, serif);
-  color:var(--cc-soft);
-  letter-spacing:.05em;
-}
-.cc-ops{ display:flex; align-items:center; gap:18px; margin-top:8px; }
-.cc-op{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  padding:3px 0;
-  border:0;
-  background:none;
-  color:#7b7469;
-  font:400 12.5px/1 var(--song, var(--serif));
-  cursor:pointer;
-  transition:color .2s ease;
-}
-.cc-op svg{
-  width:15px;
-  height:15px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.7;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-.cc-op:hover{ color:var(--cc-ink); }
-.cc-more{
-  margin-left:auto;
-  padding:3px 8px;
-  border:0;
-  border-radius:999px;
-  background:none;
-  color:#7b7469;
-  font:400 12px/1 var(--song, var(--serif));
-  letter-spacing:.08em;
-  cursor:pointer;
-  transition:color .2s ease, background-color .2s ease;
-}
-.cc-more:hover{ color:var(--cc-ink); background:rgba(31,26,21,.06); }
-.cc-more.is-danger{ color:var(--cc-red); }
 
+.cc-main { min-width:0; }
+
+.cc-who { display:flex; align-items:center; gap:8px; }
+
+.cc-name { font:400 13.5px/1.4 var(--song, var(--serif)); color:var(--cc-muted); letter-spacing:.02em; }
+
+.cc-text { margin:3px 0 0; font:400 15.5px/1.8 var(--song, var(--serif)); color:var(--cc-ink); letter-spacing:.01em; overflow-wrap:anywhere; }
+
+/* 回复“某人”时的称呼前缀，颜色与正文拉开一档。 */
+.cc-to { margin-right:6px; color:var(--cc-muted); }
+
+.cc-meta { margin-top:6px; font:400 12px/1.4 var(--latin, Georgia, serif); color:var(--cc-soft); letter-spacing:.05em; }
+
+/* 操作行：回复、删除等文字按钮，图标也是 15px 细描边。 */
+.cc-ops { display:flex; align-items:center; gap:18px; margin-top:8px; }
+
+.cc-op {
+  display:inline-flex; align-items:center; gap:5px; padding:3px 0; border:0; background:none; color:#7b7469;
+  font:400 12.5px/1 var(--song, var(--serif)); cursor:pointer; transition:color .2s ease;
+}
+
+.cc-op svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+.cc-op:hover { color:var(--cc-ink); }
+
+/* “展开回复”靠右贴边，做成浅色药丸；删除确认态改用红色。 */
+.cc-more {
+  margin-left:auto; padding:3px 8px; border:0; border-radius:999px; background:none; color:#7b7469; font:400 12px/1 var(--song, var(--serif));
+  letter-spacing:.08em; cursor:pointer; transition:color .2s ease, background-color .2s ease;
+}
+
+.cc-more:hover { color:var(--cc-ink); background:rgba(31,26,21,.06); }
+
+.cc-more.is-danger { color:var(--cc-red); }
 /* 楼中楼：头像和字号都小一档 */
-.cc-replies{
-  list-style:none;
-  margin:14px 0 0;
-  padding:0;
-  display:grid;
-  gap:14px;
-}
-.cc--reply{
-  padding:0;
-  grid-template-columns:26px minmax(0,1fr);
-  gap:10px;
-}
-.cc--reply .cc-av{ width:26px; height:26px; font-size:12px; }
-.cc--reply .cc-text{ font-size:14.5px; }
-.cc-expand{
-  display:block;
-  margin:12px 0 0;
-  padding:0;
-  border:0;
-  background:none;
-  color:var(--cc-red);
-  font:400 13px/1.4 var(--song, var(--serif));
-  letter-spacing:.02em;
-  cursor:pointer;
-}
-.cc-expand:hover{ color:#b23f34; }
-.cc-empty{
-  padding:22px 0 8px;
-  color:var(--cc-soft);
-  font:400 14px var(--song, var(--serif));
-}
-.clist .cc.flash{ animation:cc-flash 1.6s ease; }
-@keyframes cc-flash{ from{ background:rgba(180,38,28,.14); } }
+.cc-replies { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:14px; }
 
+/* 楼中楼回复用更小的头像和字号，与顶层评论拉开层级。 */
+.cc--reply { padding:0; grid-template-columns:26px minmax(0,1fr); gap:10px; }
+
+.cc--reply .cc-av { width:26px; height:26px; font-size:12px; }
+
+.cc--reply .cc-text { font-size:14.5px; }
+
+/* 超过一条回复时用这颗红色文字键展开。 */
+.cc-expand {
+  display:block; margin:12px 0 0; padding:0; border:0; background:none; color:var(--cc-red); font:400 13px/1.4 var(--song, var(--serif));
+  letter-spacing:.02em; cursor:pointer;
+}
+
+.cc-expand:hover { color:#b23f34; }
+
+.cc-empty { padding:22px 0 8px; color:var(--cc-soft); font:400 14px var(--song, var(--serif)); }
+
+/* 从“我的评论”跳来定位时整条评论闪一下淡红底。 */
+.clist .cc.flash { animation:cc-flash 1.6s ease; }
+
+@keyframes cc-flash {
+  from { background:rgba(180,38,28,.14); }
+}
 /* 写评论：一张浅纸卡片，聚焦时描边加深；发表键是墨色药丸，带全站统一的按压感 */
-.cform{
-  order:2;
-  margin-top:26px;
-  padding:14px 16px 12px;
-  border:1px solid var(--cc-hair);
-  border-radius:16px;
-  background:#fbf9f4;
+.cform {
+  order:2; margin-top:26px; padding:14px 16px 12px; border:1px solid var(--cc-hair); border-radius:16px; background:#fbf9f4;
   transition:border-color .2s ease, box-shadow .2s ease;
 }
-.cform:focus-within{
-  border-color:rgba(31,26,21,.42);
-  box-shadow:0 6px 18px rgba(31,26,21,.07);
+
+/* 输入框聚焦时边框加深并抬一点阴影，像一张被拿起来的纸卡。 */
+.cform:focus-within { border-color:rgba(31,26,21,.42); box-shadow:0 6px 18px rgba(31,26,21,.07); }
+
+/* 引用预览默认隐藏，点“回复”后加 .on 才占一行。 */
+.quote-preview { display:none; }
+
+.quote-preview.on {
+  display:flex; align-items:center; gap:10px; margin:0 0 10px; padding:8px 12px; border-radius:12px; background:rgba(31,26,21,.055);
+  font:400 13px/1.6 var(--song, var(--serif)); color:var(--cc-muted);
 }
-.quote-preview{ display:none; }
-.quote-preview.on{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  margin:0 0 10px;
-  padding:8px 12px;
-  border-radius:12px;
-  background:rgba(31,26,21,.055);
-  font:400 13px/1.6 var(--song, var(--serif));
-  color:var(--cc-muted);
+
+/* 预览文字超长时省略，避免把输入区顶高。 */
+.quote-preview .qtext { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.quote-preview .cancel {
+  flex:none; padding:0; border:0; background:none; color:var(--cc-ink); font:400 12px/1 var(--song, var(--serif)); cursor:pointer;
 }
-.quote-preview .qtext{
-  flex:1 1 auto;
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+
+.quote-preview .cancel:hover { color:var(--cc-red); }
+
+/* 多行输入框自动撑满纸卡宽度，高度固定、由文字撑开。 */
+.cform textarea {
+  display:block; width:100%; min-height:76px; padding:2px 2px 0; border:0; border-radius:0; background:transparent; color:var(--cc-ink);
+  font:400 15.5px/1.8 var(--song, var(--serif)); resize:none;
 }
-.quote-preview .cancel{
-  flex:none;
-  padding:0;
-  border:0;
-  background:none;
-  color:var(--cc-ink);
-  font:400 12px/1 var(--song, var(--serif));
-  cursor:pointer;
-}
-.quote-preview .cancel:hover{ color:var(--cc-red); }
-.cform textarea{
-  display:block;
-  width:100%;
-  min-height:76px;
-  padding:2px 2px 0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  color:var(--cc-ink);
-  font:400 15.5px/1.8 var(--song, var(--serif));
-  resize:none;
-}
-.cform textarea::placeholder{ color:#9a9387; }
-.cform textarea:focus{ outline:none; }
-.cform .bar{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:14px;
-  margin-top:8px;
-}
-#chint{ flex:1; color:var(--cc-muted); font-size:13px; }
-.cform .btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:38px;
-  padding:0 24px;
-  border:1px solid #26221d;
-  border-radius:999px;
-  background:#26221d;
-  color:#f7f2e8;
-  font:600 14px/1 var(--song, var(--serif));
-  letter-spacing:.08em;
-  cursor:pointer;
-  user-select:none;
-  box-shadow:inset 0 1px #ffffff26, 0 2px 0 #1a15104d, 0 4px 7px rgba(31,26,21,.12);
+
+.cform textarea::placeholder { color:#9a9387; }
+
+.cform textarea:focus { outline:none; }
+
+.cform .bar { display:flex; align-items:center; justify-content:flex-end; gap:14px; margin-top:8px; }
+
+#chint { flex:1; color:var(--cc-muted); font-size:13px; }
+
+/* 发送键沿用全站墨色药丸的按压感：实体下沿、悬停上浮、按下沉入。 */
+.cform .btn {
+  display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:0 24px; border:1px solid #26221d;
+  border-radius:999px; background:#26221d; color:#f7f2e8; font:600 14px/1 var(--song, var(--serif)); letter-spacing:.08em; cursor:pointer;
+  user-select:none; box-shadow:inset 0 1px #ffffff26, 0 2px 0 #1a15104d, 0 4px 7px rgba(31,26,21,.12);
   transition:translate .14s, box-shadow .14s, background-color .16s, color .16s, border-color .16s;
 }
-@media(hover:hover){
-  .cform .btn:hover{
-    translate:0 -2px;
-    background:#3a332a;
-    border-color:#3a332a;
+
+@media(hover:hover) {
+  .cform .btn:hover {
+    translate:0 -2px; background:#3a332a; border-color:#3a332a;
     box-shadow:inset 0 1px #ffffff33, 0 3px 0 #1a15104d, 0 6px 12px rgba(31,26,21,.16);
   }
 }
-.cform .btn:active{
-  translate:0 2px;
-  box-shadow:inset 0 2px 5px #0d0a0770;
-  transition-duration:50ms;
+
+.cform .btn:active { translate:0 2px; box-shadow:inset 0 2px 5px #0d0a0770; transition-duration:50ms; }
+
+/* 窄屏头像和字号各收一档，输入卡留白也更紧。 */
+@media (max-width:720px) {
+  .cc { grid-template-columns:30px minmax(0,1fr); gap:10px; }
+  .cc-av { width:30px; height:30px; font-size:13px; }
+  .cc-text { font-size:15px; }
+  .cform { padding:12px 14px 10px; }
 }
 
-@media (max-width:720px){
-  .cc{ grid-template-columns:30px minmax(0,1fr); gap:10px; }
-  .cc-av{ width:30px; height:30px; font-size:13px; }
-  .cc-text{ font-size:15px; }
-  .cform{ padding:12px 14px 10px; }
-}
-@media (prefers-reduced-motion:reduce){
-  .cform, .cform .btn, .cc-op, .cc-more, .quote-preview .cancel, .clist .cc.flash{ transition:none !important; animation:none !important; translate:none !important; }
+/* 减少动态效果时关闭评论定位闪烁与所有按压过渡。 */
+@media (prefers-reduced-motion:reduce) {
+  .cform, .cform .btn, .cc-op, .cc-more, .quote-preview .cancel, .clist .cc.flash {
+    transition:none !important; animation:none !important; translate:none !important;
+  }
 }

@@ -1,24 +1,33 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <!-- ==========================================================================
+       独立话题榜页：完整榜单 + 排序 + 发起话题 + 话题详情弹窗
+       body[data-page="board"] 触发 common.js 的 initBoardPage；
+       排序、撰写弹层、进度线与品牌位切换都在 common.js 内完成。
+       ========================================================================== -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- 保持从站点根目录解析本地资源，可直接离线打开。 -->
   <base href="../../">
   <title>话题榜 · 霸王别姬 · 影脏影腑</title>
   <link rel="icon" href="images/logo.png">
+  <!-- 预设中文字体：竖排“话题榜”只用到少量字，预加载避免切换顶栏标题时闪字。 -->
   <link rel="preload" href="fonts/MaShanZheng/topic-title.woff2" as="font" type="font/woff2" crossorigin>
   <!-- base.css 管全站公共组件；scene.css 带来专栏页的顶栏、目录弹层与配色；
-       board.css 只管本页的榜单行、排序下拉与撰写按钮。 -->
-  <link rel="stylesheet" href="css/base.css">
+       board.css 只管本页的榜单行、排序下拉与撰写按钮；
+       tmodal.css 是话题弹窗，tour.css 是新手引导层。 -->
+  <link rel="stylesheet" href="css/base.css?v=4">
   <link rel="stylesheet" href="css/columns/scene.css?v=3">
-  <link rel="stylesheet" href="css/discuss/board.css?v=19">
-  <link rel="stylesheet" href="css/discuss/tmodal.css?v=4">
-<link rel="stylesheet" href="css/tour.css?v=8">
+  <link rel="stylesheet" href="css/discuss/board.css?v=20">
+  <link rel="stylesheet" href="css/discuss/tmodal.css?v=5">
+<link rel="stylesheet" href="css/tour.css?v=9">
 </head>
 <body id="top" class="feature-site" data-page="board">
 
   <!-- 顶栏与五个专栏保持一致：返回 + 目录在左，栏目名居中，全站导航在右 -->
+  <!-- 左侧两个药丸键：返回目录页话题榜锚点、打开目录抽屉。
+       目录抽屉与目录页共用同一套 contents-key 外观与 dialog 结构。 -->
   <header class="topbar">
     <div class="mast-actions">
       <a class="back" href="catalog.html#boardSec" aria-label="返回《霸王别姬》话题榜" title="返回《霸王别姬》话题榜">
@@ -28,7 +37,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
       </button>
     </div>
-    <!-- 中部与目录页同一个品牌位：先显示《霸王别姬》，滑过侧边大标题后换成「话题榜」 -->
+    <!-- 中部与目录页同一个品牌位：先显示《霸王别姬》，滑过侧边大标题后换成「话题榜」。
+         common.js 根据侧边 h1 的底边与顶栏底边比较，给 #boardBrand 切 is-scrolled。 -->
     <div class="board-brand">
       <span class="board-brand__identity" id="boardBrand">
         <span class="board-brand__title board-brand__title--film" aria-hidden="true">霸王别姬</span>
@@ -42,6 +52,8 @@
     <span class="scrollbar" id="scrollbar" aria-hidden="true"></span>
   </header>
 
+  <!-- 目录抽屉：本页是话题榜，所以最后一项标 aria-current="page"。
+       打开按钮 #openContents 由 masthead.js 接管显示与关闭。 -->
   <dialog id="contents" aria-label="目录导航">
     <button type="button" class="contents-key" aria-label="关闭目录" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>收起</span>
@@ -60,6 +72,8 @@
     </nav>
   </dialog>
 
+  <!-- 主内容：顶部装饰、排序工具条、榜单容器。
+       common.js 运行时把榜单行填进 #board，并给进度线写 --scroll。 -->
   <main class="boardmain">
     <!-- 顶部：竖排大标题贴在照片左侧，高度与照片齐平 -->
     <div class="board-topwrap">
@@ -77,7 +91,8 @@
     <div class="board-meta">
       <p class="board-head__en" aria-hidden="true">Board</p>
 
-      <!-- 排序下拉：按钮 + 列表，开关与选中态全部由 common.js 控制 -->
+      <!-- 排序下拉：按钮 + 列表，开关与选中态全部由 common.js 控制；
+           按钮与列表通过 aria-controls/aria-expanded 关联，列表默认 hidden。 -->
       <div class="board-toolbar">
         <div class="menu">
           <button class="menu-btn" id="sortBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sortList">
@@ -92,7 +107,8 @@
       </div>
     </div>
 
-    <!-- 榜单行由 common.js 渲染：序号 / 标题与摘要 / 热度与评论数 / 收藏 -->
+    <!-- 榜单行由 common.js 渲染：序号 / 标题与摘要 / 热度与评论数 / 收藏。
+         每行带 data-topic-id，点击或键盘 Enter 会打开下方的话题详情弹窗。 -->
     <div class="board" id="board"></div>
     <noscript>请开启 JavaScript 查看话题榜。</noscript>
   </main>
@@ -103,7 +119,8 @@
     <p class="board-foot-meta">YING ZANG YING FU · 影脏影腑 · 电影专题博客与交流社区</p>
   </footer>
 
-  <!-- 话题详情：点榜单行后，该行原地长成弹窗；弹窗外压暗并模糊 -->
+  <!-- 话题详情：点榜单行后，该行原地长成弹窗；弹窗外压暗并模糊。
+       结构与目录页完全一致，common.js 用同一套 id 找节点。 -->
   <div class="tmodal-veil" id="tmodalVeil" aria-hidden="true"></div>
 
   <article class="tmodal" id="tmodal" role="dialog" aria-modal="true" aria-labelledby="tmodalHeadline" aria-hidden="true" tabindex="-1">
@@ -113,6 +130,7 @@
         <h2 class="tmodal__poster" id="tmodalHeadline"></h2>
       </div>
       <div class="tmodal__side">
+        <!-- 弹窗右上：作者、时间与收藏星标；星标由 common.js 写 data-fav-key。 -->
         <header class="tmodal__top">
           <span class="tavatar" id="tmodalAvatar" aria-hidden="true"></span>
           <span class="tmodal__author" id="tmodalAuthor"></span>
@@ -121,6 +139,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.6l6.1-.8z"/></svg>
           </button>
         </header>
+        <!-- 可滚动区：正文段落、来源、评论计数和评论列表都由 common.js 填充。 -->
         <div class="tmodal__scroll" id="tmodalScroll">
           <div class="tmodal__body" id="tmodalBody"></div>
           <p class="tmodal__src" id="tmodalSrc" hidden></p>
@@ -138,7 +157,8 @@
     </div>
   </article>
 
-  <!-- 撰写：右下角圆形按钮常驻；点击后按钮本身变形为编辑框 -->
+  <!-- 撰写：右下角圆形按钮常驻；点击后按钮本身变形为编辑框。
+       body.is-composing 控制两个图标的显隐和按钮位置，common.js 负责切换。 -->
   <div class="compose-veil" id="composeVeil" aria-hidden="true"></div>
 
   <button class="compose-fab" id="composeFab" type="button" aria-label="发起话题" aria-expanded="false" aria-controls="composer">
@@ -148,6 +168,8 @@
     </svg>
   </button>
 
+  <!-- 编辑框：关闭态 aria-hidden="true"，展开时由 common.js 改为 false 并锁页面滚动。
+       #tCount 实时显示标题字数，#tTitle 为空时表单会抖动而不是弹提示。 -->
   <form class="composer" id="composer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="发起话题" novalidate>
     <!-- 收起键：闭合时停在圆心显示铅笔，展开时滑到右上角并变形为叉 -->
     <button class="composer-x" id="composerClose" type="button" aria-label="收起编辑框">
@@ -170,11 +192,14 @@
     </div>
   </form>
 
-  <script src="javascript/data.js?v=pc-2"></script>
-  <script src="javascript/common.js?v=pc-4"></script>
+  <!-- 公共脚本先加载：data.js 提供初始话题，common.js 负责榜单与弹窗；
+       columns/masthead.js 只接管顶栏目录，不参与榜单渲染。 -->
+  <script src="javascript/data.js?v=pc-3"></script>
+  <script src="javascript/common.js?v=pc-5"></script>
   <script src="javascript/columns/masthead.js"></script>
 
-<script src="javascript/soundtrack.js"></script>
-<script src="javascript/tour.js?v=10"></script>
+<!-- 背景音乐与新手引导放最后，保证主内容先渲染。 -->
+<script src="javascript/soundtrack.js?v=2"></script>
+<script src="javascript/tour.js?v=11"></script>
 </body>
 </html>

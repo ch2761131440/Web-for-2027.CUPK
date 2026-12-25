@@ -1,91 +1,111 @@
+/* 顶栏里的音乐圆钮：默认墨红底，播放时切换图标与颜色。 */
 button.site-music {
-  align-self:center; flex:none;
-  display:grid; place-items:center; width:36px; height:36px;
-  border:1px solid #fff6; border-radius:50%; padding:0;
-  color:#fffaf2; background:#332523; cursor:pointer;
-  box-shadow:0 2px 9px #0003;
+  align-self:center; flex:none; display:grid; place-items:center; width:36px; height:36px; border:1px solid #fff6; border-radius:50%; padding:0;
+  color:#fffaf2; background:#332523; cursor:pointer; box-shadow:0 2px 9px #0003;
 }
-.site-music.is-playing { background:#821f29 }
-.site-music:not(.is-playing) path:last-child,.site-music.is-playing path:first-child {display:none}
 
+.site-music.is-playing { background:#821f29; }
+
+/* 只显示当前状态对应的图标：暂停时露播放键，播放时露暂停键。 */
+.site-music:not(.is-playing) path:last-child,.site-music.is-playing path:first-child { display:none; }
 /* 指示不再加发光圈，只靠气泡箭头指向目标，页面保持原样可操作。 */
-#tour-light {
-  position:fixed; z-index:999; pointer-events:none;
-  box-shadow:none;
-}
-#tour-light:has(+ #tour-note[hidden]) {display:none}
-#tour-light.is-off,#tour-note.is-off {display:none}
+#tour-light { position:fixed; z-index:999; pointer-events:none; box-shadow:none; }
+
+#tour-light:has(+ #tour-note[hidden]) { display:none; }
+
+#tour-light.is-off,#tour-note.is-off { display:none; }
+
+/* 引导气泡：小号楷体、圆角纸片、底部投影；位置由 tour.js 写到 left/top。 */
 #tour-note {
-  position:fixed; z-index:1000; box-sizing:border-box;
-  width:max-content; max-width:calc(100vw - 24px);
-  display:flex; align-items:center; gap:14px; border-radius:28px;
-  text-align:left; padding:15px 23px; isolation:isolate;
-  font:19px/1.5 "Kaiti SC",STKaiti,KaiTi,serif;
-  color:#20242b; background:#f2f4f6; letter-spacing:.025em;
-  box-shadow:0 10px 34px #060a1638;
+  position:fixed; z-index:1000; box-sizing:border-box; width:max-content; max-width:calc(100vw - 24px); display:flex; align-items:center;
+  gap:14px; border-radius:28px; text-align:left; padding:15px 23px; isolation:isolate; font:19px/1.5 "Kaiti SC",STKaiti,KaiTi,serif;
+  color:#20242b; background:#f2f4f6; letter-spacing:.025em; box-shadow:0 10px 34px #060a1638;
 }
+
+/* 纸面颗粒单独叠一层正片叠底，不遮挡文字。 */
 #tour-note::before {
-  content:""; position:absolute; inset:0; border-radius:inherit;
-  background:url(../assets/search-grain.png); opacity:.055; mix-blend-mode:multiply;
-  pointer-events:none; z-index:-1;
+  content:""; position:absolute; inset:0; border-radius:inherit; background:url(../assets/search-grain.png); opacity:.055;
+  mix-blend-mode:multiply; pointer-events:none; z-index:-1;
 }
-#tour-note span {max-width:15em; min-width:0}
+
+#tour-note span { max-width:15em; min-width:0; }
+
+/* 步骤小标题从 data-chapter 属性读文字，不额外写节点。 */
 #tour-note span::before {
-  content:attr(data-chapter); display:block; color:#86212a;
-  font:600 13px/1.8 "Songti SC",SimSun,serif; letter-spacing:.14em;
+  content:attr(data-chapter); display:block; color:#86212a; font:600 13px/1.8 "Songti SC",SimSun,serif; letter-spacing:.14em;
 }
-#tour-note button {
-  padding:4px 0; border:0; background:none; white-space:nowrap;
-  cursor:pointer; color:#535a65; font:14px/1.6 "Songti SC",serif;
-}
-#tour-note button:first-of-type {color:#821f29; font-weight:700}
-#tour-note button:hover {color:#20242b}
+
+#tour-note button { padding:4px 0; border:0; background:none; white-space:nowrap; cursor:pointer; color:#535a65; font:14px/1.6 "Songti SC",serif; }
+
+/* 第一个按钮是主操作（下一步/完成），用朱红粗体突出。 */
+#tour-note button:first-of-type { color:#821f29; font-weight:700; }
+
+#tour-note button:hover { color:#20242b; }
+
+/* 气泡底部的小箭头：水平位置读 --tip，气泡在上方时旋转 180 度。 */
 #tour-note svg {
-  position:absolute; left:var(--tip); bottom:100%; transform:translateX(-50%);
-  filter:drop-shadow(0 1px 2px #34120f99); pointer-events:none;
+  position:absolute; left:var(--tip); bottom:100%; transform:translateX(-50%); filter:drop-shadow(0 1px 2px #34120f99); pointer-events:none;
 }
-#tour-note.above svg {top:100%; transform:translateX(-50%) rotate(180deg)}
+
+#tour-note.above svg { top:100%; transform:translateX(-50%) rotate(180deg); }
+
+/* 欢迎卡居中显示，背后用 100vmax 的阴影压暗全屏，把注意力留在卡上。 */
 #tour-note.welcome {
-  left:50% !important; top:50% !important; transform:translate(-50%,-50%);
-  width:460px; border-radius:36px; padding:36px 38px; flex-wrap:wrap; justify-content:start;
-  gap:22px; box-shadow:0 16px 55px #17080366,0 0 0 100vmax #06080db3;
-}
-#tour-note.welcome span {max-width:none; width:100%;white-space:pre-line;line-height:1.85}
-#tour-note.welcome span::before {
-  font:italic 46px/1.15 Georgia,serif; letter-spacing:-.04em; margin-bottom:15px;
-}
-#tour-note.welcome svg,#tour-note[hidden],#tour-note button[hidden] {display:none}
-#tour-note.welcome button:first-of-type {
-  color:#fff8ed;background:#7e1c25;padding:8px 22px;border-radius:24px;
-}
-@media(max-width:540px){
-  #tour-note {font-size:16px; padding:12px 17px;gap:10px}
-  #tour-note.welcome {padding:24px}
+  left:50% !important; top:50% !important; transform:translate(-50%,-50%); width:460px; border-radius:36px; padding:36px 38px; flex-wrap:wrap;
+  justify-content:start; gap:22px; box-shadow:0 16px 55px #17080366,0 0 0 100vmax #06080db3;
 }
 
-.topbar .topnav:has(#musicToggle) {align-items:center}
+#tour-note.welcome span { max-width:none; width:100%; white-space:pre-line; line-height:1.85; }
+
+/* 欢迎卡的章节名用斜体大号衬线字，作为开场标题。 */
+#tour-note.welcome span::before { font:italic 46px/1.15 Georgia,serif; letter-spacing:-.04em; margin-bottom:15px; }
+
+#tour-note.welcome svg,#tour-note[hidden],#tour-note button[hidden] { display:none; }
+
+#tour-note.welcome button:first-of-type { color:#fff8ed; background:#7e1c25; padding:8px 22px; border-radius:24px; }
+
+/* 窄屏把气泡字号和内边距收小，避免遮住整块屏幕。 */
+@media(max-width:540px) {
+  #tour-note { font-size:16px; padding:12px 17px; gap:10px; }
+  #tour-note.welcome { padding:24px; }
+}
+
+/* 有音乐键时顶栏改用居中对齐，并覆盖全站按压手感。 */
+.topbar .topnav:has(#musicToggle) { align-items:center; }
+
 .topbar .topnav #musicToggle {
-  position:static; width:36px; height:36px; min-height:36px;
-  color:#fff6e8; background:#791d26;
-  box-shadow:inset 0 1px #fff3,0 2px 0 #23030880;
+  position:static; width:36px; height:36px; min-height:36px; color:#fff6e8; background:#791d26; box-shadow:inset 0 1px #fff3,0 2px 0 #23030880;
 }
-.topbar .topnav #musicToggle:hover {background:#a63939}
-.topbar #musicToggle svg {fill:none;stroke:currentColor;stroke-width:2;width:20px;height:20px}
-@media(max-width:680px){
-  .feature-site .topbar:has(#musicToggle){gap:4px;padding-inline:8px}
-  .feature-site .topbar:has(#musicToggle) .topnav a {font-size:0;width:34px;gap:0;padding:0}
-}
-@media(max-width:380px){
-  .feature-site .topbar:has(#musicToggle) .column-title {font-size:15px;letter-spacing:0}
-  .topbar .topnav #musicToggle {width:30px;height:32px;min-height:32px}
-}
-#tour-note:not(.welcome) {pointer-events:none}
-#tour-note button {pointer-events:auto}
-#tour-resume {
-  position:fixed; bottom:16px; left:16px; z-index:68; display:flex;
-  background:#f2f4f6; border-radius:24px; box-shadow:0 2px 12px #16090930;
-}
-#tour-resume[hidden] {display:none}
-#tour-resume button {font:16px/1.5 "Kaiti SC",KaiTi,serif; background:none; color:#731721; border:0; cursor:pointer; padding:7px 12px}
 
-body:has(.role-scene.is-active) #tour-light { opacity:.18 }
+.topbar .topnav #musicToggle:hover { background:#a63939; }
+
+/* 音乐图标只用描边，尺寸跟着按钮缩放。 */
+.topbar #musicToggle svg { fill:none; stroke:currentColor; stroke-width:2; width:20px; height:20px; }
+
+@media(max-width:680px) {
+  .feature-site .topbar:has(#musicToggle) { gap:4px; padding-inline:8px; }
+  .feature-site .topbar:has(#musicToggle) .topnav a { font-size:0; width:34px; gap:0; padding:0; }
+}
+
+/* 超窄屏把导航文字收起只留图标，并缩小品牌标题和音乐键。 */
+@media(max-width:380px) {
+  .feature-site .topbar:has(#musicToggle) .column-title { font-size:15px; letter-spacing:0; }
+  .topbar .topnav #musicToggle { width:30px; height:32px; min-height:32px; }
+}
+
+/* 普通步骤气泡只让按钮接收点击，气泡本身不挡住页面操作。 */
+#tour-note:not(.welcome) { pointer-events:none; }
+
+#tour-note button { pointer-events:auto; }
+
+/* 暂停后左下角出现“继续引导”小条，hidden 时隐藏。 */
+#tour-resume {
+  position:fixed; bottom:16px; left:16px; z-index:68; display:flex; background:#f2f4f6; border-radius:24px; box-shadow:0 2px 12px #16090930;
+}
+
+#tour-resume[hidden] { display:none; }
+
+#tour-resume button { font:16px/1.5 "Kaiti SC",KaiTi,serif; background:none; color:#731721; border:0; cursor:pointer; padding:7px 12px; }
+
+/* 角色场景激活时把引导高亮压淡，避免和场景抢视线。 */
+body:has(.role-scene.is-active) #tour-light { opacity:.18; }

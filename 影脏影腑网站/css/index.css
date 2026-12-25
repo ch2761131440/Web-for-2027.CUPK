@@ -1,318 +1,211 @@
 @charset "utf-8";
 /* 首页布局和快门动画 */
-html{ height: 100%; }
-body.home{
-  --search-paper: #f6f4ef;
-  --search-rule: rgba(246, 244, 239, .26);
-  --search-rule-strong: rgba(246, 244, 239, .62);
-  height: 100%;
-  overflow: hidden;
-  background: #0b0a09;
-  color: var(--search-paper);
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  line-height: 1.5;
+/* 脚本在首屏图片加载前给 .shutter 加状态类，开合动画结束后移除遮罩；
+   静态样式先按最终态写好，关闭 JS 时页面也能正常显示。 */
+/* 首页占满一屏，页面本身不滚动，背景、暗角与舞台分层叠放。 */
+html { height: 100%; }
+
+/* 首页改用暖黑底、象牙白字，字体也换成宋体。
+   页面锁定一屏高、不出现滚动条，所有层次靠固定定位叠放。 */
+/* 首页改用暖黑底、象牙白字，字体也换成宋体。 */
+body.home {
+  --search-paper: #f6f4ef; --search-rule: rgba(246, 244, 239, .26); --search-rule-strong: rgba(246, 244, 239, .62); height: 100%;
+  overflow: hidden; background: #0b0a09; color: var(--search-paper); font-family: "Noto Serif SC", "Songti SC", serif; line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-
 /* 顶右：沿用全站“个人中心”入口，压低高度不抢搜索。 */
-.home .me{
-  position: fixed;
-  top: 22px;
-  right: 28px;
-  z-index: 4;
-  color: rgba(246, 244, 239, .68);
-  font-size: 13px;
-  letter-spacing: .08em;
-  text-decoration: none;
-  transition: color .2s ease;
-}
-.home .me:focus-visible{ outline: 1px solid var(--search-rule-strong); outline-offset: 4px; }
-@media (hover: hover){
-  .home .me:hover{ color: var(--search-paper); text-decoration: none; }
+.home .me {
+  position: fixed; top: 22px; right: 28px; z-index: 4; color: rgba(246, 244, 239, .68); font-size: 13px; letter-spacing: .08em;
+  text-decoration: none; transition: color .2s ease;
 }
 
+.home .me:focus-visible { outline: 1px solid var(--search-rule-strong); outline-offset: 4px; }
+
+@media (hover: hover) {
+  .home .me:hover { color: var(--search-paper); text-decoration: none; }
+}
 /* ---------- 背景：拍摄台、底片、录音带与线圈 ---------- */
-.bg{ position: fixed; inset: 0; z-index: 0; }
-.bg img{
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(1.30) contrast(1.04);
-  transform: scale(1.001);
+.bg { position: fixed; inset: 0; z-index: 0; }
+
+/* 背景照片比容器略微放大，避免缩放时露出边缘。 */
+.bg img {
+  display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.30) contrast(1.04); transform: scale(1.001);
   transform-origin: 72% 62%;
 }
-.vignette{
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
+
+/* 径向暗角把视线收向中间，不吃鼠标事件。 */
+.vignette {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none;
   background: radial-gradient(120% 90% at 50% 38%, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .30) 45%, rgba(0, 0, 0, .62) 100%);
 }
-
 /* ---------- 舞台：站名 + 搜索 ---------- */
-.stage{
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 26vh;
-}
-
+.stage { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; padding-top: 26vh; }
 /* 站名图是原先的链接入口，仍可进入制作成员页。 */
-.logo{
-  display: block;
-  width: clamp(240px, 29.4vw, 470px);
-  line-height: 0;
-  text-decoration: none;
-}
-.logo img{ display: block; width: 100%; height: auto; }
-.logo:hover{ text-decoration: none; }
-.logo:focus-visible{ outline: 1px solid var(--search-rule-strong); outline-offset: 6px; }
+.logo { display: block; width: clamp(240px, 29.4vw, 470px); line-height: 0; text-decoration: none; }
+/* 站名图按宽度等比缩放，悬停时不加下划线。 */
+.logo img { display: block; width: 100%; height: auto; }
 
+.logo:hover { text-decoration: none; }
+
+.logo:focus-visible { outline: 1px solid var(--search-rule-strong); outline-offset: 6px; }
 /* ---------- 搜索框：片夹的上下齿孔、四角切口与内框 ---------- */
-.search{
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: clamp(320px, 43.75vw, 700px);
-  height: 64px;
-  margin-top: 5.6vh;
-  border: 1px solid rgba(246, 244, 239, .30);
-  background: rgba(15, 14, 12, .80);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .08),
-    inset 0 -1px 0 rgba(246, 244, 239, .10),
-    inset 0 -18px 26px -22px rgba(0, 0, 0, .85),
-    0 24px 48px -28px rgba(0, 0, 0, .95);
+/* 搜索框靠内阴影做出凹陷感，聚焦时只提亮边框与齿孔。 */
+.search {
+  position: relative; display: flex; align-items: center; width: clamp(320px, 43.75vw, 700px); height: 64px; margin-top: 5.6vh;
+  border: 1px solid rgba(246, 244, 239, .30); background: rgba(15, 14, 12, .80);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(246, 244, 239, .10), inset 0 -18px 26px -22px rgba(0, 0, 0, .85), 0 24px 48px -28px rgba(0, 0, 0, .95);
   transition: border-color 220ms, box-shadow 220ms, background-color 220ms;
 }
-
 /* 内框：像片夹的第二道规矩线。 */
-.search::after{
-  content: "";
-  position: absolute;
-  inset: 3px;
-  pointer-events: none;
-  border: 1px solid rgba(246, 244, 239, .10);
-  transition: border-color 220ms;
+.search::after {
+  content: ""; position: absolute; inset: 3px; pointer-events: none; border: 1px solid rgba(246, 244, 239, .10); transition: border-color 220ms;
 }
-
 /* 片基颗粒：极细的噪声，只做质感。 */
-.search::before{
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: .10;
-  mix-blend-mode: screen;
-  background-image: url("../assets/search-grain.png");
-  background-size: 160px 160px;
+.search::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .10; mix-blend-mode: screen;
+  background-image: url("../assets/search-grain.png"); background-size: 160px 160px;
 }
-
 /* 上下两条齿孔边，与背景里的胶片边呼应。 */
-.perf{
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  height: 1px;
-  background-image: repeating-linear-gradient(90deg, rgba(246, 244, 239, .55) 0 7px, transparent 7px 18px);
-  background-size: 18px 1px;
-  opacity: .22;
-  transition: opacity 260ms;
+.perf {
+  position: absolute; left: 14px; right: 14px; height: 1px;
+  background-image: repeating-linear-gradient(90deg, rgba(246, 244, 239, .55) 0 7px, transparent 7px 18px); background-size: 18px 1px;
+  opacity: .22; transition: opacity 260ms;
 }
-.perf.t{ top: 5px; }
-.perf.b{ bottom: 5px; }
 
+.perf.t { top: 5px; }
+
+.perf.b { bottom: 5px; }
 /* 四角切口：聚焦时出现。 */
-.corner{
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  opacity: 0;
-  transition: opacity 260ms;
-  border-color: var(--search-rule-strong);
-  border-style: solid;
-  border-width: 0;
+.corner {
+  position: absolute; width: 9px; height: 9px; opacity: 0; transition: opacity 260ms; border-color: var(--search-rule-strong);
+  border-style: solid; border-width: 0;
 }
 /* 两条边拼成一个角，位置跟着搜索框 */
-.corner.tl, .corner.tr{ top:-4px; border-top-width:1px }
-.corner.bl, .corner.br{ bottom:-4px; border-bottom-width:1px }
-.corner.tl, .corner.bl{ left:-4px; border-left-width:1px }
-.corner.tr, .corner.br{ right:-4px; border-right-width:1px }
+.corner.tl, .corner.tr { top:-4px; border-top-width:1px; }
 
-.search input{
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  padding: 0 18px 0 26px;
-  color: var(--search-paper);
-  font-family: inherit;
-  font-size: 16px;
-  letter-spacing: .06em;
-  caret-color: var(--search-paper);
+.corner.bl, .corner.br { bottom:-4px; border-bottom-width:1px; }
+
+.corner.tl, .corner.bl { left:-4px; border-left-width:1px; }
+
+.corner.tr, .corner.br { right:-4px; border-right-width:1px; }
+
+/* 输入文字时占满剩余宽度，透明底、无边框，只保留字距与光标色。 */
+.search input {
+  position: relative; flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0 18px 0 26px;
+  color: var(--search-paper); font-family: inherit; font-size: 16px; letter-spacing: .06em; caret-color: var(--search-paper);
 }
-.search input::placeholder{
-  color: rgba(246, 244, 239, .52);
-  opacity: 1;
-  letter-spacing: .09em;
-  transition: color 200ms;
-}
-.search:focus-within{
+
+.search input::placeholder { color: rgba(246, 244, 239, .52); opacity: 1; letter-spacing: .09em; transition: color 200ms; }
+
+/* 聚焦时齿孔、四角切线与内框一起变亮，提示“可以输入了”。 */
+.search:focus-within {
   border-color: rgba(246, 244, 239, .44);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .10),
-    inset 0 -18px 26px -22px rgba(0, 0, 0, .85),
-    0 26px 52px -26px rgba(0, 0, 0, 1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -18px 26px -22px rgba(0, 0, 0, .85), 0 26px 52px -26px rgba(0, 0, 0, 1);
 }
-.search:focus-within::after{ border-color: rgba(246, 244, 239, .22); }
-.search:focus-within .perf{ opacity: .85; }
-.search:focus-within .corner{ opacity: .55; }
 
+.search:focus-within::after { border-color: rgba(246, 244, 239, .22); }
+
+.search:focus-within .perf { opacity: .85; }
+
+.search:focus-within .corner { opacity: .55; }
 /* 提交键：相机快门。 */
-.submit{
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  min-width: 50px;
-  height: 30px;
-  margin: 0 16px 0 0;
-  padding: 0 10px;
-  border: 1px solid rgba(246, 244, 239, .30);
-  background: transparent;
-  color: rgba(246, 244, 239, .72);
-  font-family: inherit;
-  font-size: 13px;
-  letter-spacing: .08em;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color 180ms, border-color 180ms, color 180ms;
-}
-.submit:focus-visible{ outline: 1px solid var(--search-rule-strong); outline-offset: 3px; }
-@media (hover: hover){
-  .submit:hover{
-    border-color: rgba(246, 244, 239, .75);
-    background: rgba(246, 244, 239, .08);
-    color: var(--search-paper);
-  }
+/* 提交键是相机轮廓图标的方钮，悬停变亮。 */
+.submit {
+  display: grid; place-items: center; flex: 0 0 auto; min-width: 50px; height: 30px; margin: 0 16px 0 0; padding: 0 10px;
+  border: 1px solid rgba(246, 244, 239, .30); background: transparent; color: rgba(246, 244, 239, .72); font-family: inherit; font-size: 13px;
+  letter-spacing: .08em; line-height: 1; cursor: pointer; transition: background-color 180ms, border-color 180ms, color 180ms;
 }
 
+.submit:focus-visible { outline: 1px solid var(--search-rule-strong); outline-offset: 3px; }
+
+@media (hover: hover) {
+  .submit:hover { border-color: rgba(246, 244, 239, .75); background: rgba(246, 244, 239, .08); color: var(--search-paper); }
+}
 /* 提交时的细进度线。 */
-.bar{
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 0;
-  height: 1px;
-  background: var(--search-rule-strong);
-  transition: width 290ms ease-out;
-}
-body.cut .bar{ width: 100%; }
+/* 提交时底边细线从 0 长到 100%，作为页面切换前的进度提示。 */
+.bar { position: absolute; left: 0; bottom: -1px; width: 0; height: 1px; background: var(--search-rule-strong); transition: width 290ms ease-out; }
 
+body.cut .bar { width: 100%; }
 /* 取景框对焦、镜头收光，再短促曝光。 */
-.focus-frame,.cut-flash{position:fixed;pointer-events:none;z-index:1001;opacity:0}
-.focus-frame{inset:14vh 12vw;color:#fff9eb}
-.focus-frame i{position:absolute;width:clamp(22px,3vw,48px);aspect-ratio:1;border:solid;border-width:2px 0 0 2px}
-.focus-frame i:nth-child(2){right:0;transform:rotate(90deg)}
-.focus-frame i:nth-child(3){bottom:0;right:0;transform:rotate(180deg)}
-.focus-frame i:nth-child(4){bottom:0;transform:rotate(270deg)}
-.cut-flash{inset:0;background:radial-gradient(ellipse,#fff 20%,#fff9edcc)}
-@media (prefers-reduced-motion:no-preference){
-  .cut .focus-frame{animation:focus-lock 340ms both}
-  .cut .submit circle:first-of-type{transform-origin:14px 12px;animation:iris 310ms both}
-  .cut .cut-flash{animation:shutter 355ms linear both}
-  @keyframes focus-lock{
-    0%{opacity:0;transform:scale(1.28)}
-    52%{opacity:.85;transform:scale(.98)}
-    72%{opacity:1;transform:scale(1)}
-    100%{opacity:0;transform:scale(.96)}
+.focus-frame,.cut-flash { position:fixed; pointer-events:none; z-index:1001; opacity:0; }
+
+.focus-frame { inset:14vh 12vw; color:#fff9eb; }
+
+/* 四个 i 只画左上两条边，再分别旋转拼成取景框的四个角。 */
+.focus-frame i { position:absolute; width:clamp(22px,3vw,48px); aspect-ratio:1; border:solid; border-width:2px 0 0 2px; }
+
+.focus-frame i:nth-child(2) { right:0; transform:rotate(90deg); }
+
+.focus-frame i:nth-child(3) { bottom:0; right:0; transform:rotate(180deg); }
+
+.focus-frame i:nth-child(4) { bottom:0; transform:rotate(270deg); }
+
+.cut-flash { inset:0; background:radial-gradient(ellipse,#fff 20%,#fff9edcc); }
+
+/* 快门三段动画：取景框收紧、光圈缩小、白场闪一下再收暗。 */
+@media (prefers-reduced-motion:no-preference) {
+  .cut .focus-frame { animation:focus-lock 340ms both; }
+  .cut .submit circle:first-of-type { transform-origin:14px 12px; animation:iris 310ms both; }
+  .cut .cut-flash { animation:shutter 355ms linear both; }
+  @keyframes focus-lock {
+    0% { opacity:0; transform:scale(1.28); }
+    52% { opacity:.85; transform:scale(.98); }
+    72% { opacity:1; transform:scale(1); }
+    100% { opacity:0; transform:scale(.96); }
   }
-  @keyframes iris{65%{transform:scale(1.14)}90%{transform:scale(.15)}}
-  @keyframes shutter{
-    0%,60%{opacity:0;background-color:transparent}
-    79%{opacity:.32;background:#000}
-    80%{opacity:0;background:radial-gradient(ellipse,#fff 20%,#fff9edcc)}
-    94%{opacity:.86}
-    100%{opacity:.62}
+  @keyframes iris {
+    65% { transform:scale(1.14); }
+    90% { transform:scale(.15); }
+  }
+  @keyframes shutter {
+    0%,60% { opacity:0; background-color:transparent; }
+    79% { opacity:.32; background:#000; }
+    80% { opacity:0; background:radial-gradient(ellipse,#fff 20%,#fff9edcc); }
+    94% { opacity:.86; }
+    100% { opacity:.62; }
   }
 }
-
 /* 未收录提示：接在搜索框正下方，不覆盖画面。 */
-.searchmsg{
-  min-height: 1.5em;
-  margin: 12px 0 0;
-  color: rgba(246, 244, 239, .82);
-  font-size: 13px;
-  line-height: 1.5;
-  letter-spacing: .06em;
-  text-align: center;
-  text-wrap: pretty;
+/* 未收录提示只在搜索框下方占一行，不遮挡背景与站名。 */
+.searchmsg {
+  min-height: 1.5em; margin: 12px 0 0; color: rgba(246, 244, 239, .82); font-size: 13px; line-height: 1.5; letter-spacing: .06em;
+  text-align: center; text-wrap: pretty;
 }
 
-@media (max-width: 720px){
-  .home .me{ top: 16px; right: 18px; }
+@media (max-width: 720px) {
+  .home .me { top: 16px; right: 18px; }
 }
 
-@media (max-width: 340px){
-  .search{ width: calc(100vw - 32px); }
+@media (max-width: 340px) {
+  .search { width: calc(100vw - 32px); }
 }
 
-@media (prefers-reduced-motion: reduce){
-  .home .me,
-  .search, .search::after, .search input::placeholder,
-  .perf, .corner, .submit, .bar, .cut-flash{ transition: none; }
-  .bar, .cut-flash{ display: none; }
+/* 首页减少动态效果时去掉进度线、闪光和各处过渡。 */
+@media (prefers-reduced-motion: reduce) {
+  .home .me, .search, .search::after, .search input::placeholder, .perf, .corner, .submit, .bar, .cut-flash { transition: none; }
+  .bar, .cut-flash { display: none; }
 }
-
 /* 首页键盘导航与本地字体 */
+/* 思源宋体本地子集：只加载 400-700 字重，避免外网请求。 */
 @font-face {
-  font-family: "Noto Serif SC";
-  src: url("../assets/fonts/notoserif-400.woff2?v=3") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
+  font-family: "Noto Serif SC"; src: url("../assets/fonts/notoserif-400.woff2?v=3") format("woff2"); font-weight: 400 700; font-style: normal;
   font-display: swap;
 }
-.sr-only{
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+
+/* 只给读屏软件看的文字：视觉上缩成 1px 并裁掉溢出。 */
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+/* 键盘用户第一跳：Tab 出现，激活后落到 main。 */
+.skip-link {
+  position: fixed; top: 10px; left: 10px; z-index: 1000; padding: 12px 18px; background: #1c1a15; color: #f6eedb;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", serif; font-size: 15px; font-weight: 700; line-height: 1.4; letter-spacing: .06em;
+  text-decoration: none; transform: translateY(-180%);
 }
 
-/* 键盘用户第一跳：Tab 出现，激活后落到 main。 */
-.skip-link{
-  position: fixed;
-  top: 10px;
-  left: 10px;
-  z-index: 1000;
-  padding: 12px 18px;
-  background: #1c1a15;
-  color: #f6eedb;
-  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: .06em;
-  text-decoration: none;
-  transform: translateY(-180%);
-}
-.skip-link:focus-visible{
-  transform: translateY(0);
-  outline: 2px solid #f6eedb;
-  outline-offset: 3px;
-  text-decoration: none;
-}
-@media (prefers-reduced-motion: reduce){
-  .skip-link{ transition: none; }
+.skip-link:focus-visible { transform: translateY(0); outline: 2px solid #f6eedb; outline-offset: 3px; text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
 }

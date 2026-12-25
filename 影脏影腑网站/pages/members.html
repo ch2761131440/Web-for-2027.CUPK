@@ -1,16 +1,22 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<!-- ==========================================================================
+     幕后花絮页：三块内容分别是标题与提交入口、手稿/骨架对照工作台、制作成员名单。
+     members.js 负责六组对照图的切换、拖动分界线与提交记录渲染；
+     页面位于 pages/ 子目录，base 固定到站点根目录，图片和脚本路径统一按根目录写。
+     ========================================================================== -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="../">
 <link rel="icon" href="images/logo.png">
 <title>幕后花絮 · 影脏影腑</title>
-<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/base.css?v=4">
 <link rel="stylesheet" href="css/members.css?v=2">
-<link rel="stylesheet" href="css/tour.css?v=8">
+<link rel="stylesheet" href="css/tour.css?v=9">
 </head>
 <body data-page="members">
+<!-- 通用顶栏：左侧返回首页，右侧首页与个人入口；成员页的返回和音乐按钮由 common.js 按 data-page 补全。 -->
 <header class="topbar">
   <a class="credits-back" href="index.html">← 返回</a>
   <nav class="topnav" aria-label="全站导航">
@@ -19,7 +25,9 @@
   </nav>
 </header>
 
+<!-- 页面主体：上半部对照展示制作过程，下半部列出第五组三位成员及分工。 -->
 <main class="archive">
+ <!-- 标题区：左侧小组名与页面标题，右侧链接直接打开仓库提交历史。 -->
  <header class="intro">
   <div>
     <p class="group-name">第五组</p>
@@ -27,25 +35,31 @@
   </div>
   <a class="repo" href="https://github.com/ch2761131440/Web-for-2027.CUPK/commits/main/" target="_blank" rel="noopener">GitHub 提交记录　↗</a>
  </header>
+ <!-- 工作台：左侧是手稿与成品的叠图对照，右侧是当前页名称、日期和对应提交。 -->
  <section class="desk" aria-label="制作记录">
+  <!-- 对照区：两张图片重叠铺满，拖动滑块改变上层图片的 clip-path 百分比，形成左右擦除对照。 -->
   <div class="viewer">
    <div class="frame"><img id="still" src="images/credits/search.jpg" alt="搜索首页"><img id="draft" src="images/credits/sketch.jpg" alt="首页手稿中的站名和搜索框"><input type="range" id="wipe" aria-label="拖动比较首页手稿和成品" min="0" max="100" value="48"></div>
+   <!-- 左右按钮切换六组画面，中间文字由 members.js 更新为当前对照来源。 -->
    <div class="controls"><button id="prev" aria-label="上一页">←</button><span id="caption">拖动分界线，对照手稿与首页</span><button id="next" aria-label="下一页">→</button></div>
   </div>
+  <!-- 说明区：六个部位按钮用于快速切换；article 放日期和标题，log 放当前页对应的提交链接。 -->
   <div class="notes"><div id="parts"><button>首页</button><button>目录</button><button>专栏</button><button>阅读</button><button>话题</button><button>个人</button></div>
    <article aria-live="polite"><p class="date" id="when"></p><h2 id="heading"></h2></article>
    <div id="log" aria-label="相关 GitHub 提交"></div>
   </div>
  </section>
+ <!-- 成员名单：每人一个 article，三个段落分别写姓名负责的功能模块。 -->
  <section class="members-table"><h2>制作成员</h2><div class="crew">
  <article><h3>陈昊</h3><p>首页字标、片名搜索与快门切镜</p><p>目录侧栏、文章剪报和五组专题动效</p><p>跨页引导、音乐控件与成员页</p></article>
  <article><h3>韩景博</h3><p>目录初版、视频展开与卡片堆叠</p><p>话题排序、撰写、详情弹窗和评论</p><p>个人中心、收藏、通知与返回定位</p></article>
  <article><h3>陈燊哲</h3><p>剧情十章、五人群像和唱片展示</p><p>双胶片画面、竖排台词与专题轮播</p><p>25 篇文章的整理排版、阅读页和配图</p></article>
  </div></section>
 </main>
+<!-- members.js 先绑定对照图交互；data/common 提供共享数据与顶栏行为，tour.js 最后负责首次访问演示。 -->
 <script src="javascript/members.js"></script>
-<script src="javascript/data.js?v=pc-2"></script>
-<script src="javascript/common.js?v=pc-4"></script>
+<script src="javascript/data.js?v=pc-3"></script>
+<script src="javascript/common.js?v=pc-5"></script>
 <script src="javascript/tour.js?v=11"></script>
 </body>
 </html>
