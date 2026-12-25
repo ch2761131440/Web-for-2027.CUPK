@@ -76,10 +76,10 @@
         <!-- 两张图用同一套定位，切换透明度时人物面部位置不变 -->
         <div class="figure yuan">
           <div class="still" aria-hidden="true">
-            <img class="full-shot" alt="" src="images/columns/cast/yuan.png">
+            <img class="full-shot" alt="" src="images/columns/cast/role-yuan-siye.png">
             <!-- 横向蒙版放在外层，剪影本身还能单独处理上下边缘 -->
             <div class="cutout">
-              <img class="silhouette" alt="" src="images/columns/cast/yuan-portrait.png">
+              <img class="silhouette" alt="" src="images/columns/cast/role-yuan-siye-portrait.png">
             </div>
           </div>
           <!-- 按钮指向下方的 bio-yuan。鼠标移入时脚本同步更新图片和演员名 -->
@@ -93,9 +93,9 @@
         <!-- 小四。群像使用补全发顶的剪影，单人状态切换为原剧照 -->
         <div class="figure si">
           <div class="still" aria-hidden="true">
-            <img class="full-shot" alt="" src="images/columns/cast/si.png">
+            <img class="full-shot" alt="" src="images/columns/cast/role-xiao-si.png">
             <div class="cutout">
-              <img class="silhouette" alt="" src="images/columns/cast/si-portrait.png">
+              <img class="silhouette" alt="" src="images/columns/cast/role-xiao-si-portrait.png">
             </div>
           </div>
           <!-- 按钮和剧照同属 .figure 容器，选中状态记录在容器上 -->
@@ -108,9 +108,9 @@
         <!-- 程蝶衣居中。yu 的位置、层级和亮度集中写在 role.css -->
         <div class="figure yu">
           <div class="still" aria-hidden="true">
-            <img class="full-shot" alt="" src="images/columns/cast/yu.png">
+            <img class="full-shot" alt="" src="images/columns/cast/role-cheng-dieyi.png">
             <div class="cutout">
-              <img class="silhouette" alt="" src="images/columns/cast/yu-portrait.png">
+              <img class="silhouette" alt="" src="images/columns/cast/role-cheng-dieyi-portrait.png">
             </div>
           </div>
           <button type="button" class="player" aria-pressed="false" aria-controls="bio-yu">
@@ -122,9 +122,9 @@
         <!-- 菊仙位于前景。选中时用椭圆遮罩收拢下沿，给姓名留出空间 -->
         <div class="figure ju">
           <div class="still" aria-hidden="true">
-            <img class="full-shot" alt="" src="images/columns/cast/ju.png">
+            <img class="full-shot" alt="" src="images/columns/cast/role-ju-xian.png">
             <div class="cutout">
-              <img class="silhouette" alt="" src="images/columns/cast/ju-portrait.png">
+              <img class="silhouette" alt="" src="images/columns/cast/role-ju-xian-portrait.png">
             </div>
           </div>
           <button type="button" class="player" aria-pressed="false" aria-controls="bio-ju">
@@ -136,9 +136,9 @@
         <!-- 段小楼在右侧，头像热区相对人物中心略向左移 -->
         <div class="figure king">
           <div class="still" aria-hidden="true">
-            <img class="full-shot" alt="" src="images/columns/stills/still6.png">
+            <img class="full-shot" alt="" src="images/columns/cast/role-duan-xiaolou.png">
             <div class="cutout">
-              <img class="silhouette" alt="" src="images/columns/cast/king-portrait.png">
+              <img class="silhouette" alt="" src="images/columns/cast/role-duan-xiaolou-portrait.png">
             </div>
           </div>
           <!-- 头像区域和姓名之间的透明部分允许鼠标穿过 -->
@@ -199,7 +199,7 @@
               <!-- 封面和标题共用一个链接，图片的 alt 留空以免重复朗读标题 -->
               <article class="entry" id="slot-1">
                 <a class="card-link" href="pages/columns/essays/role-01.html" aria-label="戏即人生——浅谈《霸王别姬》中程蝶衣的人物形象">
-                  <div class="frame"><img src="images/columns/stills/im6-3.jpg" alt="" draggable="false"></div>
+                  <div class="frame"><img src="images/columns/stills/scene-dieyi-on-stage.jpg" alt="" draggable="false"></div>
                   <h3>戏即人生，程蝶衣的虞姬</h3>
                 </a>
               </article>
@@ -207,7 +207,7 @@
               <!-- 初始时第二张位于正中，两侧卡片由 CSS 略微缩小 -->
               <article class="entry" id="slot-2">
                 <a class="card-link" href="pages/columns/essays/role-02.html">
-                  <div class="frame"><img src="images/columns/shot-5-16.webp" alt="" draggable="false"></div>
+                  <div class="frame"><img src="images/columns/scene-ju-xian-closeup.webp" alt="" draggable="false"></div>
                   <h3>菊仙小姐的角色很有层次感</h3>
                 </a>
               </article>
@@ -235,14 +235,14 @@
         <div id="moreList">
           <!-- 图片在页面下方，loading="lazy" 允许浏览器在接近可视区域时再加载 -->
           <a class="row" id="slot-4" href="pages/columns/essays/role-04.html" aria-label="站在时间的岸边—《霸王别姬》">
-            <img class="row-art" src="images/columns/essays/still-006.jpg" alt="" loading="lazy">
+            <img class="row-art" src="images/columns/essays/role-04-01.jpg" alt="" loading="lazy">
             <h3>站在时间的岸边</h3>
             <span class="row-arrow" aria-hidden="true">↗</span>
           </a>
 
           <!-- 方向箭头只提示可以进入文章，不额外绑定点击事件 -->
           <a class="row" id="slot-5" href="pages/columns/essays/role-05.html" aria-label="李碧华比陈凯歌是残忍多了。">
-            <img class="row-art" src="images/columns/stills/r42-2.jpg" alt="" loading="lazy">
+            <img class="row-art" src="images/columns/stills/scene-dieyi-reflection.jpg" alt="" loading="lazy">
             <h3>李碧华比陈凯歌是残忍多了</h3>
             <span class="row-arrow" aria-hidden="true">↗</span>
           </a>

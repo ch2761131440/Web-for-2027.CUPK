@@ -22,7 +22,7 @@
   /* 纵向渐变压暗上下边缘，横向渐变让中间的文字更清楚 */
   background: linear-gradient(0deg, #050404fb, transparent 38%, transparent 69%, #050404cb),
     linear-gradient(90deg, #05040466, #050404ef 34%, #050404 52%, #050404e8 68%, #0504045c),
-    url("../../images/columns/stills/c9.jpg") 50% 51%/cover no-repeat;
+    url("../../images/columns/stills/plot-chapters-background.jpg") 50% 51%/cover no-repeat;
   /* 下沿与文章区的深色背景衔接 */
   mask-image: var(--fade-out);
   filter: grayscale(.72);
