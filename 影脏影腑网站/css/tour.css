@@ -8,12 +8,13 @@ button.site-music {
 .site-music.is-playing { background:#821f29 }
 .site-music:not(.is-playing) path:last-child,.site-music.is-playing path:first-child {display:none}
 
-/* 用亮区外的阴影压暗页面，保留原按钮的颜色。 */
+/* 指示不再加发光圈，只靠气泡箭头指向目标，页面保持原样可操作。 */
 #tour-light {
   position:fixed; z-index:999; pointer-events:none;
-  box-shadow:0 0 0 2px #ffffffdb,0 0 0 150vmax rgba(5,7,12,.68);
+  box-shadow:none;
 }
 #tour-light:has(+ #tour-note[hidden]) {display:none}
+#tour-light.is-off,#tour-note.is-off {display:none}
 #tour-note {
   position:fixed; z-index:1000; box-sizing:border-box;
   width:max-content; max-width:calc(100vw - 24px);

@@ -1,6 +1,14 @@
 // 打开网站时自动演示一次；同一标签页里回到首页不再弹出，关掉网站重新打开才会再出现。
 (function () {
   function find(selector) { return document.querySelector(selector); }
+  function isFav(key) {
+    try {
+      var list = JSON.parse(localStorage.getItem('yz5_favs') || '[]');
+      if (!Array.isArray(list)) return false;
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].key === key) return true;
+    } catch (e) {}
+    return false;
+  }
   var home = find('#filmSearch');
   var menu = find('.catalog-actions button');
   var panel = find('#contents');
@@ -33,19 +41,13 @@
     message.dataset.chapter = name;
   }
   var paused = 'yzTourPaused';
-  var timer;
   var resume = document.createElement('div');
   resume.id = 'tour-resume';
   resume.hidden = true;
   resume.innerHTML = '<button type="button">继续演示</button><button type="button" aria-label="退出演示">×</button>';
   document.body.appendChild(resume);
-  function idle() {
-    clearTimeout(timer);
-    if (!note.hidden) timer = setTimeout(collapse, note.classList.contains('welcome') ? 12000 : 25000);
-  }
   function collapse() {
     if (!sessionStorage.getItem(key)) return;
-    clearTimeout(timer);
     sessionStorage.setItem(paused,'yes');
     note.hidden = true;
     sizeWatch.disconnect();
@@ -60,7 +62,6 @@
     show();
   };
   resume.lastChild.onclick = finish;
-  window.addEventListener('pagehide',function () { clearTimeout(timer); });
   if (home) home.addEventListener('submit',function () {
     if (!note.hidden && !target) collapse();
   });
@@ -71,7 +72,6 @@
     document.body.appendChild(note);
     note.classList.add('welcome');
     note.hidden = next.hidden = false;
-    idle();
     chapter('Hello!');
     message.textContent = '我们是第 5 组的成员。\n欢迎来到影脏影腑。我们带您逛逛吧！';
     next.textContent = '开始体验';
@@ -89,7 +89,11 @@
     if (!target) return;
     if (!target.isConnected) return collapse();
     var box = target.getBoundingClientRect();
-    if (box.bottom < 0 || box.top > innerHeight) return collapse();
+    // 指示目标滚出视野时先不打扰用户，滚回来再接着显示。
+    var off = box.bottom < 0 || box.top > innerHeight;
+    note.classList.toggle('is-off', off);
+    light.classList.toggle('is-off', off);
+    if (off) return;
     // 亮区跟随按钮，遮罩不接管鼠标事件。
     var pad = 6;
     light.style.left = box.left - pad + 'px';
@@ -97,14 +101,36 @@
     light.style.width = box.width + pad * 2 + 'px';
     light.style.height = box.height + pad * 2 + 'px';
     light.style.borderRadius = (box.height > 100 ? 24 : box.height / 2 + pad) + 'px';
+    var W = note.offsetWidth, H = note.offsetHeight;
+    var vw = innerWidth, vh = innerHeight;
+    var gap = 30;
     var x = box.left + box.width / 2;
-    var left = Math.max(12, Math.min(x - note.offsetWidth / 2, innerWidth - note.offsetWidth - 12));
-    var above = box.bottom + note.offsetHeight + 40 > innerHeight;
-    var y = above ? box.top - note.offsetHeight - 32 : box.bottom + 32;
+    var left = Math.max(12, Math.min(x - W / 2, vw - W - 12));
+    var aboveY = box.top - gap - H;
+    var belowY = box.bottom + gap;
+    var aboveFits = aboveY >= 12;
+    var belowFits = belowY + H <= vh - 12;
+    /* 撰写框这类面板里的控件：气泡放到面板外侧，不盖住面板里的内容 */
+    var panel = target.closest('#composer');
+    var panelRect = panel && panel.getAttribute('aria-hidden') === 'false' ? panel.getBoundingClientRect() : null;
+    function coversPanel(y) {
+      if (!panelRect) return false;
+      return y < panelRect.bottom && y + H > panelRect.top;
+    }
+    /* 下拉菜单的选项在按钮下方展开，气泡放到上方给菜单让位 */
+    var hasMenu = target.matches('[aria-haspopup="true"]') || !!target.closest('[aria-haspopup="true"]');
+    var above = false;
+    if (aboveFits && belowFits) {
+      if (panelRect && coversPanel(belowY) !== coversPanel(aboveY)) above = coversPanel(belowY);
+      else if (hasMenu) above = true;
+      else above = box.top > vh - box.bottom;
+    } else if (aboveFits) above = true;
+    var y = above ? aboveY : belowY;
+    y = Math.max(12, Math.min(y, vh - H - 12));
     note.classList.toggle('above', above);
     note.style.left = left + 'px';
-    note.style.top = Math.max(12, Math.min(y, innerHeight - note.offsetHeight - 12)) + 'px';
-    note.style.setProperty('--tip', Math.max(15,Math.min(note.offsetWidth-15,x-left+(above ? -6 : 6))) + 'px');
+    note.style.top = y + 'px';
+    note.style.setProperty('--tip', Math.max(15, Math.min(W - 15, x - left + (above ? -6 : 6))) + 'px');
   }
 
   var sizeWatch = new ResizeObserver(position);
@@ -112,7 +138,7 @@
     sizeWatch.disconnect();
     note.classList.remove('welcome');
     next.textContent = '下一步';
-    target = find(selector);
+    target = typeof selector === 'string' ? find(selector) : selector;
     if (!target) return finish();
     sizeWatch.observe(target);
     sizeWatch.observe(note);
@@ -121,7 +147,6 @@
     exit.textContent = action === finish ? '完成' : '退出';
     if (action === finish) next.hidden = true;
     note.hidden = false;
-    idle();
     (panel && panel.open ? panel : document.body).append(light, note);
     note.querySelector('span').textContent = text;
     var rect = target.getBoundingClientRect();
@@ -131,7 +156,6 @@
   }
 
   function finish() {
-    clearTimeout(timer);
     resume.hidden = true;
     sessionStorage.removeItem(paused);
     sessionStorage.removeItem(key);
@@ -144,15 +168,14 @@
   exit.onclick = finish;
   window.addEventListener('resize', position);
   window.addEventListener('scroll', position, {passive:true});
-  document.addEventListener('click', function (event) {
-    if (!target || !target.contains(event.target) || !advance || advance === finish) return;
-    if (target.id === 'sortBtn' || target.matches('.save-slot')) return;
-    advance();
-  });
-  // 收藏按钮点亮后，自动进入「回到人物专题」这一步。
+  // 下一步完全交给用户点按钮决定：点击被指示的控件只操作页面本身，不再自动跳到下一步。
+  // 收藏按钮点亮后留在本步，等用户看完星星的反馈再点「下一步」。
   document.addEventListener('yz:fav', function () {
     if (note.hidden || !target || !target.matches('.save-slot')) return;
-    if (target.getAttribute('aria-pressed') === 'true') backToColumn();
+    if (target.getAttribute('aria-pressed') === 'true')
+      message.textContent = '已收藏。慢慢看看文章，准备好了就点「下一步」。';
+    else
+      message.textContent = '点「收藏」试一试，这篇文章会收进个人中心。';
   });
   // 文章页不要再造演示文章：直接指到那一页现成的文章。
   function article() {
@@ -160,7 +183,6 @@
     if (!save || save.getAttribute('aria-pressed') === 'true') return backToColumn();
     chapter('试试收藏');
     hint('.save-slot','点「收藏」试一试，这篇文章会收进个人中心。',backToColumn);
-    next.textContent = '跳过';
   }
   function backToColumn() {
     chapter('回到电影目录');
@@ -172,10 +194,30 @@
     hint('.topnav a[href*="personal.html"]','点「个人」，看看去哪里找自己的发言和回复。');
   }
   function posts() {
-    var sel = find('#moreList a.row') ? '#moreList a.row' : '#featuredGrid a.card-link';
-    if (!find(sel)) return finish();
+    /* 优先挑一篇还没收藏的文章，留出「点收藏试一试」的体验 */
+    var links = document.querySelectorAll('#featuredGrid a.card-link, #moreList a.row');
+    var pick = null;
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href') || '';
+      var m = href.match(/essays\/([a-z]+-\d+)\.html/);
+      if (!pick) pick = links[i];
+      if (!m || !isFav('article:fmc-' + m[1])) { pick = links[i]; break; }
+    }
+    if (!pick) return finish();
     chapter('阅读专题');
-    hint(sel,'点开这一篇，读一读，也可以收藏。');
+    hint(pick,'点开这一篇，读一读，也可以收藏。');
+  }
+  function pickTopic() {
+    /* 挑一条还没收藏过的话题，弹窗里的五角星才是未点亮的状态 */
+    var rows = document.querySelectorAll('#board .bar[data-topic-id]');
+    var fallback = null;
+    for (var i = 0; i < rows.length; i++) {
+      var hit = rows[i].querySelector('.hit');
+      if (!hit) continue;
+      if (!fallback) fallback = hit;
+      if (!isFav('topic:' + rows[i].getAttribute('data-topic-id'))) return hit;
+    }
+    return fallback;
   }
   function board() {
     chapter('参与讨论');
@@ -269,7 +311,6 @@
       }
       if (home && sessionStorage.getItem(key) !== 'welcome') {
         // 回到首页不再弹出：收起气泡，路线留着，去别的页面还能继续。
-        clearTimeout(timer);
         sizeWatch.disconnect();
         light.remove();
         target = null;
@@ -280,9 +321,6 @@
       if (sessionStorage.getItem(key)) show();
       else finish();
     } catch (error) { note.hidden = true; }
-  });
-  if (find('#sortBtn')) find('#sortBtn').addEventListener('click',function () {
-    if (target === find('#sortBtn')) write();
   });
   if (menu) {
     menu.addEventListener('click',function () {
@@ -300,7 +338,7 @@
   function composerChanged() {
     cancelAnimationFrame(frame);
     if (composer.getAttribute('aria-hidden') === 'false') {
-      hint('#composerClose',find('#composeFab') ? '试写后，点这里收起，无需发布。' : '点这里收起评论框。');
+      hint('#composerClose',find('#composeFab') ? '试写后，点这里收起即可。' : '点这里收起评论框。');
       var until = performance.now() + 600;
       function follow(now) {
         if (target !== find('#composerClose')) return;
@@ -309,16 +347,15 @@
       }
       frame = requestAnimationFrame(follow);
     } else if (find('#composeFab')) {
-      hint('#board .bar .hit','点一条话题，看看大家的讨论。');
+      var hit = pickTopic();
+      if (hit) hint(hit,'点一条话题，看看大家的讨论。');
+      else finish();
     } else personal();
   }
   if (composer && find('#composerClose')) {
     composer.addEventListener('submit', function () {
       if (!note.hidden) collapse();
     },true);
-    composer.addEventListener('input', function () {
-      if (!note.hidden) collapse();
-    });
     new MutationObserver(function () {
       if (!note.hidden) composerChanged();
     }).observe(composer,{attributes:true,attributeFilter:['aria-hidden']});
@@ -338,7 +375,6 @@
   // 用户选择别的入口时让出页面，不阻止链接、表单或浏览器返回。
   document.addEventListener('click',function (e) {
     if (note.hidden || note.contains(e.target) || resume.contains(e.target)) return;
-    idle();
     if (!target) return collapse();
     if (target.contains(e.target)) return;
     if (e.target.closest('#composer, #composeVeil, #composeFab, #sortList, #favFilterBtn, .contents-key, #musicToggle, #filmSearch, #tmodal, #tmodalVeil, .pc-tabs, .pc-sub, #pcNick, #pcAvatar, #pcFilter')) return;
@@ -346,7 +382,6 @@
   },true);
   document.addEventListener('keydown',function (e) {
     if (note.hidden) return;
-    idle();
     if (e.key === 'Escape' && !(panel && panel.open) && !find('#composer[aria-hidden="false"]')) collapse();
   },true);
 })();

@@ -365,8 +365,34 @@ body.pc{
   padding:0;
 }
 .pc-articles[hidden]{ display:none; }
-.pc-articles .row{ color:var(--pc-ivory); }
-.pc-articles .row h3{ color:var(--pc-ivory); }
+.pc-articles .row{ color:var(--pc-ivory); text-decoration:none; }
+.pc-articles .row:hover, .pc-articles .row:focus-visible{ text-decoration:none; }
+.pc-articles .row h3{ color:var(--pc-ivory); text-decoration:none; }
+
+/* 文章行沿用合并前专栏「探索更多」的观感：悬停上浮、箭头位移、标题字号断点 */
+.pc-articles .row{
+  transition:transform .32s cubic-bezier(.2,.75,.24,1), background-color .28s;
+  isolation:isolate;
+}
+.pc-articles .row::after{ inset:0 -16px; border-width:1.5px; }
+.pc-articles .row::before{ transition:opacity .22s; }
+.pc-articles .row-arrow{ transition:transform .24s, color .24s; }
+.pc-articles .row:focus-visible{ outline:2px solid var(--hot); outline-offset:4px; }
+@media(hover:hover){
+  .pc-articles .row:hover{ transform:translateY(-3px) scale(1.009); }
+  .pc-articles .row:hover::before{ opacity:0; }
+  .pc-articles .row:hover .row-arrow{ transform:translate(3px,-3px); }
+}
+@media(max-width:900px){
+  .pc-articles .row h3{ font-size:18px; }
+}
+@media(max-width:680px){
+  .pc-articles .row{ grid-template-columns:28% minmax(0,1fr) 17px; gap:12px; padding:18px 0; }
+  .pc-articles .row::after{ inset:0 -9px; }
+  .pc-articles .row-art{ aspect-ratio:1.25; border-radius:10px; }
+  .pc-articles .row h3{ font-size:16px; }
+  .pc-articles .row-arrow{ margin:0; font-size:19px; }
+}
 
 .pc-empty{
   margin:0;

@@ -62,22 +62,51 @@
 /* 图片说明和操作区共用次要文字色 */
 .byline, .inset figcaption { color: var(--print); }
 
-/* margin-left 取 auto 时，左侧剩余空间会把按钮推向右端 */
+/* 收藏键：纸面上的墨色药丸，抬起—落下与顶栏按钮、评论区的「发表」同一套手感 */
 .save-slot {
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 5px 19px;
+  box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px;
+  padding: 0 21px;
+  /* margin-left 取 auto 时，左侧剩余空间会把按钮推向右端 */
   margin-left: auto;
+  border: 1px solid #3b332b;
+  border-radius: 999px;
+  background: #fbf8f2;
   color: #3b332b;
   cursor: pointer;
   font: inherit;
-  background: transparent;
+  box-shadow: inset 0 1px #fff, 0 2px 0 #1a15103d, 0 4px 7px rgba(31,26,21,.09);
+  transition: translate .14s, box-shadow .14s, background-color .16s, color .16s, border-color .16s;
 }
 
 /* 点击后由 common.js 同步 aria-pressed，移开鼠标也保留收藏状态 */
-.save-slot[aria-pressed=true], .save-slot:hover {
-  background: #26221d; color: #faf5ed;
-  border-color: #26221d;
+.save-slot[aria-pressed=true] {
+  background: #26221d; color: #f7f2e8; border-color: #26221d;
+  box-shadow: inset 0 1px #ffffff26, 0 2px 0 #1a15104d, 0 4px 7px rgba(31,26,21,.14);
+}
+
+/* 悬停轻抬，按下回落并内凹 */
+@media(hover:hover){
+  .save-slot:hover {
+    translate: 0 -2px;
+    background: #26221d; color: #f7f2e8; border-color: #26221d;
+    box-shadow: inset 0 1px #ffffff33, 0 3px 0 #1a15104d, 0 6px 12px rgba(31,26,21,.18);
+  }
+}
+.save-slot:active {
+  translate: 0 2px;
+  box-shadow: inset 0 2px 5px rgba(13,10,7,.45);
+  transition-duration: 50ms;
+}
+.save-slot:focus-visible { outline: 2px solid #922e24; outline-offset: 3px; }
+
+/* 手机缩小收藏键，与顶栏按钮的点击区域相称 */
+@media(max-width:680px){
+  .save-slot { min-height: 32px; padding: 0 14px; }
+}
+@media(prefers-reduced-motion:reduce){
+  .save-slot { transition: none; translate: none !important; }
 }
 
 /* 正文列最多约 36 个汉字宽。每一行的高度取字号的两倍 */
