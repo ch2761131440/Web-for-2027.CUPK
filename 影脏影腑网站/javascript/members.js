@@ -1,0 +1,219 @@
+(function(){
+ const pages=[
+  [
+    "search.jpg",
+    "首页手稿与成品",
+    "拖动分界线对照",
+    [
+      [
+        "69518f84bb74d6eeb58c118359860d8658ba78ce",
+        "12.21",
+        "陈昊",
+        "接入片名搜索与电影目录"
+      ],
+      [
+        "6ae7f0ada4d345dae97e488e1eb344e5b3b40c3b",
+        "12.21",
+        "陈昊",
+        "调整字标，GO 换成相机"
+      ],
+      [
+        "7052d4ff24e596c4a32947e019eaae3422677b82",
+        "12.23",
+        "陈昊",
+        "简化片名匹配和切镜代码"
+      ],
+      [
+        "f901f386bb897c3b94c217a451a51d2a45c440bd",
+        "12.23",
+        "陈昊",
+        "首页保留演示入口"
+      ]
+    ]
+  ],
+  [
+    "drawer.png",
+    "影片目录与侧栏",
+    "目录手稿",
+    [
+      [
+        "e6f4ee613d69d405453e1f14c6f81bb66abcd36e",
+        "12.20",
+        "韩景博",
+        "搭建视频窗口与堆叠卡片"
+      ],
+      [
+        "cd56c236b375e83043698f89c232cebf332e5222",
+        "12.20",
+        "韩景博",
+        "调整视频与卡片的滚动衔接"
+      ],
+      [
+        "53c4cb219e23cab14df5b9ce9e079546f606893e",
+        "12.22",
+        "陈燊哲",
+        "接入五个专题和文章"
+      ],
+      [
+        "eab044dcfc595f6fde59dfeb2484d37b8ea5b498",
+        "12.22",
+        "陈昊",
+        "调整纸条颜色和标题位置"
+      ],
+      [
+        "34019af03a83a5ac3e098038554183bb4497e25d",
+        "12.23",
+        "陈昊",
+        "返回时定位到对应卡片"
+      ]
+    ]
+  ],
+  [
+    "cast25.jpg",
+    "五人群像",
+    "人物专题",
+    [
+      [
+        "790c69d1ff9a11c39f33409695588d04fb2ddd82",
+        "12.23",
+        "陈燊哲",
+        "编排五人群像与悬停剧照"
+      ],
+      [
+        "7bec8f86308508a1ac2ef9f14f2e8a3010c0be0f",
+        "12.24",
+        "陈昊",
+        "演示亮区对准人物头像"
+      ],
+      [
+        "0dd40c69aaaa05486a3732b91ed74441a87ae7cb",
+        "12.25",
+        "陈燊哲",
+        "更新人物群像和专题布局"
+      ]
+    ]
+  ],
+  [
+    "read25.jpg",
+    "文章阅读页",
+    "人物专题 · 第一篇",
+    [
+      [
+        "53c4cb219e23cab14df5b9ce9e079546f606893e",
+        "12.22",
+        "陈燊哲",
+        "整理五个专题的 25 篇文章"
+      ],
+      [
+        "3cf19786f9a601bb2884857838e3c8d0e839bf31",
+        "12.24",
+        "韩景博",
+        "改版文章评论区"
+      ],
+      [
+        "0dd40c69aaaa05486a3732b91ed74441a87ae7cb",
+        "12.25",
+        "陈燊哲",
+        "更新阅读页与文章列表"
+      ],
+      [
+        "919b0d34a6b49718e165b2064451f61ccc22905f",
+        "12.25",
+        "陈燊哲",
+        "统一配图命名和引用"
+      ]
+    ]
+  ],
+  [
+    "board.jpg",
+    "话题榜与讨论",
+    "话题排序",
+    [
+      [
+        "e28c8f6201c18cd8968a411d442db7fe4f5d1107",
+        "12.23",
+        "韩景博",
+        "建立独立话题榜"
+      ],
+      [
+        "4874cb8c184708a3aea31076ef6ceccd31fd0aad",
+        "12.24",
+        "韩景博",
+        "在一条话题上试做弹窗"
+      ],
+      [
+        "ed1a2dc2f82fb124068f7f26b10e0710b61ed560",
+        "12.24",
+        "韩景博",
+        "全部话题和目录共用弹窗"
+      ]
+    ]
+  ],
+  [
+    "account.jpg",
+    "发表、收藏与通知",
+    "个人中心",
+    [
+      [
+        "eab044dcfc595f6fde59dfeb2484d37b8ea5b498",
+        "12.22",
+        "陈昊",
+        "修正从个人页返回的路径"
+      ],
+      [
+        "f0b7db39d8f1ddc11004907877005be1a52b5aea",
+        "12.24",
+        "韩景博",
+        "整合三栏与评论定位"
+      ],
+      [
+        "3cf19786f9a601bb2884857838e3c8d0e839bf31",
+        "12.24",
+        "韩景博",
+        "更新个人中心演示步骤"
+      ]
+    ]
+  ]
+];
+ const byId=id=>document.getElementById(id);
+ const tabs=[...document.querySelectorAll('#parts button')];
+ // 扫描稿第 1、3、2 页，其余为 79f36ad 原始骨架。
+ const earlier=['sketch','plan-catalog','base-role','base-read','base-board','plan-account'];
+ const positions=[48,30,42,46,30,50];
+ let current=0;
+ function show(i){
+  current=(i+pages.length)%pages.length;
+  const [file,title,caption,records]=pages[current];
+  byId('still').src='images/credits/'+file;
+  byId('still').alt=title;
+  const draft=byId('draft'), slider=byId('wipe');
+  draft.src='images/credits/'+earlier[current]+'.jpg';
+  const source=earlier[current].startsWith('base-')?'骨架':'手稿';
+  draft.alt=tabs[current].textContent+source;
+  draft.classList.toggle('account-plan',current===5);
+  slider.dataset.source=source;
+  draft.classList.toggle('sketch',current===0);
+  slider.setAttribute('aria-label','拖动对比'+title);
+  slider.value=positions[current];
+  slider.oninput();
+  for(const [id,value] of Object.entries({when:records[0][1]+" — "+records[records.length-1][1],heading:title,caption:source+'　←　拖动对比　→　成品'}))byId(id).textContent=value;
+  tabs.forEach((t,j)=>t.setAttribute('aria-pressed',j===current));
+  byId('log').replaceChildren();
+  for(const [hash,date,name,change] of records){
+   const a=document.createElement('a');
+   a.href='https://github.com/ch2761131440/Web-for-2027.CUPK/commit/'+hash;
+   a.target='_blank';a.rel='noopener';
+   a.innerHTML='<time>'+date+'</time><strong>'+name+'</strong><span>'+change+'</span><code>'+hash.slice(0,7)+' ↗</code>';
+   byId('log').append(a);
+  }
+ }
+ byId('wipe').oninput=function(){
+  positions[current]=this.value;
+  byId('draft').style.setProperty('--x',this.value+'%');
+  this.setAttribute('aria-valuetext',this.dataset.source+'占 '+this.value+'%');
+ };
+ tabs.forEach((t,i)=>t.onclick=()=>show(i));
+ byId('prev').onclick=()=>show(current-1);
+ byId('next').onclick=()=>show(current+1);
+ show(0);
+})();

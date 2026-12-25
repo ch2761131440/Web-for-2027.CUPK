@@ -73,7 +73,7 @@
     note.classList.add('welcome');
     note.hidden = next.hidden = false;
     chapter('Hello!');
-    message.textContent = '我们是第 5 组的成员。\n欢迎来到影脏影腑。我们带您逛逛吧！';
+    message.textContent = '我们是第5组，欢迎来到影脏影腑，我们现在来带您逛一下吧！对了，我们的制作过程在搜索页logo中，不要忘记呀！';
     next.textContent = '开始体验';
     exit.textContent = '跳过演示';
     advance = function () {
