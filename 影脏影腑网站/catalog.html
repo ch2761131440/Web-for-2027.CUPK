@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<!-- ==========================================================================
+     目录页：影片信息 + 五个专题卡片 + 话题榜 Top5 + 话题详情弹窗
+     body[data-page="catalog"] 触发 common.js 的目录页渲染；
+     catalog.js 负责滚动开窗、卡片堆叠与滚动进度；
+     专题动画脚本在 javascript/columns/ 下，本页只提供容器与 SVG 素材。
+     ========================================================================== -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="images/logo.png">
@@ -8,10 +14,13 @@
 <!-- 两个样式表：base.css 管全站公共组件（顶栏、按钮、表单），
      catalog.css 只在 body.catalog 作用域内生效。目录页不改 base.css，
      而是在 catalog.css 里翻转它的颜色变量，公共组件会自动跟着变成深色。 -->
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/catalog.css?v=19">
+<link rel="stylesheet" href="css/base.css?v=4">
+<link rel="stylesheet" href="css/catalog.css?v=20">
 <link rel="stylesheet" href="css/columns.css?v=2">
-<link rel="stylesheet" href="css/discuss/tmodal.css?v=4">
+<link rel="stylesheet" href="css/discuss/tmodal.css?v=5">
+<!-- 首页快门触发后写入时间戳，5 秒内到达本页则播一次白场显影。
+     用伪元素覆盖整屏并渐隐，不阻塞页面点击（pointer-events: none）。
+     减少动态效果偏好下整段样式不生效。 -->
 <!-- 只在首页快门触发的首次到达时承接白场。 -->
 <style>
   @media (prefers-reduced-motion: no-preference) {
@@ -29,6 +38,8 @@
 </style>
 <script>
   try {
+    // 读取后立即删除时间戳，保证只有紧接着的那一次跳转才播白场；
+    // 时间差过大（超过 5 秒）视为普通访问，不添加 camera-arrival 类。
     var shotAt = Number(sessionStorage.getItem("yz:cameraCut"));
     sessionStorage.removeItem("yz:cameraCut");
     if (Date.now() - shotAt < 5000) {
@@ -39,10 +50,13 @@
     }
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="css/tour.css?v=8">
+<link rel="stylesheet" href="css/tour.css?v=9">
 </head>
 <body data-page="catalog" class="catalog">
 
+<!-- 隐藏的 SVG 素材库：人物剪影、金属/墨色渐变和裁剪路径。
+     各专题卡的 .art.motion 通过 <use href="#woman"> 等引用这里的图形，
+     所以素材只写一份，不增加额外网络请求。 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 
@@ -79,21 +93,28 @@
 </g>
 <clipPath id="inside"><use href="#outline"/></clipPath></defs></svg>
 
+<!-- 顶栏三栏布局：左目录键、中站标/片名与音乐键、右全站导航。
+     滚动后 catalog.js 给品牌位加 is-scrolled，站标换成毛笔体片名。 -->
 <header class="topbar">
   <div class="catalog-actions">
+  <!-- aria-haspopup/controls 指向下方 dialog；catalog.js 打开时同步 aria-expanded。 -->
   <button class="contents-key" aria-label="打开目录" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h12M3 19h18"/></svg><span>目录</span>
   </button>
   </div>
   <div class="catalog-brand">
+    <!-- 站标与片名叠在同一个网格单元中，靠 opacity/translate 交叉淡入淡出。 -->
     <span class="catalog-brand__identity">
       <img class="catalog-brand__logo" src="images/logo.png" alt="影脏影腑">
       <span class="catalog-brand__title" aria-hidden="true"></span>
     </span>
+    <!-- soundtrack.js 控制音频播放；按钮状态通过 is-playing 类切换音符/暂停图标。 -->
     <button class="music-toggle" id="musicToggle" type="button" aria-label="播放背景音乐" aria-describedby="musicStatus">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="music-note" d="M9 18V5l11-2v13M9 18c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Zm11-2c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Z"/><path class="music-pause" d="M9 5v14m6-14v14"/></svg>
     </button>
+    <!-- 真正音频在下方 audio，data-src 由 soundtrack.js 延迟设置 src，避免首屏抢带宽。 -->
     <audio id="backgroundMusic" data-src="music/catalog-background.mp3" loop preload="none"></audio>
+    <!-- 播放状态文字只给读屏，不占视觉版面。 -->
     <span class="catalog-status" role="status" id="musicStatus"></span>
   </div>
   <nav class="topnav" aria-label="全站导航">
@@ -102,6 +123,8 @@
   </nav>
   <span class="scrollbar" id="scrollbar" aria-hidden="true"></span>
 </header>
+<!-- 目录抽屉使用原生 dialog：showModal 自带模态焦点圈与 ::backdrop。
+     专题链接由 catalog.js 根据卡片标题动态补进 .contents-list。 -->
 <dialog id="contents" aria-label="目录导航">
   <button class="contents-key" aria-label="关闭目录" autofocus>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>收起</span>
@@ -114,6 +137,9 @@
   </nav>
 </dialog>
 
+<!-- 首屏由三个网格行组成：舞台（第 1 行跨到第 3 行，滚动时吸顶）、
+     文案（第 1 行，随页面上滚）、spacer 与 hold（第 2、3 行占位）。
+     滚动距离决定开窗动画进度：小孔放大到盖住整屏，同时文案淡出。 -->
 <section class="hero" id="hero">
 
   <!-- 舞台层：固定定位，视频铺满视口，不随页面滚动 -->
@@ -126,9 +152,12 @@
       <source src="video/hero.mp4?v=5" type="video/mp4">
       <source src="video/video.mp4" type="video/mp4">
     </video>
-    <!-- 压暗层：左侧文案区压暗，保证幕布散尽后文字依然清晰 -->
+    <!-- 压暗层：左侧文案区压暗，保证幕布散尽后文字依然清晰。
+         它的透明度由 catalog.js 随滚动降到 0。 -->
     <div class="hero-veil"></div>
-    <!-- 不规则开孔在墨色幕布上羽化，视频本身保留原色。 -->
+    <!-- 不规则开孔在墨色幕布上羽化，视频本身保留原色。
+         window.png 中间透明、四周墨色，配合超大 box-shadow 盖住整屏；
+         脚本只改它的位移与缩放，不重新生成遮罩。 -->
     <div class="hero-curtain" id="heroCurtain">
       <img class="hero-aperture" src="images/catalog/window.png" alt="">
     </div>
@@ -151,10 +180,12 @@
         </span>
       </div>
 
-      <!-- #filmmeta 会被 common.js 用 data.js 里的片名与简介覆盖 -->
+      <!-- #filmmeta 会被 common.js 用 data.js 里的片名与简介覆盖；
+           catalog.js 在拆字前先读 #filmtitle 的文本写入顶栏品牌位。 -->
       <p class="hero-meta"><span id="filmmeta">1993 年　导演 陈凯歌　171 分钟</span></p>
       <p class="hero-award">戛纳电影节金棕榈奖</p>
 
+      <!-- 两个锚点：Explore 跳到专题堆叠区，话题榜跳到排行榜区。 -->
       <div class="hero-actions">
         <a class="btn solid" href="#columns">Explore</a>
         <a class="btn ghost" href="#boardSec">话题榜 <em class="btn-en">Board</em></a>
@@ -175,9 +206,13 @@
     <h2 class="kicker"><i class="dot"></i>Columns</h2>
   </header>
 
-  <!-- 五张卡片：--i 决定吸顶位置与层级，脚本据此计算堆叠进度 -->
+  <!-- 五张卡片：--i 决定吸顶位置与层级，脚本据此计算堆叠进度；
+       滚动到后一张时，前一张的 --p 从 0 变 1，CSS 据此缩放并压暗。
+       卡片底部的 .card-articles 由 catalog.js 按 data-section-id 填文章。 -->
   <ol class="stack-list" id="stackList">
 
+    <!-- 剧情：.card-art 内留空 SVG，由 columns/plot.js 注入动画图形；
+         背景图加载失败时 onerror 回退到通用剧照。 -->
     <!-- 剧情 -->
     <li class="stack-item" id="card-plot" style="--i:0">
       <article class="card" data-section-id="plot">
@@ -200,6 +235,9 @@
       </article>
     </li>
 
+    <!-- 人物：SVG 里预置 upright / bow / turn 三个人物图层，
+         columns/playback.js 通过 --scene 与滚动位置切换当前场景。
+         图形本身来自页面顶部 defs 里的 #woman / #bowed / #back。 -->
     <!-- 人物 -->
     <li class="stack-item" id="card-role" style="--i:1">
       <article class="card" data-section-id="role">
@@ -224,6 +262,7 @@
       </article>
     </li>
 
+    <!-- 配乐：卡片下方的 .art.motion 由 columns/music.js 注入唱片或声波动画。 -->
     <!-- 配乐 -->
     <li class="stack-item" id="card-music" style="--i:2">
       <article class="card" data-section-id="music">
@@ -246,6 +285,7 @@
       </article>
     </li>
 
+    <!-- 画面：四张卡片共用 .art.motion 结构，内部动画由 columns/image.js 注入。 -->
     <!-- 画面 -->
     <li class="stack-item" id="card-image" style="--i:3">
       <article class="card" data-section-id="image">
@@ -268,6 +308,7 @@
       </article>
     </li>
 
+    <!-- 台词：最后一张卡片，--i:4；进入专题后按台词顺序做逐字展示。 -->
     <!-- 台词 -->
     <li class="stack-item" id="card-line" style="--i:4">
       <article class="card" data-section-id="line">
@@ -292,6 +333,8 @@
   </ol>
 </section>
 
+<!-- 话题榜 Top5：标题先用 reveal 类隐藏，进入视口后由 catalog.js 加 in 播入场。
+     榜单内容由 common.js 填充，热度条宽度来自评论数量。 -->
 <section class="board-sec" id="boardSec">
   <header class="board-head">
     <div class="board-head-l">
@@ -301,6 +344,7 @@
   </header>
   <!-- 只渲染热度前五（common.js），完整榜单与发布入口在独立榜页 -->
   <div class="board" id="board"></div>
+  <!-- 独立榜页承载完整榜单、排序切换和发起话题入口。 -->
   <div class="board-foot">
     <a class="btn solid" href="pages/discuss/board.html">全部话题<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10H17M11 4L17 10 11 16"/></svg></a>
   </div>
@@ -313,7 +357,9 @@
   <p class="cat-foot-meta">YING ZANG YING FU · 影脏影腑 · 电影专题博客与交流社区</p>
 </footer>
 
-<!-- 话题详情：点榜单行后，该行原地长成弹窗；弹窗外压暗并模糊（与榜页同一套） -->
+<!-- 话题详情：点榜单行后，该行原地长成弹窗；弹窗外压暗并模糊（与榜页同一套）。
+     结构顺序不能变：common.js 打开时按 id 取节点并依次填封面、正文、评论。
+     aria-hidden 在打开前为 true，关闭与打开都由脚本同步。 -->
 <div class="tmodal-veil" id="tmodalVeil" aria-hidden="true"></div>
 
 <article class="tmodal" id="tmodal" role="dialog" aria-modal="true" aria-labelledby="tmodalHeadline" aria-hidden="true" tabindex="-1">
@@ -323,6 +369,7 @@
       <h2 class="tmodal__poster" id="tmodalHeadline"></h2>
     </div>
     <div class="tmodal__side">
+      <!-- 弹窗顶部：头像、作者、时间、收藏星标（收藏键由 common.js 写入 data-fav-*）。 -->
       <header class="tmodal__top">
         <span class="tavatar" id="tmodalAvatar" aria-hidden="true"></span>
         <span class="tmodal__author" id="tmodalAuthor"></span>
@@ -331,12 +378,15 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.6l6.1-.8z"/></svg>
         </button>
       </header>
+      <!-- 可滚动正文区：正文段落、资料来源行、评论计数与评论列表。
+           评论列表由 common.js 按 threadsOf 的结果生成。 -->
       <div class="tmodal__scroll" id="tmodalScroll">
         <div class="tmodal__body" id="tmodalBody"></div>
         <p class="tmodal__src" id="tmodalSrc" hidden></p>
         <p class="tmodal__count" id="tmodalCount"></p>
         <ul class="tmodal__clist" id="tmodalClist"></ul>
       </div>
+      <!-- 底部固定区：回复对象提示条 + 输入框。提交由 common.js 拦截。 -->
       <div class="tmodal__foot">
         <div class="tmodal__quote" id="tmodalQuote" hidden></div>
         <form class="tmodal__form" id="tmodalForm">
@@ -348,16 +398,20 @@
   </div>
 </article>
 
-<script src="javascript/data.js?v=pc-2"></script>
-<script src="javascript/common.js?v=pc-4"></script>
-<script src="javascript/catalog.js?v=global-course-3"></script>
+<!-- 数据与公共脚本在前，页面脚本在后：
+     common.js 渲染影片信息与 Top5 后，catalog.js 再启动拆字、堆叠测量；
+     columns/*.js 只操作自己的卡片，不改动公共区。 -->
+<script src="javascript/data.js?v=pc-3"></script>
+<script src="javascript/common.js?v=pc-5"></script>
+<script src="javascript/catalog.js?v=global-course-4"></script>
 <script src="javascript/columns/plot.js"></script>
 <script src="javascript/columns/music.js"></script>
 <script src="javascript/columns/image.js"></script>
 <script src="javascript/columns/line.js"></script>
 <script src="javascript/columns/playback.js"></script>
 
-<script src="javascript/soundtrack.js"></script>
-<script src="javascript/tour.js?v=10"></script>
+<!-- 背景音乐与新手引导放最后，不阻塞主体交互；tour.js 在新手首次进入时覆盖引导层。 -->
+<script src="javascript/soundtrack.js?v=2"></script>
+<script src="javascript/tour.js?v=11"></script>
 </body>
 </html>

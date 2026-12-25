@@ -1,3 +1,9 @@
+/* ==========================================================================
+   members.css —— 幕后花絮页
+   暗色纸面主题；控制顶栏、标题区、手稿对照滑块、提交列表与成员名单的布局，
+   页面在窄屏下把双列工作台和成员三列都收成单列。
+   ========================================================================== */
+/* 页面底色与文字色沿用专题页的墨黑暗色方案，正文使用宋体。 */
 body{background:#131211;color:#eee7db;font:17px/1.8 "Songti SC",SimSun,serif}
 body .topbar{background:#191715;border-color:#ffffff20;align-items:center}
 body .topbar .credits-back,.archive a{color:#e9e2d6}
@@ -7,6 +13,7 @@ body .topbar .credits-back,.archive a{color:#e9e2d6}
   text-decoration:none;
   transition:color .2s ease;
 }
+/* 键盘聚焦时补可见轮廓，减少动画偏好下关闭过渡。 */
 .topbar .topnav a:focus-visible{outline:1px solid rgba(246,244,239,.62);outline-offset:4px}
 @media (hover:hover){
   .topbar .topnav a:hover{color:#f6f4ef;text-decoration:none}
@@ -14,10 +21,12 @@ body .topbar .credits-back,.archive a{color:#e9e2d6}
 @media (prefers-reduced-motion:reduce){
   .topbar .topnav a{transition:none}
 }
+/* 主容器限制最大宽度并留左右边距；标题区和工作台共用双列网格。 */
 .archive{max-width:1540px;margin:auto;padding:0 6vw}
 .intro,.desk{display:grid;grid-template-columns:1.65fr 1fr;gap:5vw;align-items:center}
 .intro{padding:32px 0}
 .crew p,#story{color:#c8bfb4}
+/* 组名前的短横线和红色字强调“第五组”，用伪元素生成避免多余标签。 */
 .group-name{
   display:flex;align-items:center;gap:16px;margin:0;
   font-size:clamp(21px,1.8vw,27px);font-weight:600;line-height:1.4;
@@ -25,34 +34,44 @@ body .topbar .credits-back,.archive a{color:#e9e2d6}
 }
 .group-name::after{content:"";width:2.4em;height:1px;background:currentColor}
 .date{font:14px/2 Georgia,serif;letter-spacing:.12em;color:#d98070}
+/* 标题统一用宋体并限制行高，h1 随视口缩放。 */
 h1,h2,h3{font-family:"Songti SC",serif;line-height:1.3;color:#fff6e6}
 h1{font-size:clamp(54px,5.2vw,100px);letter-spacing:.08em;margin:8px 0 0}
 h2{font-size:clamp(24px,2.1vw,40px);margin:8px 0 16px}
+/* 工作台顶部细线分隔；对照区用固定宽高比，图片和滑块都绝对定位铺满。 */
 .desk{align-items:start;border-top:1px solid #ffffff30;padding:22px 0 6vh}
 .frame{position:relative;aspect-ratio:1.6;overflow:hidden;background:black}
 .frame img,.frame input{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 手稿层用 clip-path 按 --x 裁切，滑块拖动时只改这个变量即可实时擦除；末尾几类图单独调整裁切方向或留白。 */
 #draft{clip-path:inset(0 calc(100% - var(--x,48%)) 0 0)}
 #draft.account-plan{transform:rotate(180deg);clip-path:inset(0 0 0 calc(100% - var(--x,50%)));object-fit:contain;background:white}
 #draft[src$="plan-catalog.jpg"]{object-fit:contain;background:white}
 #draft.sketch{object-fit:cover;object-position:50% 35%;box-sizing:border-box;background:#fafafa;mask-image:linear-gradient(to right,transparent,#000 13%),linear-gradient(to bottom,#000 55%,transparent 72%);mask-composite:intersect}
+/* 范围输入只保留一条朱红竖线作分界线，同时兼容 WebKit 与 Firefox 滑块。 */
 #wipe{appearance:none;margin:0;background:transparent;cursor:ew-resize}
 #wipe::-webkit-slider-thumb{appearance:none;width:4px;height:110vh;background:#be493c}
 #wipe::-moz-range-thumb{width:3px;height:110vh;background:#be493c;border:0}
 .archive button{font:inherit;color:#c1b9ae;background:transparent;border:0;cursor:pointer;padding:5px 0}
+/* 翻页按钮、部位标签和提交行都左右两端对齐；当前部位用底部红线标记。 */
 .controls,#parts,#log a{display:flex;justify-content:space-between;align-items:center}
 .controls{font-size:14px;color:#b8aea1;margin-top:8px}
 .controls button{font-size:26px;padding:0 10px}
 #parts{border-bottom:1px solid #ffffff26;margin-bottom:28px}
 #parts [aria-pressed=true]{border-bottom:3px solid #c85445;color:white}
+/* 提交记录每行用四列网格：日期、作者、说明、短哈希，短哈希由 links 右侧对齐。 */
 #log{margin-top:24px}
 #log a{font-size:14px;border-top:1px solid #ffffff20;padding:10px 0;text-decoration:none}
 #log code{font-size:13px;color:#de8c7f}
+/* 按钮与链接悬停统一变成亮粉色，保持暗底上的对比度。 */
 .archive :is(button,a):hover{color:#f59383}
+/* 制作成员区：顶部细线分隔，三列等宽网格列出三位成员。 */
 .members-table{border-top:1px solid #ffffff30;padding:48px 0 80px}
 .crew{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;margin:36px 0}
 h3{font-size:26px;margin-bottom:10px}
+/* 850px 以下标题区、工作台和成员名单改单列，标题与段落缩小字号。 */
 @media(max-width:850px){.intro,.desk,.crew{grid-template-columns:1fr;gap:20px}.intro br{display:none}.archive{font-size:16px}.desk{padding-top:20px}}
 .repo{justify-self:end;font:15px Georgia,serif;text-decoration:none}
+/* 提交列表在桌面端显示四列，窄屏下压缩间距并让短哈希换到说明下方。 */
 #log a{display:grid;grid-template-columns:3em 3.5em 1fr auto;gap:10px;font-size:15px;line-height:1.5;padding:15px 0}
 #log time{color:#b6aba1;font:14px Georgia,serif}
 #log strong{font-weight:400;color:#d6bfae}
